@@ -1,0 +1,42 @@
+﻿// M1-W7: 稳浪影子引擎 — 每日算稳浪信号 + 影子净值 (不执行, 影子台账)
+// 稳浪 v2.3 简化执行语义: 3确认入场 / X-1(X-2')出场 / vol_target 仓位
+const fs = require("fs"), path = require("path");
+const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
+const FEE_B = 0.0013, FEE_S = 0.0018;
+const k = real["sh510300_qfq"];
+const c = k.map(r => r.c), o = k.map(r => r.o), h = k.map(r => r.h), l = k.map(r => r.l);
+const ma200 = c.map((_, i) => i < 199 ? null : c.slice(i-199, i+1).reduce((a,b)=>a+b,0)/200);
+const slope = ma200.map((m, i) => i < 220 || ma200[i-20] == null ? null : m > ma200[i-20]);
+const mom20 = c.map((v, i) => i < 20 ? null : v/c[i-20] - 1);
+const r = c.map((v, i) => i ? v/c[i-1] - 1 : 0);
+const vol20 = r.map((_, i) => i < 20 ? null : Math.sqrt(r.slice(Math.max(0,i-19), i+1).reduce((a,b)=>a+b*b,0)/Math.min(i,20)) * Math.sqrt(244));
+const tr = k.map((row, i) => i ? Math.max(row.h-row.l, Math.abs(row.h-c[i-1]), Math.abs(row.l-c[i-1])) : row.h-row.l);
+const atr = tr.map((_, i) => i < 14 ? null : tr.slice(i-13, i+1).reduce((a,b)=>a+b,0)/14);
+let cash = 1_000_000, qty = 0, entry = 0, stop = 0;
+let shadowEvents = 0;
+const eq = {};
+for (let i = 260; i < c.length; i++) {
+  if (qty > 0) {
+    let px = null;
+    if (o[i] <= stop) px = o[i] * (1 - 0.0005);
+    else if (l[i] <= stop) px = stop * (1 - 0.0005);
+    else if (c[i] < ma200[i] || mom20[i] < -0.05) px = o[i] * (1 - 0.0005);
+    if (px != null) { cash += qty * px * (1 - 0.0005); qty = 0; shadowEvents++; }
+  } else {
+    const gateOK = c[i] > ma200[i] && slope[i] === true && mom20[i] > 0;
+    if (gateOK && i < c.length - 1) {
+      const stopDist = Math.max(2 * atr[i], 0.04 * c[i]);
+      const w = Math.min(0.40, 0.18 / Math.max(vol20[i], 0.05), 0.01 / (stopDist / c[i]));
+      qty = Math.floor((w * cash) / (o[i+1] * (1 + FEE_B)) / 100) * 100;
+      if (qty >= 100) { cash -= qty * o[i+1] * (1 + FEE_B); entry = o[i+1]; stop = entry - stopDist; shadowEvents++; }
+      else qty = 0;
+    }
+  }
+  eq[k[i].d] = cash + qty * c[i];
+}
+const eqs = Object.values(eq);
+const out = { strategy: "wenlang_v23_shadow", started: k[260].d, events: shadowEvents,
+  nav_last: +eqs[eqs.length - 1].toFixed(2), total_return: +(eqs[eqs.length-1]/1e6 - 1).toFixed(4),
+  eq_days: eqs.length, note: "影子台账 · 不执行 · M2 供议会对照" };
+fs.writeFileSync(path.join(__dirname, "shadow_wenlang.json"), JSON.stringify(out, null, 2));
+console.log("[shadow] events=" + shadowEvents + " return=" + (out.total_return*100).toFixed(2) + "% (12.3yr shadow)");

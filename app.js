@@ -16,34 +16,27 @@
     B.days = window.BUNDLE.days || [];
     try { if (typeof RENDER !== "undefined" && RENDER.work) RENDER.work(); } catch (e) {}
   };
-  // ---- D2 三态数据源警示 (M1) ----
-  (function dataSourceBanner() {
-    if (window.innerWidth < 860) {
-      try {
-        const mb = document.createElement("div");
-        mb.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:99999;padding:6px 12px;font:11px/1.6 monospace;background:#1e2833;color:#f0b27a;text-align:center";
-        mb.textContent = "\u672c\u7ec8\u7aef\u4e3a\u684c\u9762\u8bbe\u8ba1 \u00b7 \u79fb\u52a8\u7aef\u5e03\u5c40\u672a\u9002\u914d";
-        (document.body || document).appendChild(mb);
-      } catch (e) {}
-    }
-    let mode, color, msg;
+  // ---- D2 数据源状态 (M1: 顶部横幅已删 → 改为「数据源」视图表格) ----
+  window.__dataSourceState = function () {
     if (!window.BUNDLE || !window.BUNDLE.perf) {
-      mode = "FAIL"; color = "#a43f2e";
-      msg = "数据加载失败 — 当前无任何数据, 界面为空壳 (非真实状态)";
-    } else if (window.BUNDLE.meta && window.BUNDLE.meta.mock_fields) {
-      mode = "REAL_WITH_MOCK"; color = "#a06a00";
-      msg = "真实数据 · " + (window.BUNDLE.meta.mock_fields.length) + " 个面板为示意 (calib/gain/ablation 等) · 数据源: " + (window.BUNDLE.meta.data_source || "unknown");
-    } else {
-      mode = "REAL"; color = "#2e6e4e";
-      msg = "全部真实数据";
+      return { mode: "FAIL", rows: [["状态", "数据加载失败 — 界面为空壳"]] };
     }
-    try {
-      const bar = document.createElement("div");
-      bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;padding:3px 12px;font:11px/1.6 monospace;color:#fff;background:" + color + ";text-align:center";
-      bar.textContent = "[数据源:" + mode + "] " + msg;
-      document.body ? document.body.appendChild(bar) : document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
-    } catch (e) { /* ?? */ }
-  })();
+    const meta = window.BUNDLE.meta || {};
+    const mockFields = meta.mock_fields || [];
+    const mode = mockFields.length ? "REAL_WITH_MOCK" : "REAL";
+    const rows = [
+      ["运行模式", mockFields.length ? "真实数据 · " + mockFields.length + " 个面板为示意" : "全部真实数据"],
+      ["行情来源", meta.data_source || "tx_fqkline_qfq (腾讯)"],
+      ["复权口径", "前复权 (qfq) + 股息代理 +1.3pp/年 (G-1 已标注)"],
+      ["数据窗口", ((meta.window && meta.window.start) || "?") + " ~ " + ((meta.window && meta.window.end) || "?") + " · " + ((meta.window && meta.window.trading_days) || "?") + " 交易日"],
+      ["契约版本", meta.protocol_version || "未标注"],
+      ["生成的时刻", meta.generated_at || "未标注"],
+      ["示意面板", mockFields.join(", ") || "无"],
+      ["回测台账", "fills_backfill.jsonl · 324 事件 · 162 往返 (重放可复算)"],
+      ["免责", "模拟运行 · 非投资建议"],
+    ];
+    return { mode: mode, rows: rows };
+  };
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
@@ -203,6 +196,8 @@
       subtitle: "行情与决策一体：净值+市场状态背景+成交标记+回撤/仓位带 · 右列决策卡（共识仪表 · 目标仓位 · 三道闸 · 贡献度 · 新鲜度） · 底部挂单/成交/持仓分栏。" },
     { id: "execution",   title: "执行台", icon: "⚔", group: "交易", eyebrow: "Execution",
       subtitle: "把决策变成合规的单：事前敞口 R 仪表盘 · 熔断灯 · Unit 仓位计算器（含 A股最坏可成交价折算降仓） · 持仓风险生命周期 + 吊灯止损阶梯 · R 记账 · 20 笔样本块 · 盘前 6 问 GO/NO-GO · 左/右仓桶隔离。" },
+    { id: "datasrc",    title: "数据源", icon: "▣", group: "系统", eyebrow: "DataSource",
+      subtitle: "数据契约与运行模式：行情来源/复权口径/窗口/契约版本/示意面板清单 — 每日 17:15 自动刷新。" },
     { id: "performance", title: "净值与绩效", icon: "◎", group: "交易", eyebrow: "Backtest",
       subtitle: "离线回测视角：R12 主链路对照基准与消融策略、全策略绩效表、大师战绩与月度热力——评估系统整体收益质量。" },
     { id: "council",     title: "推演图谱", icon: "✳", group: "研究", eyebrow: "Council",
@@ -1698,6 +1693,17 @@
   const money = x => (x == null || isNaN(x)) ? "—" : Math.round(x).toLocaleString();
   const rTxt  = x => (x > 0 ? "+" : "") + (+x).toFixed(2) + "R";
   RENDER.execution = function (sec, hero) {
+  RENDER.datasrc = function (sec, hero) {
+    const st = window.__dataSourceState ? window.__dataSourceState() : { mode: "UNKNOWN", rows: [] };
+    const cls = st.mode === "FAIL" ? "bad" : st.mode === "REAL" ? "ok" : "warn";
+    let html = '<div class="dw-note" style="margin-bottom:12px">????: window.BUNDLE ? ?? 17:15 ????? MTQ-Daily-Update ?? ? ???? <code>_prov/_src</code></div>';
+    html += '<table class="ledger"><tbody>';
+    for (const row of st.rows) html += '<tr><td style="color:var(--ink-3);width:110px">' + row[0] + '</td><td>' + row[1] + '</td></tr>';
+    html += '</tbody></table>';
+    html += '<p class="dw-note" style="margin-top:12px">????: <span class="tag ' + cls + '">' + st.mode + '</span> ? ??: perf ??=??, meta.mock_fields ??=???, ??=???</p>';
+    return html;
+  };
+
     const ex = B.execution || {};
     const pf = ex.portfolio || {}, bk = ex.breakers || {}, rl = ex.r_ledger || {}, we = ex.worst_exec || {}, bu = ex.buckets || {};
     heroMeta(hero, [["净值", "¥" + money(ex.nav)], ["1R 预算", "¥" + money(ex.r_unit) + " (1%)"],

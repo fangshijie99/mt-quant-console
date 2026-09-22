@@ -1,0 +1,30 @@
+const https=require("https"),fs=require("fs");
+function get(url){return new Promise((res,rej)=>{https.get(url,{headers:{Referer:"https://gu.qq.com/"}},r=>{let b="";r.on("data",d=>b+=d);r.on("end",()=>res(b));}).on("error",rej);});}
+async function kline(code,fq){
+  const S="2013-01-01"; let end="2026-09-23"; const all=[]; 
+  for(let g=0;g<12;g++){
+    const u=`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},day,${S},${end},800,${fq}`;
+    const j=JSON.parse(await get(u)); const d=(j.data||{})[code]||{}; const rows=d[fq==="qfq"?"qfqday":"day"]||[];
+    if(!rows.length)break;
+    all.unshift(...rows);
+    const first=rows[0][0]; if(first<=S)break;
+    end=new Date(Date.parse(first)-86400000).toISOString().slice(0,10);
+    if(rows.length<800)break;
+  }
+  const seen=new Set(),out=[];
+  for(const r of all){ if(seen.has(r[0]))continue; seen.add(r[0]); out.push(r); }
+  out.sort((a,b)=>a[0]<b[0]?-1:1);
+  return out;
+}
+(async()=>{
+  const list=[["sh510300","qfq"],["sh510300",""],["sh000300",""],["sz159915","qfq"],["sh511990","qfq"],["sh511010","qfq"],["sh518880","qfq"],["sh510500","qfq"]];
+  const store={};
+  for(const [c,fq] of list){
+    const rows=await kline(c,fq);
+    const k=c+(fq?"_qfq":"_raw");
+    store[k]=rows.map(r=>({d:r[0],o:+r[1],c:+r[2],h:+r[3],l:+r[4],v:+r[5]}));
+    console.log(k,rows.length,rows.length?rows[0][0]+" .. "+rows[rows.length-1][0]:"EMPTY");
+  }
+  fs.writeFileSync("real.json",JSON.stringify(store));
+  console.log("bytes",fs.statSync("real.json").size);
+})();

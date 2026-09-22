@@ -168,10 +168,12 @@
   const VIEWS = [
     { id: "workspace",   title: "交易工作台", icon: "⊞", group: "交易", eyebrow: "Workspace", layout: "ws",
       subtitle: "行情与决策一体：净值+市场状态背景+成交标记+回撤/仓位带 · 右列决策卡（共识仪表 · 目标仓位 · 三道闸 · 贡献度 · 新鲜度） · 底部挂单/成交/持仓分栏。" },
+    { id: "execution",   title: "执行台", icon: "⚔", group: "交易", eyebrow: "Execution",
+      subtitle: "把决策变成合规的单：事前敞口 R 仪表盘 · 熔断灯 · Unit 仓位计算器（含 A股最坏可成交价折算降仓） · 持仓风险生命周期 + 吊灯止损阶梯 · R 记账 · 20 笔样本块 · 盘前 6 问 GO/NO-GO · 左/右仓桶隔离。" },
     { id: "performance", title: "净值与绩效", icon: "◎", group: "交易", eyebrow: "Backtest",
       subtitle: "离线回测视角：R12 主链路对照基准与消融策略、全策略绩效表、大师战绩与月度热力——评估系统整体收益质量。" },
     { id: "council",     title: "推演图谱", icon: "✳", group: "研究", eyebrow: "Council",
-      subtitle: "大师立场网络。节点半径=对当日共识的贡献度，连线区分支持与反驳，点击查看个体观点与战绩。" },
+      subtitle: "多空天平点名表决：每位大师一行、共用一条中轴，条向本方延伸（多→右 · 空→左），长度∝置信度、颜色=立场；顶部=多/空合计权重占比，⚖ 合力行=净共识。点击查看个体观点与战绩。" },
     { id: "chain",       title: "思维链路", icon: "≡", group: "研究", eyebrow: "Chain of Thought",
       subtitle: "回放一整轮 R12 推演：OPEN → SPEECH → CHALLENGE → RED_TEAM → VOTE → RISK → RECORDED（树/列表/表格三视图）。" },
     { id: "lab",         title: "研究实验室", icon: "⚗", group: "研究", eyebrow: "Research Lab",
@@ -1602,6 +1604,26 @@
     hc.b.appendChild(mt);
     s2.appendChild(hc.c);
 
+    const s2h = section(sec, "宣称 vs 实测 · 系统边界", "界面易误读处 → 当前真实状态（本机 BUNDLE 实测）");
+    const hg = card(null, null, "");
+    const hgrid = el("div", { class: "honest-grid" });
+    hgrid.appendChild(el("div", { class: "hhead" }, el("span", {}, "界面上的说法"), el("span", {}, "实际状态 · 数据来源")));
+    honestyRows().forEach(rr => {
+      const row = el("div", { class: "hrow " + (rr.level || "") });
+      row.appendChild(el("div", { class: "hc" }, rr.claim));
+      const act = el("div", { class: "ha" });
+      act.appendChild(el("span", { class: "mk" }, HON[rr.level] || "·"));
+      const wrap = el("span", { class: "atext" });
+      wrap.appendChild(el("span", { class: "at" }, rr.actual));
+      wrap.appendChild(el("span", { class: "hf" }, rr.field));
+      act.appendChild(wrap);
+      row.appendChild(act);
+      hgrid.appendChild(row);
+    });
+    hg.b.appendChild(hgrid);
+    hg.b.appendChild(el("div", { class: "muted", style: "padding:8px var(--s5) 0" }, "✓ 已实测 · ~ 代理数据 · ! 有告警 · × 契约未提供。研究/仿真系统，不构成投资建议。"));
+    s2h.appendChild(hg.c);
+
     const s3 = section(sec, "共识 → 仓位映射", "仅训练窗拟合 · 状态分层");
     const mc = card(null, null, "flush");
     const t = el("table", { class: "dt" });
@@ -1632,6 +1654,201 @@
     sc.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" },
       (B.states?.dates?.[0] || "") + " → " + (B.states?.dates?.at(-1) || "") + " · 每格 1 交易日"));
     s4.appendChild(sc.c);
+  };
+
+  /* ---- EXECUTION (执行台) ---- */
+  const money = x => (x == null || isNaN(x)) ? "—" : Math.round(x).toLocaleString();
+  const rTxt  = x => (x > 0 ? "+" : "") + (+x).toFixed(2) + "R";
+  RENDER.execution = function (sec, hero) {
+    const ex = B.execution || {};
+    const pf = ex.portfolio || {}, bk = ex.breakers || {}, rl = ex.r_ledger || {}, we = ex.worst_exec || {}, bu = ex.buckets || {};
+    heroMeta(hero, [["净值", "¥" + money(ex.nav)], ["1R 预算", "¥" + money(ex.r_unit) + " (1%)"],
+      ["事前在险", pf.open_R_total + "R / 顶 " + ex.r_cap + "R"], ["名义敞口", ((pf.exposure_pct || 0) * 100).toFixed(0) + "%"]]);
+
+    /* ---- A. 事前风险预算 + 熔断 ---- */
+    const sA = section(sec, "事前风险预算 · 账户级", "先算敞口再谈信号 · 未平仓同时打到止损的总风险");
+    const aCard = card(null, null, "");
+    const kg = el("div", { class: "kgrid" });
+    kg.appendChild(kpi("事前在险合计", pf.open_R_total + " R", { foot: "≈ 净值 " + ((pf.open_R_total || 0)) + " × 1%" }));
+    kg.appendChild(kpi("占风险硬顶", Math.round((pf.at_risk_pct || 0) * 100) + "%", { foot: "顶 " + ex.r_cap + " R · 剩 " + ((ex.r_cap - (pf.open_R_total || 0)).toFixed(2)) + " R" }));
+    kg.appendChild(kpi("名义敞口", ((pf.exposure_pct || 0) * 100).toFixed(0) + "%", { foot: "现货无杠杆上限 ~100%" }));
+    kg.appendChild(kpi("连亏计数", (bk.losing_streak ?? "—") + " 笔", { foot: "阈值 ≥5 回纸面" }));
+    aCard.b.appendChild(kg);
+    const riskMeter = el("div", { class: "meter", style: "margin-top:14px" });
+    const usage = Math.min(100, Math.round((pf.at_risk_pct || 0) * 100));
+    riskMeter.appendChild(meterRow("账户在险 / 顶", usage, pf.open_R_total + "R / " + ex.r_cap + "R", usage >= 100 ? "fail" : usage >= 75 ? "warn" : "pass"));
+    aCard.b.appendChild(riskMeter);
+    // 熔断灯
+    const brs = el("div", { class: "brks" });
+    function brk(label, val, limit, tripped) {
+      const b = el("div", { class: "brk", "data-st": tripped ? "trip" : "ok" });
+      b.appendChild(el("span", { class: "bl" }, label));
+      b.appendChild(el("span", { class: "bv" }, (val * 100).toFixed(2) + "%"));
+      b.appendChild(el("span", { class: "bg" }, "限 " + (limit * 100).toFixed(0) + "% · " + (tripped ? "触发" : "正常")));
+      return b;
+    }
+    brs.appendChild(brk("日熔断", bk.day_move, bk.day_limit, (bk.day_move || 0) <= (bk.day_limit || -0.02)));
+    brs.appendChild(brk("周熔断", bk.week_move, bk.week_limit, (bk.week_move || 0) <= (bk.week_limit || -0.06)));
+    const sb = el("div", { class: "brk", "data-st": (bk.losing_streak >= 5 ? "trip" : "ok") });
+    sb.appendChild(el("span", { class: "bl" }, "连亏熔断")); sb.appendChild(el("span", { class: "bv" }, (bk.losing_streak ?? 0) + " 连亏"));
+    sb.appendChild(el("span", { class: "bg" }, "阈 5 · " + (bk.losing_streak >= 5 ? "触发" : "正常"))); brs.appendChild(sb);
+    aCard.b.appendChild(brs);
+    aCard.b.appendChild(el("div", { class: "bucket-split" },
+      el("span", { class: "bs right" }, "右仓(趋势) " + (bu.right ?? 0) + " 笔 · 在险 " + bu.right_R + "R"),
+      el("span", { class: "bs left" }, "左仓(价值) " + (bu.left ?? 0) + " 笔 · 在险 " + bu.left_R + "R"),
+      el("span", { class: "bs note" }, "两套止损语言，禁止混用")));
+    sA.appendChild(aCard.c);
+
+    /* ---- B. Unit 计算器 + A股最坏可成交价 ---- */
+    const sB = section(sec, "Unit 仓位计算器 · A 股最坏可成交价", "Unit = 风险预算 ÷ (止损距离 × 每点价值) · 与跌停限仓取小");
+    const bCard = card(null, null, "");
+    const calc = el("div", { class: "unit-calc" });
+    const inputs = {};
+    [["现价", we.current ?? 3.579, 3], ["ATR(20)", ex.atr_etf ?? 0.045, 4], ["每点价值", 1, 2], ["风险预算 R", ex.r_unit ?? 10000, 0], ["止损 N×ATR", 2, 1]].forEach(([k, v, d], idx) => {
+      const f = el("label", { class: "uc-f" }); f.appendChild(el("span", {}, k));
+      const inp = el("input", { class: "uc-i", type: "number", value: v, step: "any", inputmode: "decimal", "data-d": d });
+      inputs[k] = inp; f.appendChild(inp); calc.appendChild(f);
+    });
+    const uOut = el("div", { class: "uc-out" }); calc.appendChild(uOut);
+    bCard.b.appendChild(calc);
+    function recompute() {
+      const price = +inputs["现价"].value, atr = +inputs["ATR(20)"].value, ptv = +inputs["每点价值"].value,
+        budget = +inputs["风险预算 R"].value, nm = +inputs["止损 N×ATR"].value;
+      const stopDist = nm * atr * ptv;
+      const qty = stopDist > 0 ? Math.max(0, Math.floor((budget / stopDist) / 100) * 100) : 0;
+      const risk = qty * stopDist, notional = qty * price;
+      const limDist = price * 0.10 * ptv, qtyLim = limDist > 0 ? Math.max(0, Math.floor((budget / limDist) / 100) * 100) : 0;
+      const reco = Math.min(qty, qtyLim), recoRisk = reco * limDist;
+      const binding = qtyLim < qty;
+      uOut.innerHTML = "";
+      const rows = [
+        ["ATR 手数", qty.toLocaleString() + " 份", "名义 ¥" + money(notional)],
+        ["跌停限手(10%)", qtyLim.toLocaleString() + " 份", binding ? "◀ 约束更紧·按此降仓" : "ATR 先约束"],
+        ["合规下单", reco.toLocaleString() + " 份", "最坏亏损 ¥" + money(recoRisk) + " (=" + (budget ? (recoRisk / budget).toFixed(2) : "—") + "R)"],
+      ];
+      rows.forEach(([a, b, c], i) => {
+        const r = el("div", { class: "uc-r" + (i === 2 ? " reco" : "") + (i === 1 && binding ? " bind" : "") });
+        r.appendChild(el("span", { class: "uc-k" }, a)); r.appendChild(el("span", { class: "uc-v" }, b)); r.appendChild(el("span", { class: "uc-c" }, c));
+        uOut.appendChild(r);
+      });
+      uOut.appendChild(el("div", { class: "uc-flag " + (recoRisk > budget ? "over" : "ok") },
+        recoRisk > budget ? "⚠ 即便取小仍超 1R — A股现货应再降手数或弃单" : "✓ 合规：单笔风险锁在预算内（跌停最坏可成交下仍 ≤1R）"));
+    }
+    Object.values(inputs).forEach(inp => inp.oninput = recompute);
+    recompute();
+    const weNote = el("div", { class: "muted", style: "padding:10px var(--s5) 0" },
+      "跌停价 " + we.worst_price + " · ATR 手数 " + (we.qty_atr || 0).toLocaleString() + " 份在跌停下真实亏 ¥" + money(we.loss_at_worst_atr) +
+      "（超 1R）→ 取小降到手数 " + (we.qty_reco || 0).toLocaleString() + " 份，最坏亏 ¥" + money(we.loss_at_worst_reco) + "。约束来自 " + (we.binding === "limit" ? "跌停（本例）" : "ATR") + "。");
+    bCard.b.appendChild(weNote);
+    sB.appendChild(bCard.c);
+
+    /* ---- C. 持仓生命周期 + 吊灯止损阶梯 ---- */
+    const sC = section(sec, "持仓风险生命周期 · 吊灯止损阶梯", "入场 → 初始止损(2ATR) → 吊灯(最高−3ATR)跟踪 · 左/右分桶");
+    const cCard = card(null, null, "");
+    const plist = ex.positions || [];
+    const chips = el("div", { class: "seg pos-seg" });
+    const cw = el("div", { class: "ladder-wrap" });
+    const cvs = el("canvas", { class: "ladder-cv" }); cw.appendChild(cvs);
+    const lgd = el("div", { class: "ladder-legend" });
+    [["entry", "入场"], ["init", "初始止损 2ATR"], ["chan", "吊灯 −3ATR"], ["stop", "当前止损"]].forEach(([k, t]) => {
+      lgd.appendChild(el("span", { class: "lg " + k }, el("i"), t));
+    });
+    const readout = el("div", { class: "ladder-read" });
+    let sel = 0;
+    function drawLadder() {
+      const p = plist[sel]; if (!p) return;
+      const cs = getComputedStyle(document.documentElement);
+      const colPrice = (cs.getPropertyValue("--txt-hi") || "#EEF1F5").trim();
+      const colEntry = (cs.getPropertyValue("--accent") || "#4F8CFF").trim();
+      const colStop  = (cs.getPropertyValue("--proxy") || "#C08A2E").trim();
+      const colChan  = (cs.getPropertyValue("--good")   || "#2FB673").trim();
+      const price = p.path.slice(), n = price.length;
+      const series = [{ values: price, color: colPrice, width: 1.8 }];
+      if (p.stop_kind === "price") series.push({ values: p.chan, color: colChan, width: 1.4 });
+      const geo = lineChart(cvs, series, { count: n, dates: p.dates, pad: { l: 46, r: 12, t: 12, b: 18 } });
+      if (!geo) return;
+      const ctx = cvs.getContext("2d");
+      function hline(v, color, dash, label) {
+        const y = geo.ys(v); ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+        if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(geo.pad.l, y + .5); ctx.lineTo(geo.W - geo.pad.r, y + .5); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = color; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.fillText(label, geo.pad.l + 4, y - 3); ctx.restore();
+      }
+      hline(p.entry, colEntry, null, "入场 " + p.entry);
+      hline(p.stop_now, colStop, null, "止损 " + p.stop_now);
+      if (p.stop_kind === "price") hline(p.init_stop, colStop, [3, 3], "初始 2ATR " + p.init_stop);
+      readout.innerHTML = "";
+      [["方向", p.side === "long" ? "做多" : "做空"], ["桶", p.bucket === "right" ? "右·趋势" : "左·价值"],
+        ["浮动", rTxt(p.cur_R)], ["在险", p.open_R + "R"], ["距止损", p.dist_stop_atr + " ATR"],
+        ["手数", p.qty.toLocaleString()], ["止损类型", p.stop_kind === "logic" ? "论点破位" : "价格"]].forEach(([a, b]) => readout.appendChild(field(a, b)));
+    }
+    function redraw() {
+      $$(".pos-seg button").forEach((b, i) => b.classList.toggle("on", i === sel));
+      drawLadder();
+    }
+    plist.forEach((p, i) => { const b = el("button", {}, p.symbol.replace(".SH", "") + "·" + (p.bucket === "right" ? "右" : "左") + (p.side === "long" ? "多" : "空")); b.onclick = () => { sel = i; redraw(); }; chips.appendChild(b); });
+    cCard.b.appendChild(chips); cCard.b.appendChild(cw); cCard.b.appendChild(lgd); cCard.b.appendChild(readout);
+    // 全持仓风险表
+    const pt = el("table", { class: "dt pos-table" });
+    pt.appendChild(el("thead", {}, el("tr", {}, ["桶", "方向", "入场", "现价", "初始止损", "吊灯", "当前止损", "浮动R", "在险R", "距止损"].map((h, i) => el("th", { class: i >= 7 ? "num" : "" }, h)))));
+    const tb = el("tbody");
+    plist.forEach((p, i) => {
+      const tr = el("tr", { style: "cursor:pointer", onclick: () => { sel = i; redraw(); cCard.b.scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
+      tr.appendChild(el("td", {}, el("span", { class: "bkt " + p.bucket }, p.bucket === "right" ? "右" : "左")));
+      tr.appendChild(el("td", {}, el("span", { class: "chip " + (p.side === "long" ? "up" : "down") }, p.side === "long" ? "多" : "空")));
+      tr.appendChild(el("td", { class: "num" }, p.entry));
+      tr.appendChild(el("td", { class: "num" }, p.current));
+      tr.appendChild(el("td", { class: "num muted" }, p.stop_kind === "logic" ? "—" : p.init_stop));
+      tr.appendChild(el("td", { class: "num muted" }, p.stop_kind === "logic" ? "—" : p.chandelier));
+      tr.appendChild(el("td", { class: "num" }, p.stop_now));
+      tr.appendChild(el("td", { class: "num " + (p.cur_R > 0 ? "up" : p.cur_R < 0 ? "down" : "flat") }, rTxt(p.cur_R)));
+      tr.appendChild(el("td", { class: "num" }, p.open_R + "R"));
+      tr.appendChild(el("td", { class: "num" }, p.dist_stop_atr));
+      tb.appendChild(tr);
+    });
+    pt.appendChild(tb);
+    cCard.b.appendChild(pt);
+    sC.appendChild(cCard.c);
+    redraw(); // 初次渲染即绘制默认选中持仓的止损阶梯
+
+    /* ---- D. R 记账 · 20 笔块 ---- */
+    const sD = section(sec, "R 记账 · 20 笔样本块", "用 R 记账跨标的可比 · 只看块期望不看单笔");
+    const dCard = card(null, null, "");
+    const dk = el("div", { class: "kgrid" });
+    dk.appendChild(kpi("胜率", Math.round((rl.win_rate || 0) * 100) + "%", { foot: "趋势派常 <40%" }));
+    dk.appendChild(kpi("盈亏比", (rl.payoff ?? "—") + " : 1", { foot: "均盈 " + rl.avg_win + "R / 均亏 " + rl.avg_loss + "R" }));
+    dk.appendChild(kpi("单笔期望", rTxt(rl.expectancy), { foot: "E = ΣR ÷ N", valueCls: (rl.expectancy > 0 ? "up" : "down") }));
+    dk.appendChild(kpi("近 20 块期望", rTxt(rl.block20?.E), { foot: "块 n=" + (rl.block20?.n ?? "—") }));
+    dk.appendChild(kpi("最大连亏", (rl.max_consec_loss ?? "—") + " 笔", { foot: "破例登记表已记 " + (rl.max_consec_loss >= 5 ? "触发回纸面" : "未触发") }));
+    dCard.b.appendChild(dk);
+    const rstrip = el("div", { class: "r-bars" });
+    (rl.trades || []).forEach(t => {
+      const h = Math.min(100, Math.abs(t.R) / 6 * 100);
+      const bar = el("div", { class: "rb " + (t.R >= 0 ? "win" : "loss"), title: fmtDate(t.date) + " · " + rTxt(t.R) });
+      bar.appendChild(el("i", { style: "height:" + Math.max(6, h) + "%" })); rstrip.appendChild(bar);
+    });
+    dCard.b.appendChild(rstrip);
+    dCard.b.appendChild(el("div", { class: "muted", style: "margin-top:8px" }, "每柱 1 笔 · 高度∝|R| · 绿=盈 红=亏：亏小而密、赚大而疏＝凸性来源（此为趋势派典型分布，非承诺未来）"));
+    sD.appendChild(dCard.c);
+
+    /* ---- E. 盘前 6 问票据 ---- */
+    const sE = section(sec, "盘前 6 问 · GO / NO-GO 票据", "任一不过 = 不开仓（策略脊线前置闸门）");
+    const eCard = card(null, null, "");
+    const gates = el("div", { class: "gate-list" });
+    (ex.ticket || []).forEach(g => {
+      const row = el("div", { class: "gk", "data-pass": String(!!g.pass) });
+      row.appendChild(el("span", { class: "gk-n" }, g.k));
+      row.appendChild(el("span", { class: "gk-q" }, g.q));
+      row.appendChild(el("span", { class: "gk-v" }, g.v));
+      row.appendChild(el("span", { class: "gk-m" }, g.pass ? "✓" : "✕"));
+      gates.appendChild(row);
+    });
+    eCard.b.appendChild(gates);
+    const allPass = (ex.ticket || []).every(g => g.pass);
+    const verdict = el("div", { class: "verdict " + (allPass ? "go" : "nogo") },
+      allPass ? "GO · 六问全过，可下单（仍先挂止损）" : "NO-GO · 有闸门未过（多为触发/跌停限仓），禁止开仓，等确认或降仓");
+    eCard.b.appendChild(verdict);
+    eCard.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" }, "ⓘ 六问由本机 BUNDLE.execution 实测计算（ATR 为价格波动代理 · sizing 为 seeded mock），非交易所 ATR / 实盘风控回传。研究/仿真，不构成投资建议。"));
+    sE.appendChild(eCard.c);
   };
 
   /* ---- LAB (研究实验室) ---- */
@@ -1812,6 +2029,7 @@
       if (e.key === "Escape") { toggleHelp(false); return; }
       if ($("#keyhelp-overlay")?.classList.contains("on")) { if (e.key === "?") { e.preventDefault(); toggleHelp(false); } return; }
       if (e.key === "?") { e.preventDefault(); toggleHelp(true); return; }
+      if (e.key.toLowerCase() === "a") { if (aiApi) { e.preventDefault(); aiApi.toggle(); } return; }
       if (/^[1-9]$/.test(e.key)) { const v = VIEWS[+e.key - 1]; if (v) { e.preventDefault(); go(v.id); } return; }
       if ($("#drawer-overlay")?.classList.contains("on")) return;  // drawer open: no workspace scrub
       if (state.view === "workspace" && wsApi) {
@@ -1820,6 +2038,398 @@
         else if (e.key === "t") { wsApi.today(); }
       }
     });
+  }
+
+  /* ================= AI 助手（本地 · 基于 BUNDLE 作答 · 不联网 · 不编数据） =================
+     answer(raw) 只做两件事：把问题映射到（a）一个术语解释 或（b）一次对真实 BUNDLE 字段的读取，
+     再用 DOM 节点渲染（值一律走 textContent，无注入面）。数据里没有就明说不知道。
+     留 answer() 这一处接口：将来接真模型时，把 answer() 换成 async 调用即可，UI 不变。 */
+  let aiApi = null;
+
+  const fmtC = c => (c >= 0 ? "+" : "") + (+c).toFixed(3);
+  const pctS = x => (x == null || isNaN(x)) ? "—" : (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+  const numS = (x, d = 2) => (x == null || isNaN(x)) ? "—" : (+x).toFixed(d);
+  const latestDay = () => (B.days || []).at(-1) || null;
+  const liveStateNow = () => B.live_run?.state || latestDay()?.state || null;
+  const firstName = g => (g || "").split(" · ")[0];
+  function perfVal(f) {
+    const p = B.perf?.strategies?.master_R12; if (!p || p[f] == null) return null;
+    return (f === "mdd" || f === "cagr" || f === "ret") ? "R12 = " + pctS(p[f]) : "R12 = " + numS(p[f]);
+  }
+  function dayFromQ(q) {
+    const m = (q || "").match(/20\d\d-\d\d-\d\d/);
+    if (m) { const d = (B.days || []).find(x => x.date === m[0]); if (d) return d; }
+    return latestDay();
+  }
+
+  // 单一数据源：界面"容易被误读处" → 当前真实状态。risk 视图面板与 AI 助手都读它，保证不重复、不编造。
+  function honestyRows() {
+    const h = B.health || {};
+    const fr = {}; (B.paper_day?.freshness || []).forEach(x => fr[x.key] = x);
+    const pctOf = s => ((s || "").match(/[\d.]+%/) || ["—"])[0];
+    return [
+      { level: h.deliberation?.status === "ok" ? "real" : "warn", field: "health.deliberation",
+        claim: "R1–R12 多大师审议在真实收敛、无中断", actual: h.deliberation?.detail || "—" },
+      { level: h.ledger_assoc?.status === "ok" ? "real" : "warn", field: "health.ledger_assoc",
+        claim: "每笔决策可反查 decision→signal→order", actual: h.ledger_assoc?.detail || "—" },
+      { level: "proxy", field: "paper_day.freshness.valuation",
+        claim: "估值 / 基本面已入模", actual: (fr.valuation?.source === "proxy:price") ? "估值仍为 price 代理（proxy:price），未接真实 PE 入模" : (fr.valuation?.source || "—") },
+      { level: (h.risk_events?.status === "ok" && h.drawdown?.status === "ok") ? "real" : "warn", field: "health.risk_events / drawdown",
+        claim: "三道风险闸会实际拦仓", actual: "触发率 " + pctOf(h.risk_events?.detail) + " · " + (h.drawdown?.detail || "") },
+      { level: "warn", field: "perf / data.js",
+        claim: "绩效数字 = 实盘业绩", actual: "否：全部为固定种子 seeded 本地仿真回测，非实盘" },
+      { level: "gap", field: "scoreboard",
+        claim: "每位大师有独立 Sharpe", actual: "契约只有 n / 命中率 / 均置信，无单大师 Sharpe（可信度用命中率）" },
+      { level: "gap", field: "ledger / meta",
+        claim: "展示逐标的真实持仓", actual: "账本「持仓」页 = 目标暴露（state→position 映射），非逐标的持仓" },
+      { level: "real", field: "days[]._seed",
+        claim: "决策可复现", actual: "数据由固定随机种子生成，同输入同输出；逐字节重放需接引擎后端" },
+    ];
+  }
+  const HON = { real: "✓", proxy: "~", warn: "!", gap: "×" };
+  function honestyParts() {
+    return [
+      { t: "h", v: "宣称 vs 实测 · 这套系统的边界" },
+      { t: "p", v: "我不粉饰——下面是界面上容易被误读的地方，右侧是当前真实状态（本机 BUNDLE 实测，非套话）：" },
+      { t: "hon", rows: honestyRows() },
+      { t: "cite", v: "来源：health / paper_day.freshness / scoreboard / meta（研究模拟，不构成投资建议）" },
+    ];
+  }
+
+  const GLOSS = [
+    { keys: ["共识度", "consensus", "共识"], name: "共识度 consensus",
+      text: "多大师 R1–R12 逐轮加权后的净判断，取值 −1（极度看空）… 0（中性）… +1（极度看多）。不是简单投票，而是按各位 |权重| 加权的结果：|共识| 越大=委员会越一致，越小=分歧越大。",
+      val: () => { const d = latestDay(); return d && ("最新 " + d.date + " = " + fmtC(d.consensus) + "（" + (STATE_CN[d.state] || d.state) + "）"); } },
+    { keys: ["p_up", "p↑", "看涨倾向", "上涨概率"], name: "看涨倾向 p_up",
+      text: "单个大师认为“上涨”的概率（0~1，0.5=中性）。契约里 p_up ≈ 0.5 + 共识×0.3 + 噪声，天然围绕 0.5 波动、区分度不大——这也是推演图谱用“置信度”画条长、而非用 p_up 的原因。",
+      val: () => { const v = (latestDay()?.views || [])[0]; return v && ("示例 " + firstName(v.guru) + " = " + (+v.p_up).toFixed(2)); } },
+    { keys: ["权重", "贡献度", "贡献", "weight"], name: "权重 / 贡献度",
+      text: "weight = 立场方向 × 置信度：看多为 +conf、看空为 −conf、中性为 0。某大师“对共识的贡献”= 其 |权重| 占当日所有 |权重| 之和的比例，代表它对最终共识的影响力。",
+      val: () => null },
+    { keys: ["置信度", "置信", "conf", "confidence"], name: "置信度 conf",
+      text: "单个大师对自己立场的把握程度（0.52~0.90）。置信越高，权重绝对值越大，在推演图谱里条越长。",
+      val: () => null },
+    { keys: ["命中率", "hit_rate", "战绩", "scoreboard"], name: "历史命中率 hit_rate",
+      text: "scoreboard 统计：该大师过去 n 次观点里，方向与随后 20 日实际涨跌一致的比例。契约只有 n / hit_rate / avg_conf，没有“单大师 Sharpe”，所以界面用命中率做可信度参考。",
+      val: () => { const s = B.scoreboard || {}; const t = Object.entries(s).sort((a, b) => b[1].hit_rate - a[1].hit_rate)[0]; const m = (B.masters || []).find(x => x.id === t?.[0]); return t && ("最高 " + (m ? firstName(m.name) : t[0]) + " = " + (t[1].hit_rate * 100).toFixed(1) + "%（n=" + t[1].n + "）"); } },
+    { keys: ["regime", "市场状态", "四态", "牛市", "熊市", "震荡", "危机"], name: "市场状态 / regime",
+      text: "四态：牛市 / 熊市 / 震荡 / 危机（固定语义色标注，不随涨跌色开关变化）。状态决定“共识→仓位”的映射参数(slope/intercept/cap/floor)，危机态仓位被压到很低。",
+      val: () => { const s = liveStateNow(); return s && ("当前 = " + (STATE_CN[s] || s)); } },
+    { keys: ["position_w", "目标仓位", "仓位"], name: "目标仓位 position_w",
+      text: "当日决策的目标暴露（0~1）。由 共识 × 当前市场状态的映射参数得出，并受 cap/floor 约束；危机态几乎空仓。",
+      val: () => { const d = latestDay(); return d && ("最新 = " + Math.round(+d.position_w * 100) + "%"); } },
+    { keys: ["sharpe", "夏普"], name: "Sharpe（夏普比率）",
+      text: "每承担一单位波动换来的超额收益，越高越好；≈(年化收益 − 无风险) / 年化波动。属长期统计，短期看意义有限。",
+      val: () => perfVal("sharpe") },
+    { keys: ["calmar", "卡玛"], name: "Calmar",
+      text: "年化收益 ÷ 最大回撤绝对值，衡量“赚多少换多深回撤”，越大越好。",
+      val: () => perfVal("calmar") },
+    { keys: ["最大回撤", "mdd", "回撤"], name: "最大回撤 MDD",
+      text: "净值从峰到谷的最大跌幅（负值），风险的核心刻度；回撤闸阈值 −15%。",
+      val: () => perfVal("mdd") },
+    { keys: ["年化", "cagr"], name: "CAGR 年化",
+      text: "把区间累计收益折算成每年的复合增长率。",
+      val: () => perfVal("cagr") },
+    { keys: ["换手", "turnover"], name: "换手率",
+      text: "区间内平均仓位调整强度，越高=调仓越频繁、成本越高。",
+      val: () => perfVal("turnover") },
+    { keys: ["超额", "alpha", "买入持有", "基准", "buy_hold", "跑赢"], name: "超额收益 vs 买入持有",
+      text: "主链路 R12 相对“买入持有 000300”基准多赚/少赚的部分，是判断系统有没有真正创造价值的核心对照。",
+      val: () => { const S = B.perf?.strategies; return S && ("超额 = " + pctS((S.master_R12.ret || 0) - (S.buy_hold.ret || 0))); } },
+    { keys: ["r12", "轮数", "rounds", "收敛", "审议", "r1", "r72"], name: "R1–R12 审议轮数",
+      text: "R1=首轮立场，逐轮 发言→质疑→回应→红队→计票，R12=收敛后的最终共识。轮数越多信息增益边际递减（研究实验室有信息增益曲线）。思维链路的“收敛脊线”就是这 12 轮共识轨迹。",
+      val: () => null },
+    { keys: ["少数派", "minority"], name: "少数派报告",
+      text: "与共识方向相反、但置信最高的那位大师——用来对抗群体趋同，防止委员会把噪声当信号。",
+      val: () => { const mr = latestDay()?.minority_report; return mr && ("最新：" + firstName(mr.guru) + " " + (STANCE_CN[mr.stance] || mr.stance) + "（置信 " + Math.round(mr.conf * 100) + "%）"); } },
+    { keys: ["风控", "风险闸", "闸门", "risk_gate", "halt", "回撤闸", "波动闸", "流动性闸", "红队", "redteam"], name: "三道风险闸",
+      text: "在共识之上再套硬约束：回撤闸(阈值 −15%)、波动闸(vol_z<3.0)、流动性闸(参与率上限)。任一不过 → 降档或 halt，仓位不升反降。红队则在计票前专门压力测试最脆弱的假设。",
+      val: () => null },
+    { keys: ["provenance", "freshness", "数据源", "新鲜度", "溯源", "proxy", "cache", "stale"], name: "数据新鲜度 / 溯源",
+      text: "每个字段标注来源与时效：real(实时源) / cache(缓存) / proxy(代理值，如估值目前仍用 price 代理) / stale(过期)。用固定语义色，避免把“数据源”误读成“盈亏”。",
+      val: () => null },
+    { keys: ["消融", "ablation", "离一求多"], name: "消融 ablation",
+      text: "每次拿掉一位大师，看整体收益 / Sharpe / 回撤的变化——用来判断谁真正有贡献、谁只是噪声。",
+      val: () => null },
+    { keys: ["校准", "calib", "calibration"], name: "置信度校准",
+      text: "“说 70% 把握”的预测，历史上是不是真有约 70% 兑现。曲线越贴近对角线，说明置信越可信。",
+      val: () => null },
+    { keys: ["净值", "nav", "曲线", "curves"], name: "净值曲线 NAV",
+      text: "起始归一为 1 的资产价值曲线；工作台/绩效里用它对照 R12、买入持有与各消融策略。",
+      val: () => null },
+    { keys: ["decision_id", "关联", "signal_id", "order_id", "反查"], name: "关联 ID（decision→signal→order）",
+      text: "每笔委托都带三段 ID：决策(decision)→信号(signal)→委托(order)，用来把“为什么下这单”一路反查回具体的推演记录。",
+      val: () => null },
+  ];
+  function glossMatch(q, n) {
+    let best = null, bl = 0;
+    GLOSS.forEach(g => g.keys.forEach(k => {
+      const hit = q.includes(k) || n.includes(k.toLowerCase());
+      if (hit && k.length > bl) { best = g; bl = k.length; }
+    }));
+    return best;
+  }
+
+  const NAVW = {
+    workspace: ["工作台", "交易台", "行情", "主屏", "workspace"], execution: ["执行台", "下单", "仓位计算", "止损", "吊灯", "敞口", "熔断", "R记账", "execution"], performance: ["绩效", "回测", "净值表现", "performance"],
+    council: ["推演图谱", "天平", "立场", "council", "大师观点", "图谱"], chain: ["思维链", "链路", "回放", "chain"],
+    lab: ["实验室", "消融", "校准", "研究实验", "lab"], ledger: ["台账", "成交记录", "ledger"], risk: ["风控", "风险闸", "元数据", "仓位映射", "risk"],
+  };
+  function navMatch(q) {
+    for (const v of VIEWS) { const ws = NAVW[v.id] || []; if (q.includes(v.title) || ws.some(w => q.includes(w))) return v.id; }
+    return null;
+  }
+
+  const QUICK = ["这个系统怎么运作？", "今天的共识怎么看？", "R12 表现如何？", "谁的历史命中率最高？", "这套系统哪里没做到？", "现在是什么市场状态？", "什么是共识度？", "今天买了什么？", "打开思维链路"];
+
+  function introParts() {
+    return [
+      { t: "h", v: "推演助手 · 本地" },
+      { t: "p", v: "我只根据你屏幕上加载的真实数据（BUNDLE）回答，不联网、不编数字；答不上来会直说。" },
+      { t: "p", v: "我可以帮你：" },
+      { t: "list", items: ["解释任意指标/字段的含义与算法（共识度、p↑、权重/贡献、命中率、Sharpe、最大回撤、三道风控闸…）", "复述某个决策日委员会怎么想（多/空/中人数、主导观点、少数派），并列出我引用了哪些字段", "报绩效：R12 主链路 vs 买入持有的关键数与超额", "看大师战绩排名、当前市场状态、目标仓位与挂单溯源", "坦白这套系统的边界与易误读处（宣称 vs 实测）", "带你跳转到对应视图"] },
+      { t: "p", v: "先试这几个：" },
+      { t: "chips", items: QUICK.slice(0, 5).map(x => ({ label: x, ask: x })) },
+    ];
+  }
+  function overviewParts() {
+    return [
+      { t: "h", v: "这套系统怎么运作" },
+      { t: "p", v: "内核是一条「多大师推演 → 共识加权 → 风控约束 → 撮合记账」的链路，全部本地模拟运行：" },
+      { t: "list", items: [
+        "① 行情与特征：取指数/ETF 价格，估值字段目前多为 price 代理（provenance=proxy:price）。",
+        "② 多大师审议 R1–R12：12 位风格各异的大师（欧奈尔 / 格雷厄姆 / 索罗斯…）逐轮 发言→质疑→回应→红队→计票，收敛成当日共识(−1~+1)。",
+        "③ 共识→仓位：按当前市场状态(牛/熊/震荡/危机)的映射参数，把共识换算成目标仓位(0~1)。",
+        "④ 三道风险闸：回撤 / 波动 / 流动性硬约束，不过关就降档或 halt。",
+        "⑤ 信号→委托→台账：生成 510300/000300 挂单，成交或拒单都带 decision→signal→order 关联 ID 可反查。"] },
+      { t: "p", v: "对应到左侧 7 个视图，想深看哪一块点一下即可：" },
+      { t: "chips", items: VIEWS.map(v => ({ label: v.icon + " " + v.title, ask: "打开" + v.title })) },
+      { t: "cite", v: "来源：meta / days / chain / ledger（全 BUNDLE 推导）" },
+    ];
+  }
+  function navParts(id) {
+    const v = VIEWS.find(x => x.id === id) || {};
+    return [{ t: "h", v: "已切换 → " + (v.title || id) }, { t: "p", v: (v.subtitle || "").slice(0, 140) }, { t: "p", v: "关于这块的具体数据，直接问我即可。" }];
+  }
+  function glossParts(g) {
+    const parts = [{ t: "h", v: g.name }, { t: "p", v: g.text }];
+    const val = g.val && g.val();
+    if (val) parts.push({ t: "kv", rows: [["当前", val]] });
+    parts.push({ t: "cite", v: "来源：术语表 + BUNDLE 实测值（非投资建议）" });
+    return parts;
+  }
+  function perfParts() {
+    const S = B.perf?.strategies; if (!S) return null;
+    const p = S.master_R12, bh = S.buy_hold, alpha = (p.ret || 0) - (bh.ret || 0);
+    return [
+      { t: "h", v: "回测绩效 · R12 主链路" },
+      { t: "p", v: "窗口 " + (B.perf?.window?.start || "—") + " → " + (B.perf?.window?.end || "—") + "（" + (B.perf?.window?.trading_days || "?") + " 交易日）：" },
+      { t: "kv", rows: [["累计收益", pctS(p.ret)], ["年化 CAGR", pctS(p.cagr)], ["Sharpe", numS(p.sharpe)], ["最大回撤", pctS(p.mdd)], ["Calmar", numS(p.calmar)], ["换手", numS(p.turnover) + "×"], ["买入持有 基准", pctS(bh.ret)], ["超额 vs 基准", pctS(alpha)]] },
+      { t: "p", v: alpha >= 0 ? "主链路跑赢买入持有基准 " + pctS(alpha) + "。" : "主链路暂时落后基准 " + pctS(alpha) + "——超额为负时，回看消融与校准判断是否值得。" },
+      { t: "proc", rows: [["perf.strategies.master_R12.ret", pctS(p.ret)], ["perf.strategies.buy_hold.ret", pctS(bh.ret)], ["perf.window.trading_days", (B.perf?.window?.trading_days || "?") + " 日"], ["master_R12.sharpe / mdd", numS(p.sharpe) + " / " + pctS(p.mdd)]] },
+      { t: "chips", items: [{ label: "打开净值与绩效", ask: "打开净值与绩效" }, { label: "什么是超额收益？", ask: "什么是超额收益" }] },
+      { t: "cite", v: "来源：perf.strategies（净值与绩效视图）· 以上数字为固定种子本地仿真回测，非实盘" },
+    ];
+  }
+  function scoreParts() {
+    const s = B.scoreboard || {};
+    const arr = (B.masters || []).map(m => ({ m, ...(s[m.id] || {}) })).filter(x => x.hit_rate != null).sort((a, b) => b.hit_rate - a.hit_rate);
+    return [
+      { t: "h", v: "大师战绩（按历史命中率）" },
+      { t: "list", items: arr.slice(0, 6).map((x, i) => (i + 1) + ". " + firstName(x.m.name) + " — 命中率 " + (x.hit_rate * 100).toFixed(1) + "% · 样本 " + x.n + " · 均置信 " + numS(x.avg_conf, 2)) },
+      { t: "p", v: "注：契约里每位大师只有 n / 命中率 / 均置信，没有“单大师 Sharpe”，所以可信度用命中率衡量。" },
+      { t: "proc", rows: [["scoreboard." + (arr[0]?.m?.id || "?") + ".hit_rate", arr[0] ? (arr[0].hit_rate * 100).toFixed(1) + "%" : "—"], ["masters.length", (B.masters || []).length + " 位"], ["scoreboard 字段", "n / hit_rate / avg_conf（无单大师 Sharpe）"]] },
+      { t: "chips", items: [{ label: "打开推演图谱", ask: "打开推演图谱" }] },
+      { t: "cite", v: "来源：scoreboard + masters" },
+    ];
+  }
+  function stateParts(q) {
+    const d = dayFromQ(q); if (!d) return null;
+    const st = d.state, mm = B.meta?.[st];
+    const parts = [{ t: "h", v: "市场状态 · " + (STATE_CN[st] || st) }, { t: "p", v: (d.date || "当前") + " 判定为「" + (STATE_CN[st] || st) + "」。状态决定“共识→仓位”的映射：" }];
+    if (mm) parts.push({ t: "kv", rows: [["slope 斜率", numS(mm.slope)], ["intercept 截距", numS(mm.intercept)], ["cap 上限", numS(mm.cap)], ["floor 下限", numS(mm.floor)]] });
+    parts.push({ t: "p", v: "四态一览：牛市(高暴露) · 震荡(中性) · 熊市(压缩) · 危机(几乎空仓)。" });
+    const sa = B.state_acceptance; if (sa) parts.push({ t: "p", v: "标注验收：与人工一致 " + Math.round(sa.agreement_with_manual * 100) + "% · 平均持续 " + numS(sa.hysteresis_days_avg, 1) + " 天 · 危机召回 " + Math.round(sa.crisis_recall * 100) + "%。" });
+    parts.push({ t: "proc", rows: [["days.state", STATE_CN[st] || st], ["meta." + st, mm ? "slope " + numS(mm.slope) + " · cap " + numS(mm.cap) : "—"], ["state_acceptance.agreement", sa ? Math.round(sa.agreement_with_manual * 100) + "%" : "—"]] });
+    parts.push({ t: "chips", items: [{ label: "打开风控与元数据", ask: "打开风控与元数据" }, { label: "当前目标仓位？", ask: "现在目标仓位多少" }] });
+    parts.push({ t: "cite", v: "来源：days.state + meta + state_acceptance" });
+    return parts;
+  }
+  function posParts(q) {
+    const pd = B.paper_day; if (!pd) return null;
+    const lg = B.ledger || []; const filled = lg.filter(r => r.status === "filled").length, rej = lg.filter(r => r.status === "rejected").length;
+    const parts = [{ t: "h", v: "最新决策卡 · " + pd.date },
+      { t: "kv", rows: [["目标仓位", Math.round(+pd.position_w * 100) + "%"], ["共识", fmtC(pd.consensus)], ["市场状态", STATE_CN[pd.state] || pd.state], ["风险 halt", pd.risk_halt ? "是" : "否"]] }];
+    if (pd.orders && pd.orders.length) {
+      parts.push({ t: "p", v: "挂单 " + pd.orders.length + " 笔：" });
+      pd.orders.forEach(o => parts.push({ t: "card", title: (o.side === "buy" ? "买入 " : o.side === "sell" ? "卖出 " : o.side + " ") + o.symbol, tag: "× " + o.qty + " @ " + o.limit_price, detail: o.note || "", src: "paper_day.orders" }));
+    }
+    if (pd.freshness && pd.freshness.length) {
+      parts.push({ t: "p", v: "数据新鲜度 / 溯源：" });
+      pd.freshness.forEach(f => parts.push({ t: "card", title: f.key, tag: (f.source || "").split(":")[0], detail: f.source + (f.age_days ? " · " + f.age_days + " 天前" : " · 今日"), src: "paper_day.freshness" }));
+    }
+    parts.push({ t: "p", v: "台账近 90 日：成交 " + filled + " 笔 · 拒单 " + rej + " 笔（每笔带 decision→signal→order 关联 ID 可反查）。" });
+    parts.push({ t: "proc", rows: [["paper_day.position_w", Math.round(+pd.position_w * 100) + "%"], ["paper_day.consensus", fmtC(pd.consensus)], ["paper_day.orders.length", (pd.orders || []).length + " 笔"], ["ledger 成交/拒单", filled + " / " + rej]] });
+    parts.push({ t: "chips", items: [{ label: "打开交易台账", ask: "打开交易台账" }] }, { t: "cite", v: "来源：paper_day + ledger" });
+    return parts;
+  }
+  function councilParts(q) {
+    const d = dayFromQ(q); if (!d) return null;
+    const vs = d.views || []; if (!vs.length) return [{ t: "p", v: d.date + " 无发言记录。" }];
+    const nL = vs.filter(v => v.stance === "long").length, nS = vs.filter(v => v.stance === "short").length, nF = vs.filter(v => v.stance === "flat").length;
+    const cons = d.consensus, mag = Math.abs(cons);
+    const meaning = mag >= 0.5 ? "委员会较一致看" + (cons > 0 ? "多" : "空") : mag >= 0.2 ? "偏向看" + (cons > 0 ? "多" : "空") + "，但分歧明显" : "接近中性 / 分歧大";
+    const avgC = Math.round((vs.reduce((s, v) => s + (+v.conf || 0), 0) / vs.length) * 100);
+    const top = (d.nonzero_views_top8 || []).slice(0, 3);
+    const parts = [{ t: "h", v: d.date + " · " + (STATE_CN[d.state] || d.state) },
+      { t: "p", v: "共识 " + fmtC(cons) + "（" + meaning + "），目标仓位 " + Math.round(+d.position_w * 100) + "%。" },
+      { t: "kv", rows: [["看多", nL + " 位"], ["看空", nS + " 位"], ["中性", nF + " 位"], ["平均置信", avgC + "%"]] }];
+    if (top.length) {
+      parts.push({ t: "p", v: "主导观点（按 |权重|）：" });
+      top.forEach(v => parts.push({ t: "card", title: firstName(v.guru), tag: STANCE_CN[v.stance] || v.stance, detail: "置信 " + Math.round((+v.conf) * 100) + "% · 权重 " + (+v.weight).toFixed(2) + " · p↑" + (+v.p_up).toFixed(2), src: "days.nonzero_views_top8" }));
+    }
+    if (d.minority_report) parts.push({ t: "p", v: "少数派：" + firstName(d.minority_report.guru) + "（" + (STANCE_CN[d.minority_report.stance] || d.minority_report.stance) + "，置信 " + Math.round(d.minority_report.conf * 100) + "%）唱反调。" });
+    parts.push({ t: "proc", rows: [["days.consensus", fmtC(cons)], ["views 立场计数", "多" + nL + " / 空" + nS + " / 中" + nF], ["avg(conf)", avgC + "%"], ["nonzero_views_top8.length", (d.nonzero_views_top8 || []).length + " 条"]] });
+    parts.push({ t: "chips", items: [{ label: "打开推演图谱看全貌", ask: "打开推演图谱" }] }, { t: "cite", v: "来源：days[].views / nonzero_views_top8 / minority_report" });
+    return parts;
+  }
+  function riskParts(q) {
+    const d = dayFromQ(q); const ch = d?.chain; if (!ch) return null;
+    const parts = [{ t: "h", v: "风控与红队 · " + d.date }];
+    if (ch.risk_gates) { parts.push({ t: "kv", rows: ch.risk_gates.map(g => [g.name, g.pass ? "通过 ✓" : "未过 ✕"]) }); parts.push({ t: "list", items: ch.risk_gates.map(g => g.name + "：" + g.detail) }); }
+    if (ch.redteam_flags && ch.redteam_flags.length) parts.push({ t: "p", v: "红队压力测试提示：" }, { t: "list", items: ch.redteam_flags });
+    parts.push({ t: "cite", v: "来源：days[].chain.risk_gates / redteam_flags" });
+    return parts;
+  }
+  function chainParts() {
+    return [{ t: "h", v: "思维链路" },
+      { t: "p", v: "回放一整轮 R12 审议的 15 个相位：OPEN→SPEECH→CHALLENGE→RESPONSE→RED_TEAM→VOTE→RISK→RECORDED（树 / 列表 / 表格三视图，可逐相位播放）。" },
+      { t: "p", v: "顶部的“收敛脊线”= 该日 consensus_track 从 R1 到 R12 的轨迹，越平=越早收敛；相位瀑布的宽度=各相位真实耗时占比。" },
+      { t: "chips", items: [{ label: "打开思维链路", ask: "打开思维链路" }] },
+      { t: "cite", v: "来源：days[].chain（consensus_track / phases）" }];
+  }
+  function fallbackParts() {
+    return [{ t: "h", v: "这个我答不上来" },
+      { t: "p", v: "现有数据里没有能支撑答案的字段——我不会编数字。你可以换个问法，或试试：" },
+      { t: "chips", items: QUICK.slice(0, 4).map(x => ({ label: x, ask: x })) },
+      { t: "p", v: "也可以说“介绍一下这套系统”或“打开 <某个视图>”。" }];
+  }
+
+  function answer(raw) {
+    const q = (raw || "").trim(); const n = q.toLowerCase();
+    const has = (...ws) => ws.some(w => q.includes(w) || n.includes(String(w).toLowerCase()));
+    if (!q) return { parts: introParts() };
+    if (has("你好", "您好", "hi", "hello", "在吗", "在么", "你是谁", "你能做什么", "会什么", "帮助", "help", "怎么用", "有什么功能", "能干什么")) return { parts: introParts() };
+    if (has("不足", "缺陷", "差距", "边界", "限制", "局限", "坑", "没做到", "未实现", "没接入", "没接", "诚实", "宣称", "实测", "误读", "可信吗", "能不能信", "真实吗", "风险点", "缺点", "水分", "是假的", "假数据", "实盘吗", "靠谱吗")) return { parts: honestyParts() };
+    if (has("整理", "总览", "架构", "全貌", "流程", "管道", "pipeline", "怎么运作", "如何运作", "怎么工作", "介绍一下", "介绍下", "导览", "理一下", "讲讲", "这套系统", "系统设计", "梳理", "怎么跑", "运行逻辑")) return { parts: overviewParts() };
+    if (has("打开", "切换", "跳到", "跳转", "前往", "进入", "看下", "看一下", "展示", "显示", "切到", "帮我到", "我想看")) { const id = navMatch(q); if (id) return { parts: navParts(id), act: () => go(id) }; }
+    const defCue = has("什么是", "是什么", "什么意思", "什么含义", "啥意思", "怎么算", "如何计算", "怎么理解", "解释", "定义", "指什么", "指啥", "何区别", "区别是", "怎么读", "看不懂", "什么意思", "干嘛", "作什么用", "什么用");
+    if (defCue) { const g = glossMatch(q, n); if (g) return { parts: glossParts(g) }; }
+    if (has("收益", "回撤", "夏普", "sharpe", "calmar", "卡玛", "年化", "cagr", "换手", "超额", "绩效", "表现如何", "表现怎么样", "买入持有", "跑赢", "基准", "赚了多少", "回测结果", "整体表现", "收益率")) { const s = perfParts(); if (s) return { parts: s }; }
+    if (has("谁最准", "战绩", "命中率", "排名", "最厉害", "表现最好", "最靠谱", "哪个大师", "谁最强", "谁有效", "谁有用")) return { parts: scoreParts() };
+    if (has("思维链", "链路", "回放", "相位", "审议过程", "收敛")) return { parts: chainParts() };
+    if (has("市场状态", "现在什么状态", "什么regime", "当前状态", "牛还是熊", "什么行情", "什么市况", "现在什么市")) return { parts: stateParts(q) };
+    if (has("风控", "风险", "闸门", "红队", "halt", "回撤闸", "波动闸", "流动性")) { const r = riskParts(q); if (r) return { parts: r }; }
+    if (has("挂单", "成交", "持仓", "订单", "委托", "拒单", "买了", "卖了", "下了单", "买了什么", "目标仓位", "该买", "该卖", "加减仓", "仓位多少", "买什么")) { const l = posParts(q); if (l) return { parts: l }; }
+    if (has("共识", "多空", "立场", "观点", "怎么看", "怎么判断", "今天怎么", "最近怎么", "谁看多", "谁看空", "意见", "决策", "委员会", "大师说", "看法", "分歧", "怎么看今天")) { const c = councilParts(q); if (c) return { parts: c }; }
+    const g2 = glossMatch(q, n); if (g2) return { parts: glossParts(g2) };
+    return { parts: fallbackParts() };
+  }
+
+  function initAssistant() {
+    const panel = el("aside", { class: "ai-panel", id: "ai-panel", role: "dialog", "aria-label": "AI 助手" });
+    const hd = el("div", { class: "ai-hd" });
+    hd.appendChild(el("span", { class: "ai-ic" }, "✳"));
+    hd.appendChild(el("span", { class: "ttl" }, "推演助手"));
+    hd.appendChild(el("span", { class: "ai-badge" }, "本地 · 基于数据"));
+    const x = el("button", { class: "tbtn icon sm ai-x", title: "关闭 (esc)" }, "✕");
+    hd.appendChild(x);
+    panel.appendChild(hd);
+    const log = el("div", { class: "ai-log" }); panel.appendChild(log);
+    const quick = el("div", { class: "ai-quick" });
+    QUICK.forEach(t => { const b = el("button", { class: "ai-ichip" }, t); b.onclick = () => send(t); quick.appendChild(b); });
+    panel.appendChild(quick);
+    const inbar = el("div", { class: "ai-in" });
+    const inp = el("textarea", { placeholder: "问我任何指标 / 视图 / 某日共识…（Enter 发送 · Shift+Enter 换行）", spellcheck: "false", rows: "1" });
+    const sendBtn = el("button", { class: "ai-send" }, "发送");
+    inbar.appendChild(inp); inbar.appendChild(sendBtn);
+    panel.appendChild(inbar);
+    document.body.appendChild(panel);
+
+    const lt = el("button", { class: "tbtn", id: "ai-toggle", title: "AI 推演助手 (快捷键 a)" }, el("span", { class: "ai-lt-ic" }, "✳"), el("span", {}, "助手"));
+    const modes = $(".cmdbar .modes"); if (modes) modes.insertBefore(lt, modes.firstChild);
+
+    let greeted = false;
+    function fragOf(parts) {
+      const f = document.createDocumentFragment();
+      (parts || []).forEach(p => {
+        if (!p) return;
+        if (p.t === "h") f.appendChild(el("div", { class: "ai-h" }, String(p.v)));
+        else if (p.t === "p") f.appendChild(el("div", { class: "ai-p" }, String(p.v)));
+        else if (p.t === "kv") { const g = el("div", { class: "ai-kv" }); (p.rows || []).forEach(([k, v]) => { g.appendChild(el("span", { class: "k" }, String(k))); g.appendChild(el("span", { class: "v" }, String(v))); }); f.appendChild(g); }
+        else if (p.t === "list") { const u = el("ul", { class: "ai-ul" }); (p.items || []).forEach(it => u.appendChild(el("li", {}, String(it)))); f.appendChild(u); }
+        else if (p.t === "chips") { const c = el("div", { class: "ai-inline-chips" }); (p.items || []).forEach(it => { const b = el("button", { class: "ai-ichip" }, it.label); b.onclick = () => send(it.ask || it.label); c.appendChild(b); }); f.appendChild(c); }
+        else if (p.t === "card") {
+          const c = el("div", { class: "ai-card" });
+          const rt = el("div", { class: "rt" });
+          rt.appendChild(el("span", { class: "ttl" }, String(p.title)));
+          if (p.tag) rt.appendChild(el("span", { class: "ai-tag" }, String(p.tag)));
+          c.appendChild(rt);
+          if (p.detail) c.appendChild(el("div", { class: "rd" }, String(p.detail)));
+          if (p.src) c.appendChild(el("div", { class: "rs" }, String(p.src)));
+          f.appendChild(c);
+        }
+        else if (p.t === "proc") {
+          const d = el("details", { class: "ai-proc" });
+          d.appendChild(el("summary", {}, "ⓘ 依据 · " + (p.rows || []).length + " 项字段（本机实测）"));
+          (p.rows || []).forEach(pr => { const r = el("div", { class: "ai-ev" }); r.appendChild(el("span", { class: "f" }, String(pr[0]))); r.appendChild(el("span", { class: "val" }, String(pr[1]))); d.appendChild(r); });
+          f.appendChild(d);
+        }
+        else if (p.t === "hon") {
+          const g = el("div", { class: "ai-hon" });
+          (p.rows || []).forEach(rr => {
+            const row = el("div", { class: "hr " + (rr.level || "") });
+            row.appendChild(el("div", { class: "hc" }, String(rr.claim)));
+            const act = el("div", { class: "ha" });
+            act.appendChild(el("span", { class: "mk" }, HON[rr.level] || "·"));
+            act.appendChild(el("span", { class: "at" }, String(rr.actual)));
+            act.appendChild(el("span", { class: "hf" }, String(rr.field)));
+            row.appendChild(act);
+            g.appendChild(row);
+          });
+          f.appendChild(g);
+        }
+        else if (p.t === "cite") f.appendChild(el("div", { class: "ai-cite" }, "ⓘ " + p.v));
+      });
+      return f;
+    }
+    function push(role, content) {
+      const m = el("div", { class: "ai-msg " + role });
+      if (typeof content === "string") m.textContent = content; else m.appendChild(content);
+      log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+    }
+    function autoGrow() { inp.style.height = "auto"; inp.style.height = Math.min(120, inp.scrollHeight) + "px"; }
+    function send(text) {
+      const raw = (text != null ? text : inp.value); const query = (raw || "").trim(); if (!query) return;
+      if (text == null) { inp.value = ""; autoGrow(); }
+      push("user", query);
+      let r; try { r = answer(query); } catch (e) { r = { parts: [{ t: "p", v: "（处理这条时出错了，换个说法试试。）" }] }; }
+      push("bot", fragOf(r.parts));
+      if (r.act) { try { r.act(); } catch (e) {} }
+    }
+    function isOpen() { return panel.classList.contains("on"); }
+    function open() { if (!greeted) { push("bot", fragOf(introParts())); greeted = true; } panel.classList.add("on"); lt.classList.add("active"); setTimeout(() => inp.focus(), 130); }
+    function close() { panel.classList.remove("on"); lt.classList.remove("active"); }
+    function toggle() { isOpen() ? close() : open(); }
+
+    lt.addEventListener("click", toggle);
+    x.addEventListener("click", close);
+    sendBtn.addEventListener("click", () => send());
+    inp.addEventListener("input", autoGrow);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) close(); });
+
+    aiApi = { toggle, open, close, isOpen };
   }
 
   /* ================= Boot ================= */
@@ -1862,6 +2472,7 @@
 
     initCmdk();
     initKeys();
+    initAssistant();
 
     const initial = (location.hash || "#workspace").slice(1);
     go(VIEWS.some(v => v.id === initial) ? initial : "workspace");

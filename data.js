@@ -386,9 +386,107 @@
     ],
   };
 
+  // =================================================================
+  // EXECUTION 契约扩展（策略脊线落地层）
+  // 说明：真实 bundle.js 目前没有"单位/止损/敞口/R记账"字段——这一块是
+  //   为"执行台"视图新增的 seeded 派生块，全部由上面的 close 序列 + 固定种子
+  //   计算，内部自洽（可复算）。ATR 是"价格波动代理"（无真实高低价），
+  //   provenance 一律标 proxy，不冒充交易所 ATR / 实盘风控。
+  // =================================================================
+  const NAV = 1_000_000;          // 名义净值（mock）
+  const R_UNIT = NAV * 0.01;      // 1R = 1% 净值风险预算
+  const R_CAP = 6;                // 账户总敞口硬顶 = 6R（=6%）
+  // 价格波动代理 ATR：20 日收益率标准差 ×现价×1.6（把日σ放大为近似日波幅）
+  function atrVol(a, i, n = 20) {
+    let sum = 0, sum2 = 0, m = 0;
+    for (let k = i - n + 1; k <= i; k++) { if (k < 1 || k >= a.length) continue; const r = Math.log(a[k] / a[k - 1]); sum += r; sum2 += r * r; m++; }
+    if (m < 2) return +(a[i] * 0.012).toFixed(4);
+    const sd = Math.sqrt(Math.max(0, sum2 / m - (sum / m) ** 2));
+    return +(a[i] * sd * 1.6).toFixed(4);
+  }
+  function buildPos(o) {
+    const s = o.series, dts = o.dates, atr = o.atr, side = o.side;
+    const atrStop = o.stopMult * atr;                         // ATR 初始风险距离（如 2ATR）
+    const riskDist = o.risk_dist || atrStop;                   // 逻辑止损仓可覆盖为论点距离
+    const unitQty = Math.max(100, Math.floor((R_UNIT / riskDist) / 100) * 100);
+    const qty = unitQty * o.units;
+    const current = s[s.length - 1];
+    const init_stop = side === "long" ? o.entry - atrStop : o.entry + atrStop;
+    let hi = -Infinity, lo = Infinity; const path = [], chanLine = [];
+    for (let k = o.entryIdx; k < s.length; k++) {
+      hi = Math.max(hi, s[k]); lo = Math.min(lo, s[k]);
+      path.push(+s[k].toFixed(3)); chanLine.push(+((side === "long" ? hi - 3 * atr : lo + 3 * atr)).toFixed(3));
+    }
+    const chandelier = chanLine[chanLine.length - 1];
+    const stop_now = o.stop_kind === "logic" ? o.logic_stop
+      : (side === "long" ? Math.max(init_stop, chandelier) : Math.min(init_stop, chandelier));
+    const dir = side === "long" ? 1 : -1;
+    const cur_R  = +((dir * (current - o.entry)) / riskDist).toFixed(2);        // 浮动 R
+    const open_R = +((dir * (current - stop_now)) / riskDist).toFixed(2);       // 当前仍在险的 R
+    return {
+      symbol: o.symbol, bucket: o.bucket, side, stop_kind: o.stop_kind,
+      entry: +o.entry.toFixed(3), entry_date: dts[o.entryIdx], units: o.units, unit_r: 1,
+      atr, stop_dist: +riskDist.toFixed(3), init_stop: +init_stop.toFixed(3), chandelier: +chandelier.toFixed(3),
+      stop_now: +stop_now.toFixed(3), current: +current.toFixed(3), qty, notional: +(qty * current).toFixed(0),
+      cur_R, open_R: Math.max(0, open_R), dist_stop_atr: +((dir * (current - stop_now)) / atr).toFixed(2),
+      path, chan: chanLine, dates: dts.slice(o.entryIdx),
+    };
+  }
+  const etfA = atrVol(etf_close, N - 1), idxA = atrVol(idx_close, N - 1);
+  const eLast = etf_close[N - 1], iLast = idx_close[N - 1];
+  const e38 = etf_close[N - 38], e12 = etf_close[N - 12], e130 = etf_close[N - 130];
+  const leftLogic = +(e130 * 0.86).toFixed(3);                // 价值仓论点破位价（入场 −14%）
+  const positions = [
+    buildPos({ symbol: "510300.SH", series: etf_close, dates, atr: etfA, side: "short", bucket: "right", stop_kind: "price", entryIdx: N - 38, entry: e38, stopMult: 2, units: 1 }),
+    buildPos({ symbol: "510300.SH", series: etf_close, dates, atr: etfA, side: "long",  bucket: "right", stop_kind: "price", entryIdx: N - 12, entry: e12, stopMult: 2, units: 1 }),
+    buildPos({ symbol: "510300.SH", series: etf_close, dates, atr: etfA, side: "long",  bucket: "left",  stop_kind: "logic", entryIdx: N - 130, entry: e130, stopMult: 2, units: 1, logic_stop: leftLogic, risk_dist: +(e130 - leftLogic).toFixed(3) }),
+  ];
+  const open_R_total = +positions.reduce((s, p) => s + p.open_R, 0).toFixed(2);
+  const exposure_pct = +(positions.reduce((s, p) => s + p.notional, 0) / NAV).toFixed(3);
+  // 熔断：账户日/周盈亏 = Σ qty×Δ价 ÷ 净值；连亏尾计数取自 R 账本
+  function acctMove(bars) { let mv = 0; positions.forEach(p => { const s = p.symbol === "510300.SH" ? etf_close : idx_close; mv += p.qty * (s[N - 1] - s[N - 1 - bars]); }); return +(mv / NAV).toFixed(4); }
+  const rxp = rng(8888); const r_trades = [];
+  for (let k = 0; k < 24; k++) { const isWin = rxp() < 0.40; r_trades.push({ date: dates[N - 60 + k * 2], R: isWin ? +(0.8 + rxp() * rxp() * 6).toFixed(2) : -+(0.3 + rxp() * 0.8).toFixed(2) }); }
+  let xstreak = 0; for (let k = r_trades.length - 1; k >= 0; k--) { if (r_trades[k].R < 0) xstreak++; else break; }
+  const wins = r_trades.filter(t => t.R > 0).map(t => t.R), losses = r_trades.filter(t => t.R <= 0).map(t => t.R);
+  const avgWin = wins.length ? wins.reduce((a, b) => a + b, 0) / wins.length : 0;
+  const avgLoss = losses.length ? losses.reduce((a, b) => a + b, 0) / losses.length : 0;
+  const block20 = r_trades.slice(-20);
+  let runMax = 0, run = 0; r_trades.forEach(t => { run = t.R < 0 ? run + 1 : 0; runMax = Math.max(runMax, run); });
+  // A 股最坏可成交价折算：跌停(10%)下的真实亏损 → 反推合规手数，与 ATR 手数取小
+  const limit_pct = 0.10;
+  const qty_atr = Math.max(100, Math.floor((R_UNIT / (2 * etfA)) / 100) * 100);
+  const qty_limit = Math.max(100, Math.floor((R_UNIT / (eLast * limit_pct)) / 100) * 100);
+  const worst_exec = {
+    symbol: "510300.SH", current: +eLast.toFixed(3), atr: etfA, limit_pct,
+    worst_price: +(eLast * (1 - limit_pct)).toFixed(3),
+    qty_atr, qty_limit, qty_reco: Math.min(qty_atr, qty_limit),
+    loss_at_worst_atr: +(qty_atr * eLast * limit_pct).toFixed(0),
+    loss_at_worst_reco: +(Math.min(qty_atr, qty_limit) * eLast * limit_pct).toFixed(0),
+    binding: qty_limit < qty_atr ? "limit" : "atr",
+  };
+  const etf20hi = Math.max(...etf_close.slice(N - 21, N - 1));
+  const ticket = [
+    { k: "1", q: "会不会让我亏时越亏越多（负凸性）？", v: "非裸卖期权 / 未加杠杆摊平", pass: true },
+    { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: true },
+    { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓 · 价格止损(2ATR)，禁改", pass: true },
+    { k: "4", q: "机械触发命中了吗（突破 20 日高）？", v: "现价 " + eLast.toFixed(3) + (eLast >= etf20hi ? " ≥" : " <") + " 20日高 " + etf20hi.toFixed(3), pass: eLast >= etf20hi },
+    { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识 " + (last.consensus > 0 ? "偏多" : "偏空") + " → " + (Math.abs(last.consensus) > 0.35 ? "1.0" : "0.5"), pass: true },
+    { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 10% 下 1R 限 " + qty_limit.toLocaleString() + " 份 < ATR 手数 → 降仓", pass: false },
+  ];
+  const execution = {
+    _prov: { atr: "proxy:close-vol", sizing: "seeded:mock", note: "执行台字段为策略层派生 mock，非交易所 ATR / 实盘风控回传" },
+    nav: NAV, r_unit: R_UNIT, r_cap: R_CAP, atr_etf: etfA, atr_idx: idxA,
+    positions, portfolio: { open_R_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
+    breakers: { day_move: acctMove(1), week_move: acctMove(5), losing_streak: xstreak, day_limit: -0.02, week_limit: -0.06 },
+    r_ledger: { trades: r_trades, win_rate: +(wins.length / r_trades.length).toFixed(3), avg_win: +avgWin.toFixed(2), avg_loss: +avgLoss.toFixed(2), payoff: avgLoss ? +(avgWin / -avgLoss).toFixed(2) : 0, expectancy: +(r_trades.reduce((a, b) => a + b.R, 0) / r_trades.length).toFixed(3), max_consec_loss: runMax, block20: { n: block20.length, E: +(block20.reduce((a, b) => a + b.R, 0) / block20.length).toFixed(3) } },
+    worst_exec, ticket,
+    buckets: { right: positions.filter(x => x.bucket === "right").length, left: positions.filter(x => x.bucket === "left").length, right_R: +positions.filter(x => x.bucket === "right").reduce((s, x2) => s + x2.open_R, 0).toFixed(2), left_R: +positions.filter(x => x.bucket === "left").reduce((s, x2) => s + x2.open_R, 0).toFixed(2) },
+  };
+
   // ------------------------------------------------------------------
   const BUNDLE = {
-    perf, health, ablation, gain, calib, state_acceptance, meta,
+    perf, health, ablation, gain, calib, state_acceptance, meta, execution,
     curves: {
       buy_hold:    { dates, nav: nav_bh },
       ma_cross:    { dates, nav: nav_ma },

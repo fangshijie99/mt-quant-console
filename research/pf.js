@@ -1,0 +1,64 @@
+/* 组合引擎（从 bt4 抽出供 report 复用）：多标的共享资金、逐日双口径在险 */
+const { PREP, LIMIT } = require("./bt.js");
+function gateFn(g) {
+  if (g === "ma200+slope") return (X, i) => X.ma200[i] != null && X.slope200[i] != null && X.c[i] > X.ma200[i] && X.slope200[i] > 0;
+  return () => true;
+}
+function pf(keys, cfg) {
+  const G = gateFn(cfg.gate);
+  const idx = PREP[keys[0]].d;
+  const maps = keys.map(k => new Map(PREP[k].rows.map(r => [r.d, r])));
+  const dpos = keys.map(k => new Map(PREP[k].d.map((d, i) => [d, i])));
+  let cash = 1e6; const pos = {}; const trades = [], eq = [];
+  for (let i = 0; i < idx.length; i++) {
+    const d = idx[i];
+    if (d < (cfg.start || "2014-06-03")) continue;
+    if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
+    const bars = keys.map((k, m) => maps[m].get(d));
+    for (let m = 0; m < keys.length; m++) {
+      const k = keys[m], X = PREP[k], b = bars[m]; if (!b) continue;
+      const p = pos[k]; if (!p) continue;
+      const st = p.stop; let ex = null, why = null;
+      if (b.o <= st) { ex = b.o; why = "gap"; } else if (b.l <= st) { ex = st; why = "stop"; }
+      if (ex != null) {
+        const px = ex * (1 - cfg.slip), net = p.qty * px * (1 - cfg.fee); cash += net;
+        trades.push({ k, d, r: (net - p.qty * p.entry * (1 + cfg.fee)) / (p.qty * p.dist), pnl: net - p.qty * p.entry * (1 + cfg.fee), why });
+        delete pos[k];
+      } else {
+        const jc = dpos[m].get(d); p.hi = Math.max(p.hi, X.c[jc]);
+        if (X.atr22[jc] != null) p.stop = Math.max(p.stop, p.hi - cfg.K * X.atr22[jc]);
+      }
+    }
+    for (let m = 0; m < keys.length; m++) {
+      const k = keys[m], X = PREP[k], b = bars[m]; if (!b || pos[k]) continue;
+      const j = dpos[m].get(d) - 1; if (j < 260) continue;
+      const hh = cfg.don === 55 ? X.hh55 : X.hh20;
+      if (hh[j] == null || X.atr20[j] == null || X.c[j] < hh[j] || !G(X, j)) continue;
+      const eqv = cash + Object.keys(pos).reduce((a, kk) => { const bb = maps[keys.indexOf(kk)].get(d); return a + pos[kk].qty * (bb ? bb.c : pos[kk].entry); }, 0);
+      const dist = cfg.m * X.atr20[j];
+      const z = cfg.zisuan === true ? "always" : cfg.zisuan;
+      let sd = dist;
+      if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, LIMIT[k] * b.o);
+      let qty = Math.floor((eqv * cfg.risk / sd) / 100) * 100;
+      qty = Math.min(qty, Math.floor((eqv * cfg.cap / b.o) / 100) * 100);
+      const entry = b.o * (1 + cfg.slip), cost = qty * entry * (1 + cfg.fee);
+      if (qty >= 100 && cost <= cash) { cash -= cost; pos[k] = { qty, entry, dist, stop: entry - dist, hi: X.c[j + 1] }; }
+    }
+    let mv = 0, gapR = 0, stopR = 0;
+    for (const kk in pos) {
+      const m = keys.indexOf(kk), bb = maps[m].get(d), p = pos[kk], px = bb ? bb.c : p.entry;
+      mv += p.qty * px; gapR += p.qty * px * LIMIT[kk] / 1e6 * 100; stopR += Math.max(0, p.qty * (px - p.stop)) / 1e6 * 100;
+    }
+    eq.push({ d, v: cash + mv, exp: mv / (cash + mv), gapR, stopR });
+  }
+  return { trades, eq };
+}
+function stats(eq) {
+  let pk = -1e18, dd = 0; for (const p of eq) { pk = Math.max(pk, p.v); dd = Math.min(dd, p.v / pk - 1); }
+  const yrs = eq.length / 244, cagr = Math.pow(eq[eq.length - 1].v / eq[0].v, 244 / eq.length) - 1;
+  const r = []; for (let i = 1; i < eq.length; i++) r.push(eq[i].v / eq[i - 1].v - 1);
+  const mu = r.reduce((a, b) => a + b, 0) / r.length, sg = Math.sqrt(r.reduce((a, b) => a + (b - mu) ** 2, 0) / (r.length - 1));
+  const R = eq.map(p => p.gapR).sort((a, b) => a - b);
+  return { cagr, dd, yrs, vol: sg * Math.sqrt(244), sharpe: mu * 244 / (sg * Math.sqrt(244)), gapMax: R[R.length - 1], stopMax: Math.max(...eq.map(p => p.stopR)), gap6: eq.filter(p => p.gapR > 6).length / eq.length, stop6: eq.filter(p => p.stopR > 6).length / eq.length, expMax: Math.max(...eq.map(p => p.exp)) };
+}
+module.exports = { pf, stats };

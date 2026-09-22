@@ -117,8 +117,28 @@ const curves = {
   curves.master_R12 = { dates: common, nav: common.map(d => +((eqBySym["510300"][d]+eqBySym["159915"][d]+eqBySym["510500"][d])/3/1e6).toFixed(6)) };
   curves.master_R1 = { dates: allDates, nav: allDates.map(d => +(eqBySym["518880"][d]/1e6).toFixed(6)) };   // 黄金对照
   curves.master_R72 = { dates: allDates, nav: allDates.map(d => +(eqBySym["511010"][d]/1e6).toFixed(6)) }; // 国债对照
-  curves.ma_cross = { dates: [], nav: [] };   // M2 补 (诚实空)
-  curves.momentum20 = { dates: [], nav: [] }; // M2 补
+  // U-3: ma_cross(10/30 金叉) + momentum20(动量>0) 真回测
+  { const sma = (arr, n) => arr.map((_, i) => i < n-1 ? null : arr.slice(i-n+1, i+1).reduce((a,b)=>a+b,0)/n);
+    const ma10 = sma(c, 10), ma30 = sma(c, 30);
+    let v = 1, inPos = false, entry = 0; const eq = [], dd = [];
+    for (let i = 261; i < c.length; i++) {
+      const go = ma10[i] > ma30[i], was = ma10[i-1] > ma30[i-1];
+      if (!inPos && go && !was) { inPos = true; entry = c[i]; v *= (1 - 0.0013); }
+      else if (inPos && !go && was) { inPos = false; v *= (1 + (c[i]/entry-1) - 0.0018); }
+      eq.push(+(inPos ? v*(c[i]/entry) : v).toFixed(6)); dd.push(k[i].d);
+    }
+    curves.ma_cross = { dates: dd, nav: eq };
+  }
+  { const mom20s = c.map((v, i) => i < 20 ? null : v/c[i-20] - 1);
+    let v = 1, inPos = false, entry = 0; const eq = [], dd = [];
+    for (let i = 261; i < c.length; i++) {
+      const go = mom20s[i] > 0;
+      if (!inPos && go) { inPos = true; entry = c[i]; v *= (1 - 0.0013); }
+      else if (inPos && !go) { inPos = false; v *= (1 + (c[i]/entry-1) - 0.0018); }
+      eq.push(+(inPos ? v*(c[i]/entry) : v).toFixed(6)); dd.push(k[i].d);
+    }
+    curves.momentum20 = { dates: dd, nav: eq };
+  }
 }
 
 // ---- states 契约 ----

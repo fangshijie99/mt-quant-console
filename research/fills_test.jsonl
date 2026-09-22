@@ -1,0 +1,3 @@
+{"ts":"2026-09-25T15:05:00+08:00","type":"fill","strategy":"yacangshi_v1","symbol":"510300.SH","side":"buy","qty":24100,"price":4.58,"fee":13.55,"signal_id":"SIG-T01"}
+{"ts":"2026-09-26T09:25:00+08:00","type":"fill","strategy":"yacangshi_v1","symbol":"510300.SH","side":"sell","qty":24100,"price":4.62,"fee":14.20,"signal_id":"SIG-T01"}
+{"ts":"2026-09-28T09:25:00+08:00","type":"fill","strategy":"yacangshi_v1","symbol":"518880.SH","side":"buy","qty":5200,"price":9.01,"fee":2.87,"signal_id":"SIG-T02"}

@@ -34,6 +34,20 @@
       }
     ]
   },
-  "raw_10pct": null,
+  "raw_10pct": {
+    "key": "sh510500_raw",
+    "band": 0.101,
+    "n": 2,
+    "days": [
+      {
+        "d": "2015-04-15",
+        "chg": 248.55
+      },
+      {
+        "d": "2022-08-29",
+        "chg": -12.74
+      }
+    ]
+  },
   "verdict_note": "qfq reports bad but raw does not -> qfq restatement artifact; both report -> real extreme day"
 }

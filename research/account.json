@@ -1,0 +1,28 @@
+{
+  "generated_from": "fills_test.jsonl",
+  "cash": 954081.38,
+  "positions": {
+    "518880.SH": {
+      "qty": 5200,
+      "entry": 9.01,
+      "stop": null,
+      "strategy": "yacangshi_v1",
+      "value": 46852
+    }
+  },
+  "closed_trades": [
+    {
+      "symbol": "510300.SH",
+      "strategy": "yacangshi_v1",
+      "qty": 24100,
+      "entry": 4.58,
+      "exit": 4.62,
+      "pnl": 949.8
+    }
+  ],
+  "stats": {
+    "fills": 3,
+    "closed": 1,
+    "pnl_total": 949.8
+  }
+}

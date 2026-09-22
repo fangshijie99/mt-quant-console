@@ -1007,22 +1007,25 @@
     return grid;
   }
 
-  /* ---- COUNCIL (推演图谱 · 立场天平 / 拔河) ----
-     Design idea: a deliberation is a tug-of-war. The old radial hub drew
-     O(n²) chords → an unreadable hairball, and node ANGLE was pure index
-     (a wasted channel). Here the HORIZONTAL axis IS the question itself:
-     看涨倾向 p↑ (bearish ← 0.5 → bullish). Each opinion physically pulls the
-     neutral center toward its side (a rope whose width = |weight|); the
-     consensus NEEDLE marks where the net force settles. Every visual channel
-     now carries meaning, and allies cluster on one side of the needle. */
+  /* ---- COUNCIL (推演图谱 · 多空天平 diverging ballot) ----
+     Design idea, from a human's point of view: a committee decision is a
+     roll-call, not a hairball. The old SVG version never rendered at all —
+     el() used document.createElement, so every <circle>/<line>/<text> became
+     an HTMLUnknownElement in the xhtml namespace (zero-size, invisible). This
+     version is pure HTML/CSS (no namespace trap) and reads like a ballot:
+     ONE ROW PER MASTER on a shared center spine. A bar grows toward the
+     master's side (看多 right / 看空 left), its LENGTH ∝ conviction (conf) on
+     one geometric scale so any two rows compare; color = stance; a top beam
+     shows the 多/空 weight split and a bold ⚖ row shows the NET consensus on
+     the same scale — a net bar far shorter than the member bars is the visual
+     proof the committee is split. Rows sort bullish→bearish into a ladder. */
   RENDER.council = function (sec, hero) {
     const dayList = (B.days || []).slice(-30).reverse();
     const up = cssColor("var(--up)"), down = cssColor("var(--down)"),
-          acc = cssColor("var(--accent)"), flatCol = cssColor("var(--flat)");
-    const stanceCol = st => st === "long" ? up : st === "short" ? down : flatCol;
+          flatCol = cssColor("var(--flat)");
     const stanceTxt = st => STANCE_CN[st] || st;
 
-    const s1 = section(sec, "立场天平", "横轴=看涨倾向 p↑（左看空 · 右看多）· 每条绳索把中性中心向本方拉动，粗细=|权重| · 共识指针=合力落点 · 节点半径=对共识的贡献度 · 外发光=历史命中率");
+    const s1 = section(sec, "多空天平", "每位大师一行、共用一条中轴 · 条向本方延伸(多→右 · 空→左)，长度∝置信度(同一尺度可直接比较) · 颜色=立场 · 名字后小字=历史命中率 · ⚖ 合力行=净共识(净条短于成员条即分歧)");
     const bar = el("div", { class: "toolbar" });
     bar.appendChild(el("label", {}, "决策日"));
     const sel = el("select", { id: "council-day" });
@@ -1033,8 +1036,8 @@
     s1.appendChild(bar);
 
     const c = card(null, null, "flush");
-    const wrap = el("div", { class: "cf-wrap" });
-    c.b.appendChild(wrap);
+    const host = el("div", { class: "cf-bal" });
+    c.b.appendChild(host);
     s1.appendChild(c.c);
     const detail = el("div", { class: "callout", style: "margin-top:var(--s5)" });
     s1.appendChild(detail);
@@ -1042,157 +1045,89 @@
     function render(day) {
       setHeroMeta(hero, [["决策日", day.date], ["发言者", (day.views || []).length + " 位"],
         ["状态", STATE_CN[day.state] || day.state], ["共识", (+day.consensus).toFixed(3)]]);
-      const views = day.views || [];
+      const views = (day.views || []).slice();
       const cons = +day.consensus || 0;
       const nL = views.filter(v => v.stance === "long").length;
       const nS = views.filter(v => v.stance === "short").length;
       const nF = views.filter(v => v.stance === "flat").length;
+      const wL = views.reduce((s, v) => s + (v.stance === "long" ? Math.abs(v.weight || 0) : 0), 0);
+      const wS = views.reduce((s, v) => s + (v.stance === "short" ? Math.abs(v.weight || 0) : 0), 0);
+      const totAbs = views.reduce((s, v) => s + Math.abs(v.weight || 0), 0) || 1;
+      const contribOf = v => v.stance === "flat" ? 0 : Math.abs(v.weight || 0) / totAbs;
       tally.innerHTML = "";
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${up}` }, "多 " + nL)));
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${down}` }, "空 " + nS)));
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${flatCol}` }, "中 " + nF)));
       tally.appendChild(el("span", { class: "tg" }, "共识 ", el("b", { style: `color:${cons >= 0 ? up : down}` }, (cons >= 0 ? "+" : "") + cons.toFixed(3))));
-      wrap.innerHTML = "";
+      host.innerHTML = "";
 
-      const VW = 980, VH = 560, cx = VW / 2, cy = VH / 2 + 6;
-      const padL = 78, axisY = 58;
-      const svg = el("svg", { viewBox: `0 0 ${VW} ${VH}`, preserveAspectRatio: "xMidYMid meet", class: "cf-svg" });
-      const defs = el("defs");
-      defs.innerHTML = `<radialGradient id="cfnode" cx="35%" cy="30%"><stop offset="0%" stop-color="${toRgba(acc, .32)}"/><stop offset="100%" stop-color="${toRgba(acc, .05)}"/></radialGradient>`;
-      svg.appendChild(defs);
+      // ---- diverging cell: bar grows from the neutral spine toward the master's stance ----
+      // length ∝ conviction (conf); a shared geometric scale so any two rows compare directly.
+      function pull(strength, stance) {
+        const s = clamp(strength, 0, 1);
+        const side = stance === "long" ? "r" : stance === "short" ? "l" : "";
+        const c = el("div", { class: "cf-cell" });
+        if (side) c.appendChild(el("i", { class: "cf-bar " + stance + " " + side,
+          style: `width:${(s * 50).toFixed(2)}%;opacity:${(0.5 + s * 0.5).toFixed(2)}` }));
+        return c;
+      }
 
-      // ---- axis + zones (bearish left / bullish right; --up/--down flip with west toggle = correct) ----
-      const axW = VW - padL * 2;
-      const mapP = p => padL + Math.max(0, Math.min(1, p)) * axW;   // p∈[0,1] → x
-      svg.appendChild(el("rect", { class: "cf-zone bear", x: padL, y: axisY - 40, width: cx - padL, height: VH - axisY - 24 }));
-      svg.appendChild(el("rect", { class: "cf-zone bull", x: cx, y: axisY - 40, width: VW - padL - cx, height: VH - axisY - 24 }));
-      svg.appendChild(el("line", { class: "cf-neutral", x1: cx, y1: axisY - 46, x2: cx, y2: VH - 22 }));
-      svg.appendChild(el("line", { class: "cf-axis", x1: padL, y1: VH - 22, x2: VW - padL, y2: VH - 22 }));
-      svg.appendChild(el("text", { class: "cf-endpoint", x: padL, y: VH - 8 }, "0.0 · 看空"));
-      svg.appendChild(el("text", { class: "cf-endpoint", x: VW - padL, y: VH - 8, "text-anchor": "end" }, "看多 · 1.0"));
-      svg.appendChild(el("text", { class: "cf-endpoint mid", x: cx, y: VH - 8, "text-anchor": "middle" }, "p↑ 0.5 中性"));
+      // ---- top tug-of-war beam: 多/空合计|权重|占比 ----
+      const tot = (wL + wS) || 1;
+      const lean = el("div", { class: "cf-lean" });
+      const beam = el("div", { class: "cf-beam" });
+      beam.appendChild(el("i", { class: "long", style: `width:${(wL / tot * 100).toFixed(1)}%` }));
+      beam.appendChild(el("i", { class: "short", style: `width:${(wS / tot * 100).toFixed(1)}%` }));
+      beam.appendChild(el("span", { class: "tag l", style: `color:${up}` }, "多方 " + Math.round(wL / tot * 100) + "%"));
+      beam.appendChild(el("span", { class: "tag r", style: `color:${down}` }, Math.round(wS / tot * 100) + "% 空方"));
+      lean.appendChild(beam);
+      host.appendChild(lean);
+
+      // ---- shared axis ruler (same 3-col grid → aligns with every row's cell) ----
+      host.appendChild(el("div", { class: "cf-scale" },
+        el("div", { class: "cf-name-col" }),
+        el("div", { class: "cf-axis" }, el("span", { class: "a0" }, "◀ 看空"), el("span", { class: "a50" }, "中性 · 条长∝置信"), el("span", { class: "a100" }, "看多 ▶")),
+        el("div", { class: "cf-val-col" })));
 
       if (!views.length) {
-        wrap.appendChild(svg);
-        wrap.appendChild(el("div", { class: "empty", style: "position:absolute;inset:44% 0 auto;text-align:center" }, "该日无发言记录"));
+        host.appendChild(el("div", { class: "empty" }, "该日无发言记录"));
+        detail.innerHTML = "";
         return;
       }
 
-      // ---- layout: x = p_up, greedy lanes to dodge overlap, rows centered on cy ----
-      const totAbs = views.reduce((s, v) => s + Math.abs(v.weight || 0), 0) || 1;
-      const contribOf = v => v.stance === "flat" ? 0 : Math.abs(v.weight || 0) / totAbs;
-      const nodes = views.map(v => ({ v, contrib: contribOf(v), p: v.p_up, x: mapP(v.p_up) }))
-        .sort((a, b) => a.x - b.x);
-      const laneX = [];                          // rightmost x used per lane
-      nodes.forEach(nd => {
-        let li = laneX.findIndex(lx => nd.x - lx >= 54);
-        if (li < 0) { laneX.push(nd.x); li = laneX.length - 1; } else laneX[li] = nd.x;
-        nd.lane = li;
-      });
-      const lanes = laneX.length, rowGap = 96;
-      nodes.forEach(nd => { nd.y = cy + (nd.lane - (lanes - 1) / 2) * rowGap * (nd.lane > (lanes - 1) / 2 ? 1 : nd.lane < (lanes - 1) / 2 ? 1 : 1); });
-      const maxAbsW = Math.max(...views.map(v => Math.abs(v.weight || 0)), 0.001);
+      const rows = el("div", { class: "cf-rows" });
+      // ---- ⚖ net-consensus row (same geometric scale → shorter bars read as “they cancel out”) ----
+      const cStance = cons > 0.02 ? "long" : cons < -0.02 ? "short" : "flat";
+      const crow = el("div", { class: "cf-row cons", title: "委员会加权净共识（同一尺度；净条明显短于成员条 = 分歧抵消）" });
+      crow.appendChild(el("div", { class: "cf-name-col" }, el("span", { class: "nm" }, "⚖ 委员会合力")));
+      crow.appendChild(pull(Math.abs(cons) / 0.9, cStance));
+      crow.appendChild(el("div", { class: "cf-val-col", style: `color:${cons >= 0 ? up : down}` }, "共识 " + (cons >= 0 ? "+" : "") + cons.toFixed(2)));
+      rows.appendChild(crow);
 
+      // ---- member rows, sorted bullish→bearish by signed weight so the split reads as a ladder ----
       const sb = B.scoreboard || {};
-      const glowOf = id => { const hr = sb[id]?.hit_rate; return hr == null ? 0 : Math.max(0, hr - 0.5) * 46; };
-      const neighbors = nodes.map(() => new Set());
-      nodes.forEach((a, i) => nodes.forEach((b, j) => {
-        if (i !== j && a.v.stance === b.v.stance && a.v.stance !== "flat") neighbors[i].add(j);
-      }));
-      const ropeEls = [], nodeEls = [];
-
-      // ---- tug ropes: pull the neutral center toward each side ----
-      nodes.forEach((nd, i) => {
-        if (!nd.contrib) return;
-        const w = Math.abs(nd.v.weight || 0) / maxAbsW;
-        ropeEls[i] = el("line", { class: "cf-rope", x1: cx, y1: cy, x2: nd.x, y2: nd.y,
-          stroke: stanceCol(nd.v.stance), "stroke-width": (0.8 + w * 5).toFixed(2) });
-        svg.appendChild(ropeEls[i]);
+      views.sort((a, b) => (b.weight || 0) - (a.weight || 0)).forEach(v => {
+        const hr = sb[v.guru_id]?.hit_rate;
+        const col = v.stance === "long" ? up : v.stance === "short" ? down : flatCol;
+        const confPct = Math.round((v.conf || 0) * 100);
+        const nameCol = el("div", { class: "cf-name-col" });
+        nameCol.appendChild(el("i", { class: "cf-mark", style: `background:${col}` }));
+        nameCol.appendChild(el("span", { class: "nm" }, v.guru.split(" · ")[0]));
+        if (hr != null) nameCol.appendChild(el("span", { class: "hr" }, (hr * 100).toFixed(0) + "%"));
+        const contrib = contribOf(v);
+        const row = el("div", { class: "cf-row", tabindex: "0", role: "button",
+          title: stanceTxt(v.stance) + " · 置信 " + confPct + "% · p↑ " + (+v.p_up).toFixed(2) + " · 权重 " + (+v.weight).toFixed(2) + " · 贡献 " + (contrib * 100).toFixed(1) + "%" },
+          nameCol, pull((v.conf || 0) / 0.9, v.stance),
+          el("div", { class: "cf-val-col" }, el("b", { style: `color:${col}` }, stanceTxt(v.stance)), " · " + confPct + "% · p↑" + (+v.p_up).toFixed(2)));
+        row.addEventListener("click", () => openMasterDetail(v, contrib));
+        row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMasterDetail(v, contrib); } });
+        rows.appendChild(row);
       });
+      host.appendChild(rows);
 
-      // ---- consensus needle (where net force settles) ----
-      // Map consensus onto the SAME p↑ scale the opinions use (data.js: p_up ≈ 0.5 + consensus·0.3),
-      // so the balance marker lands within the opinion cloud; the flag still shows the raw consensus.
-      const needleX = mapP(0.5 + cons * 0.30);
-      const needle = el("g", { class: "cf-needle" });
-      needle.appendChild(el("line", { x1: needleX, y1: axisY - 40, x2: needleX, y2: VH - 22,
-        style: `stroke:${cons >= 0 ? up : down}` }));
-      needle.appendChild(el("path", { d: `M ${needleX - 7} ${axisY - 40} L ${needleX + 7} ${axisY - 40} L ${needleX} ${axisY - 31} Z`,
-        style: `fill:${cons >= 0 ? up : down}` }));
-      const flag = el("g", { transform: `translate(${Math.max(padL + 42, Math.min(VW - padL - 42, needleX))},${axisY - 54})` });
-      flag.appendChild(el("rect", { class: "cf-flag", x: -42, y: -15, width: 84, height: 22, rx: 5 }));
-      flag.appendChild(el("text", { class: "cf-flag-v", x: 0, y: 1, style: `fill:${cons >= 0 ? up : down}` },
-        "共识 " + (cons >= 0 ? "+" : "") + cons.toFixed(2)));
-      needle.appendChild(flag);
-      svg.appendChild(needle);
-
-      // ---- nodes ----
-      nodes.forEach((nd, i) => {
-        const col = stanceCol(nd.v.stance);
-        const rad = 12 + Math.sqrt(nd.contrib) * 27;
-        const glow = glowOf(nd.v.guru_id);
-        const g = el("g", { class: "cf-node", transform: `translate(${nd.x},${nd.y})`,
-          tabindex: "0", role: "button", "aria-label": nd.v.guru + " " + stanceTxt(nd.v.stance) });
-        g.appendChild(el("circle", { r: rad, fill: "url(#cfnode)",
-          style: `stroke:${col};stroke-width:2;${glow > 1 ? `filter:drop-shadow(0 0 ${glow.toFixed(1)}px ${col})` : ""}` }));
-        g.appendChild(el("circle", { r: Math.max(3, nd.contrib * 13), style: `fill:${col}`, opacity: .92 }));
-        g.appendChild(el("text", { class: "cf-name", y: -rad - 8 }, nd.v.guru.split(" · ")[0]));
-        g.appendChild(el("text", { class: "cf-sub", y: rad + 15 },
-          stanceTxt(nd.v.stance) + " · p↑" + (+nd.v.p_up).toFixed(2) + " · " + Math.round((nd.v.conf || 0) * 100) + "%"));
-        nodeEls[i] = g; svg.appendChild(g);
-        if (glow > 1) g.setAttribute("data-hr", ((sb[nd.v.guru_id]?.hit_rate || 0) * 100).toFixed(0));
-      });
-
-      // ---- hover / pin highlighting + neighbor tooltip ----
-      let pinned = null;
-      const tip = el("div", { class: "g-tip" }); wrap.appendChild(tip);
-      function applyFocus(idx) {
-        nodeEls.forEach(g => g && g.classList.remove("hi"));
-        ropeEls.forEach(r => r && r.classList.remove("hi"));
-        needle.classList.remove("hi");
-        if (idx == null) { svg.classList.remove("dim"); tip.classList.remove("on"); return; }
-        svg.classList.add("dim");
-        nodeEls[idx] && nodeEls[idx].classList.add("hi");
-        neighbors[idx].forEach(j => nodeEls[j] && nodeEls[j].classList.add("hi"));
-        ropeEls[idx] && ropeEls[idx].classList.add("hi");
-        neighbors[idx].forEach(j => ropeEls[j] && ropeEls[j].classList.add("hi"));
-        needle.classList.add("hi");
-      }
-      function showTip(evt, idx) {
-        const v = nodes[idx].v, hr = sb[v.guru_id]?.hit_rate;
-        tip.innerHTML = "";
-        tip.appendChild(el("div", { class: "gt-name" }, v.guru));
-        tip.appendChild(el("div", { class: "gt-row" }, el("span", {}, "立场"), el("b", { style: `color:${stanceCol(v.stance)}` }, stanceTxt(v.stance))));
-        tip.appendChild(el("div", { class: "gt-row" }, el("span", {}, "看涨倾向 p↑"), el("b", {}, (+v.p_up).toFixed(2))));
-        tip.appendChild(el("div", { class: "gt-row" }, el("span", {}, "置信 / 权重"), el("b", {}, Math.round((v.conf || 0) * 100) + "% · " + (+v.weight).toFixed(2))));
-        tip.appendChild(el("div", { class: "gt-row" }, el("span", {}, "对共识贡献"), el("b", {}, (nodes[idx].contrib * 100).toFixed(1) + "%")));
-        tip.appendChild(el("div", { class: "gt-row" }, el("span", {}, "同阵营盟友"), el("b", {}, neighbors[idx].size + " 位")));
-        if (hr != null) tip.appendChild(el("div", { class: "gt-row" }, el("span", {}, "历史命中率"), el("b", {}, (hr * 100).toFixed(1) + "%")));
-        const wr = wrap.getBoundingClientRect();
-        const x = Math.min(wr.width - 176, Math.max(6, evt.clientX - wr.left + 14));
-        const y = Math.min(wr.height - 96, Math.max(6, evt.clientY - wr.top + 14));
-        tip.style.left = x + "px"; tip.style.top = y + "px";
-        tip.classList.add("on");
-      }
-      nodeEls.forEach((g, i) => {
-        if (!g) return;
-        g.addEventListener("mouseenter", evt => { if (pinned == null) applyFocus(i); showTip(evt, i); });
-        g.addEventListener("mousemove", evt => { if (pinned == null) applyFocus(i); showTip(evt, i); });
-        g.addEventListener("mouseleave", () => { tip.classList.remove("on"); if (pinned == null) applyFocus(null); else applyFocus(pinned); });
-        g.addEventListener("click", evt => {
-          evt.stopPropagation();
-          if (pinned === i) { pinned = null; applyFocus(null); openMasterDetail(nodes[i].v, nodes[i].contrib); }
-          else { pinned = i; applyFocus(i); }
-        });
-        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMasterDetail(nodes[i].v, nodes[i].contrib); } });
-      });
-      svg.addEventListener("click", () => { pinned = null; applyFocus(null); });
-
-      wrap.appendChild(svg);
-      wrap.appendChild(tip);
       detail.innerHTML = "";
-      detail.appendChild(el("div", { class: "t" }, "悬停高亮同阵营 · 单击钉住焦点 · 再击或回车看大师详情"));
-      detail.appendChild(el("div", { class: "muted" }, "中心竖线 = 中性(p↑ 0.5) · 绳索从中性拉向各节点，粗细=|权重|/当日最大权重 · **共识指针 = 按 data.js 同一映射(p↑ = 0.5 + 共识×0.3)落到看涨倾向轴**（合力落点，牌面标注真实共识读数）· 节点半径与内点 = 对共识的贡献度(|权重|/Σ|权重|)、描边/内点色 = 立场 · 外发光强弱 = scoreboard 历史命中率。全部由当日 views + scoreboard 推导（非随机、无向心弦毛线团）。"));
+      detail.appendChild(el("div", { class: "t" }, "悬停聚焦单行并淡化其余 · 单击或回车查看大师论据详情"));
+      detail.appendChild(el("div", { class: "muted" }, "每位大师一行，共用一条中轴线：条从中心向本方延伸，方向/颜色=立场(多=涨跌色 · 空=反向 · 中=灰，随开关翻转)，条长∝置信度(全部同一尺度 → 可直接比较长短)，名字后小字=scoreboard 历史命中率，行尾给出 立场·置信·看涨倾向 p↑。顶部梁=多/空合计|权重|占比；⚖ 合力行按同一尺度画净共识(净条短于成员条 = 各位信念相互抵消、委员会分歧大)。行按带符号权重 高→低 排序 → 看多在上、看空在下，分歧一眼可读。（纯 HTML/CSS 渲染，规避旧版 SVG 命名空间不显示的问题。）"));
     }
 
     sel.onchange = () => render(dayList.find(d => d.date === sel.value) || dayList[0]);

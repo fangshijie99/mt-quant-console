@@ -259,47 +259,56 @@
 .callout { border: 1px solid var(--line); border-left: 3px solid var(--violet); background: var(--surface); border-radius: var(--r-sm); padding: var(--s3) var(--s4); }
 .callout .t { font-weight: var(--fw-semi); color: var(--txt-hi); font-size: var(--fs-sm); margin-bottom: 4px; }
 
-/* ---- Council · 立场天平 (stance-field tug-of-war) ---- */
-.cf-wrap { position: relative; width: 100%; height: clamp(420px, 60vh, 640px); background: var(--sunken); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-sm); }
-.cf-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* ---- Council · 多空天平 (diverging ballot, pure HTML/CSS) ---- */
 /* tally chips in the toolbar */
 .progress .tg { display: inline-flex; align-items: center; margin-left: 12px; }
 .progress .tg:first-child { margin-left: 0; }
 .progress .tg b { font-family: var(--mono); }
-/* axis + zones (--up/--down = stance semantics → flip with west toggle, correct) */
-.cf-zone.bull { fill: color-mix(in srgb, var(--up) 6%, transparent); }
-.cf-zone.bear { fill: color-mix(in srgb, var(--down) 6%, transparent); }
-.cf-neutral { stroke: var(--txt-mute); stroke-width: 1.2; stroke-dasharray: 3 5; opacity: .5; }
-.cf-axis { stroke: var(--line-strong); stroke-width: 1; }
-.cf-endpoint { fill: var(--txt-mute); font-family: var(--mono); font-size: 10px; letter-spacing: .02em; }
-.cf-endpoint.mid { fill: color-mix(in srgb, var(--flat) 80%, var(--txt-mute)); }
-/* tug ropes */
-.cf-rope { fill: none; opacity: .5; transition: opacity var(--d1) var(--ease); stroke-linecap: round; }
-.cf-rope.hi { opacity: .95 !important; }
-/* consensus needle (fixed to consensus sign, also --up/--down) */
-.cf-needle { transition: opacity var(--d1) var(--ease); }
-.cf-needle line { stroke-width: 1.6; stroke-dasharray: 5 3; opacity: .9; }
-.cf-flag { fill: var(--surface-2); stroke: var(--line-strong); }
-.cf-flag-v { font-family: var(--mono); font-size: 12px; font-weight: var(--fw-semi); text-anchor: middle; }
-/* nodes */
-.cf-node { cursor: pointer; transition: opacity var(--d1) var(--ease); }
-.cf-node circle { transition: stroke-width var(--d1) var(--ease); }
-.cf-node:hover circle, .cf-node:focus-visible circle { stroke-width: 3.5; }
-.cf-node:focus-visible { outline: none; }
-.cf-node.hi circle:first-of-type { stroke-width: 3; }
-.cf-name { fill: var(--txt); font-family: var(--mono); font-size: 10.5px; font-weight: var(--fw-med); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--sunken); stroke-width: 3px; stroke-linejoin: round; }
-.cf-sub { fill: var(--txt-mute); font-family: var(--mono); font-size: 9px; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--sunken); stroke-width: 3px; stroke-linejoin: round; }
-/* hover / pin: highlight a master + its allies + touching ropes, dim the rest */
-.cf-svg.dim .cf-node:not(.hi) { opacity: .12; }
-.cf-svg.dim .cf-rope:not(.hi) { opacity: .05; }
-.cf-svg.dim .cf-needle:not(.hi) { opacity: .35; }
-/* neighbor tooltip (reused across council views) */
-.g-tip { position: absolute; z-index: 6; width: 168px; pointer-events: none; opacity: 0; transition: opacity var(--d1);
-  background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 7px 9px; box-shadow: var(--sh-2); }
-.g-tip.on { opacity: 1; }
-.g-tip .gt-name { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--txt-hi); margin-bottom: 5px; }
-.g-tip .gt-row { display: flex; justify-content: space-between; gap: var(--s3); font-family: var(--mono); font-size: var(--fs-micro); color: var(--txt-mute); line-height: 1.7; }
-.g-tip .gt-row b { color: var(--txt); font-weight: var(--fw-med); }
+/* top tug-of-war beam: 多/空合计|权重|占比 */
+.cf-bal { display: flex; flex-direction: column; gap: 2px; padding: var(--s4) var(--s4) var(--s5); }
+.cf-lean { margin-bottom: var(--s3); }
+.cf-beam { position: relative; display: flex; height: 22px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden; background: var(--sunken); }
+.cf-beam > i { display: block; height: 100%; transition: width var(--d2) var(--ease); }
+.cf-beam > i.long { background: color-mix(in srgb, var(--up) 34%, transparent); border-right: 1px solid color-mix(in srgb, var(--up) 62%, transparent); }
+.cf-beam > i.short { background: color-mix(in srgb, var(--down) 34%, transparent); }
+.cf-beam .tag { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: var(--fs-xs); font-weight: var(--fw-med); }
+.cf-beam .tag.l { left: 8px; }
+.cf-beam .tag.r { right: 8px; }
+/* shared axis ruler + ballot rows all use the same 3-col grid so cells align */
+.cf-scale, .cf-row { display: grid; grid-template-columns: 148px 1fr 112px; align-items: center; gap: var(--s3); }
+.cf-scale { font-family: var(--mono); font-size: 10px; color: var(--txt-mute); margin: 2px 0 4px; }
+.cf-scale .cf-axis { position: relative; height: 12px; border-bottom: 1px solid var(--line); }
+.cf-scale .cf-axis span { position: absolute; top: -3px; }
+.cf-scale .cf-axis .a0 { left: 0; }
+.cf-scale .cf-axis .a50 { left: 50%; transform: translateX(-50%); color: color-mix(in srgb, var(--flat) 80%, var(--txt-mute)); }
+.cf-scale .cf-axis .a100 { right: 0; }
+.cf-rows { display: flex; flex-direction: column; gap: 2px; }
+.cf-row { height: 30px; padding: 0 2px; border-radius: var(--r-sm); cursor: pointer; transition: background var(--d1) var(--ease), opacity var(--d1) var(--ease); }
+.cf-row:hover { background: var(--accent-dim); }
+.cf-rows:hover .cf-row:not(:hover):not(.cons) { opacity: .4; }
+.cf-row:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+/* name column: stance dot + name + hit-rate */
+.cf-name-col { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-sm); color: var(--txt); }
+.cf-name-col .cf-mark { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.cf-name-col .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-name-col .hr { flex: none; font-family: var(--mono); font-size: 9px; color: var(--txt-mute); }
+/* the shared-axis cell: neutral spine at 50%, bar grows toward p↑, dot = exact p↑ */
+.cf-cell { position: relative; height: 16px; background: var(--sunken); border-radius: 3px; }
+.cf-cell::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-strong); opacity: .75; }
+.cf-bar { position: absolute; top: 2px; height: 12px; border-radius: 2px; transition: width var(--d2) var(--ease); }
+.cf-bar.r { left: 50%; }
+.cf-bar.l { right: 50%; }
+.cf-bar.long { background: var(--up); }
+.cf-bar.short { background: var(--down); }
+.cf-bar.flat { background: var(--flat); }
+.cf-val-col { font-family: var(--mono); font-size: var(--fs-xs); color: var(--txt-dim); text-align: right; white-space: nowrap; }
+/* the emphasized consensus row */
+.cf-row.cons { height: 38px; margin-bottom: 4px; background: var(--surface-2); border: 1px solid var(--line); }
+.cf-row.cons:hover { background: var(--surface-2); }
+.cf-rows:hover .cf-row.cons { opacity: 1; }
+.cf-row.cons .cf-name-col { font-weight: var(--fw-semi); color: var(--txt-hi); }
+.cf-row.cons .cf-cell { height: 22px; background: transparent; border: 1px dashed var(--line-strong); }
+.cf-row.cons .cf-bar { top: 4px; height: 14px; opacity: .95 !important; }
 
 /* ---- Toolbar ---- */
 .toolbar { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }

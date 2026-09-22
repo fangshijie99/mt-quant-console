@@ -62,7 +62,7 @@ mt-quant-console/
 
 ## 诚实性（宣称 = 实测）
 
-- 界面不 fabricate 关系：推演图谱**节点全由当日 `views` 真实字段定位**（横轴 = 该观点 `p_up` 看涨倾向、绳索 = 向中性中心的拉动且粗细 = |权重|、共识指针按 data.js 同一映射 `p↑=0.5+共识×0.3` 落轴，**不再画向心/外圈弦的 O(n²) 毛线团**）；思维链**决策日选择器真实切换该日 `chain`**（收敛脊线 = 真实 `consensus_track`、相位瀑布宽 = 真实 `phase.dur` 占比）；工作台成交标记/仓位带均来自 `ledger` / `days` 实字段。
+- 界面不 fabricate 关系：推演图谱**每条都直接由当日 `views` 真实字段画出**（每位大师一行、条向本方延伸，方向/颜色= `stance` 立场、长度∝ `conf` 置信、名字后小字= `scoreboard` 命中率；顶部梁= 多/空合计 |`weight`| 占比、⚖ 合力行= 真实 `consensus` 读数，**净条明显短于成员条即委员会分歧的诚实可视化**）；思维链**决策日选择器真实切换该日 `chain`**（收敛脊线 = 真实 `consensus_track`、相位瀑布宽 = 真实 `phase.dur` 占比）；工作台成交标记/仓位带均来自 `ledger` / `days` 实字段。
 - **市场态非固定牛市**：工作台决策日游标只能在 `days` 里 90 个**真实、已标注 regime** 的日间浏览（牛/熊/震荡/危机都实测可达），焦点线/决策列/元信息随之切换——是"回看不同市况下的真实推演"，不是"选定一个想要的大牛市"。运行/展示不生成契约外数据。
 - `lineChart` 现支持 `bands`（regime 背景）与 `markers`（成交三角）与固定 y 域；仍只画契约数值，不加装饰性随机。唯一明确标注的占位是研究实验室的"大师分歧热力图"（`data.js` 演示占位，非契约字段，界面上已注明）。
 - `data.js` 为 seeded PRNG **示意数据**，与真实 `bundle.js` 同键；替换数据源即成为真实系统外壳。
@@ -120,7 +120,7 @@ window.BUNDLE = {
 | Timeline | `.timeline > .tl-phase[data-kind]`（+ `.wf-bar`） | 思维链相位 + 耗时瀑布 |
 | Speech / Meter / Heat | `.speech[data-stance]` · `.meter .mrow.pass/warn/fail` · `.heat`/`.mheat` | 发言条 / 贡献·健康条 / 分歧·月度热力 |
 | State strip | `.state-strip > .cell[data-s]` | 四态时间轴（固定 regime 色） |
-| Council 立场天平 | `.cf-wrap svg > .cf-zone / .cf-neutral / .cf-rope / .cf-needle / .cf-node` + `.g-tip` | 横轴=看涨倾向 p↑（左空右多的 `.cf-zone` 背景带 + 中性虚线）；`.cf-rope` 绳索从中性拉向节点、粗细=\|权重\|；`.cf-needle` 共识指针落轴 + 顶部 `.cf-flag` 牌；`svg.dim` 下 `.hi` 高亮相同阵营、其余淡出；`.g-tip` 邻接摘要；节点 drop-shadow 发光强弱=scoreboard 命中率 |
+| Council 多空天平 | `.cf-bal > .cf-lean / .cf-scale / .cf-rows`，行 `.cf-row > .cf-name-col(.cf-mark/.nm/.hr) + .cf-cell>.cf-bar + .cf-val-col` | **纯 HTML/CSS（不再用 SVG，规避 `el()` 用 `createElement` 造 SVG 变 `HTMLUnknownElement`、几何零尺寸不显示的 bug）**：共用中轴，`.cf-bar` 从中性向本方延伸，`.long→--up / .short→--down / .flat→--flat`（随涨跌开关翻转），宽度=`conf/0.9·50%`；`.cf-beam` 顶部=多/空合计 \|weight\| 占比；`.cf-row.cons` 净共识行同尺度；`.cf-rows:hover .cf-row:not(:hover){opacity:.4}` 悬停聚焦淡出；单击/回车开大师抽屉 |
 | Chain 收敛脊线/瀑布 | `.conv-wrap>canvas`（`convergenceChart`）· `.wf > .wf-seg[data-kind]` · `.rec-strip > .rec` · `.timeline > .tl-phase[data-kind]`（`.head .kt/.ttl/.sum` + `.wf-bar`） | 收敛脊线=真实 `consensus_track`（0 基线、按最终符号着色面积、逐轮点、末 3 轮摆幅）；相位瀑布段宽=`phase.dur` 占比、按 kind 固定色、点击定位时间线；`tl-phase` 头常驻类型小徽标 + 摘要 |
 | Status strip | `.statusstrip > .st > .sdot.ok/warn/bad + .k + .v` | 底部常驻体征，点击跳转 |
 | Ticker motion | `.tk .pulse`（连接呼吸点）· `.tk-roller>.tk-track`（溢出跑马灯）· `.tk.clock .v`（走动时钟） | 横向行情带的动效，仅在内容真溢出时滚动；无伪造逐笔跳价 |
@@ -132,7 +132,7 @@ window.BUNDLE = {
 |---|---|---|---|
 | **交易工作台** | 交易 | 行情+决策一体：**决策日游标（90 个真实日任意步进/直选，市场态非固定牛市）**+净值+regime 背景带+成交标记+三 strip 十字联动+回撤/仓位带 · 共识仪表/小票/三闸/贡献榜/新鲜度 · 挂单/成交/持仓分栏 · 可拖分隔条 | `curves, states, days, ledger, paper_day, live_run, perf` |
 | **净值与绩效** | 交易 | 离线回测视角：4 KPI（累计/**超额 vs 买入持有**/Sharpe/Calmar，脚注 CAGR·回撤·换手）+ 多策略净值曲线 + underwater + 全策略绩效对照表 + 大师战绩榜 + 月度热力 | `perf, curves, scoreboard` |
-| **推演图谱** | 研究 | **立场天平 / 拔河**：横轴=看涨倾向 p↑（左看空 · 右看多，含 bear/bull 背景带与中性虚线）；节点 x=`p_up`、半径/内点=对共识的贡献度、描边/内点色=立场、外发光=`scoreboard` 命中率；**每条绳索从中性拉向节点、粗细=\|权重\|/当日最大** → 合力落点画成共识指针（牌面标真实共识读数）；贪心分道避免重叠；**悬停高亮相同阵营并淡出其余 · 单击 pin 焦点 · 邻接 tooltip · 再击/回车开大师抽屉**；决策日可选 | `days[].views, nonzero_views_top8, scoreboard` |
+| **推演图谱** | 研究 | **多空天平（纯 HTML/CSS diverging ballot）**：每位大师一行、共用一条中轴线，条向本方延伸（看多→右 · 看空→左 · 中性无条），方向/颜色=`stance` 立场（随涨跌开关翻转）、条长∝`conf` 置信（全同尺度可直接比长短）、名字后小字=`scoreboard` 命中率、行尾给 立场·置信·看涨倾向 p↑；顶部 `.cf-beam`= 多/空合计 \|weight\| 占比；⚖ 合力行按同尺度画真实 `consensus`（净条短于成员条=信念相互抵消）；行按带符号权重 高→低 排成看多在上/看空在下的阶梯；**悬停聚焦单行并淡出其余 · 单击/回车开大师抽屉**；决策日可选 | `days[].views, nonzero_views_top8, scoreboard` |
 | **思维链路** | 研究 | **收敛脊线 + 相位瀑布 + 三视图**：大尺寸 `convergenceChart`（真实 `consensus_track`：0 基线、按最终符号着色的面积、逐轮点、R1→R12 起终点值与末 3 轮摆幅）+ 下方相位耗时瀑布（15 段宽=`phase.dur` 占比、按 kind 固定色、点击定位时间线）+ 决策记录 chip 条（含 `decision_id`/风控/总耗时）。轨迹树/列表/表格三视图 + 抽屉 + 回放；`tl-phase` 头常驻类型小徽标 + 摘要，质疑相位含立场阵容 chip；少数派独立卡（反向高置信）。相位着色 议题/发言=蓝 · 质疑=紫 · 红队=红 · 风控=橙 · 归档=绿（固定语义色） | `days[].chain, days` |
 | **研究实验室** | 研究 | 离一求多消融 + 轮数信息增益 + 校准曲线 + 分歧热力（占位标注） | `ablation, gain, calib, days, masters` |
 | **交易台账** | 运行 | 段式关联 ID（decision→signal→order），过滤/搜索/CSV 导出/溯源列 | `ledger` |

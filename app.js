@@ -11,6 +11,11 @@
    ========================================================================== */
 (function () {
   const B  = window.BUNDLE || {};
+  // D1: days ??????????? (???????)
+  window.__onDaysLoaded = function () {
+    B.days = window.BUNDLE.days || [];
+    try { if (typeof RENDER !== "undefined" && RENDER.work) RENDER.work(); } catch (e) {}
+  };
   // ---- D2 三态数据源警示 (M1) ----
   (function dataSourceBanner() {
     if (window.innerWidth < 860) {

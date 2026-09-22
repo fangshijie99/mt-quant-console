@@ -93,7 +93,19 @@
 </div>
 
 <script>document.write('<script src="bundle_real.js?v=' + Date.now() + '"><\/script>');</script>
-  <script>if (!window.BUNDLE) { var s = document.createElement("script"); s.src = "data.js"; document.head.appendChild(s); }</script>
+  <script>
+    // D1 ??: days ??? (core ????, days ???????)
+    if (window.BUNDLE) {
+      var ds = document.createElement("script");
+      ds.src = "bundle_days.js?v=" + Date.now();
+      ds.onload = function () {
+        if (window.BUNDLE_DAYS && window.BUNDLE) window.BUNDLE.days = window.BUNDLE_DAYS;
+        if (typeof window.__onDaysLoaded === "function") window.__onDaysLoaded();
+      };
+      document.head.appendChild(ds);
+    }
+    if (!window.BUNDLE) { var s = document.createElement("script"); s.src = "data.js"; document.head.appendChild(s); }
+  </script>
 <script src="app.js"></script>
 </body>
 </html>

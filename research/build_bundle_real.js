@@ -28,13 +28,13 @@ const states = k.map((r, i) => {
   return { date: r.d, state: st, consensus: null, avg_conf: null };
 }).slice(220);
 
-const days = states.map(s => ({
-  date: s.date, state: s.state,
-  consensus: s.consensus, avg_conf: s.avg_conf,
-  // 推演层字段: 影子上线前显式 null (诚实空态, 前端有 ?. 容错)
-  views: null, chain: null, nonzero_views_top8: null, minority_report: null,
-  position_w: null, risk_halt: false, roster: null, rounds_used: null,
-}));
+const days = states.map(s => {
+  const d = { date: s.date, state: s.state };
+  // D4 懒加载瘦身: null 字段剔除 (74%), 前端 || [] 容错已验证
+  if (s.consensus != null) d.consensus = s.consensus;
+  if (s.avg_conf != null) d.avg_conf = s.avg_conf;
+  return d;
+});
 
 // ---- ledger: fills 回填的真实台账 (324 事件 → 展示格式) ----
 const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
@@ -174,7 +174,14 @@ const bundle = {
   live_run, paper_day,
 };
 
-fs.writeFileSync(path.join(ROOT, "bundle_real.js"), "window.BUNDLE = " + JSON.stringify(bundle) + ";");
+const coreKeys = new Set(Object.keys(bundle).filter(k => k !== "days"));
+const core = {};
+for (const k of coreKeys) core[k] = bundle[k];
+fs.writeFileSync(path.join(ROOT, "bundle_real.js"), "window.BUNDLE = " + JSON.stringify(core) + ";");
+const daysSlim = bundle.days.map(d => { const o = {}; for (const [k, v] of Object.entries(d)) if (v !== null) o[k] = v; return o; });
+fs.writeFileSync(path.join(ROOT, "bundle_days.js"), "window.BUNDLE_DAYS = " + JSON.stringify(daysSlim) + ";");
 console.log("[build_bundle_real] days=" + days.length + " ledger=" + ledger.length + " curves=" + Object.keys(curves).length);
 console.log("[build_bundle_real] mock 降级字段: " + meta.mock_fields.join(","));
-console.log("[build_bundle_real] 写入 bundle_real.js (" + Math.round(fs.statSync(path.join(ROOT, "bundle_real.js")).size/1024) + "KB)");
+const coreKB = Math.round(fs.statSync(path.join(ROOT, "bundle_real.js")).size/1024);
+const daysKB = Math.round(fs.statSync(path.join(ROOT, "bundle_days.js")).size/1024);
+console.log("[build_bundle_real] core=" + coreKB + "KB + days_lazy=" + daysKB + "KB (D4 瘦身)");

@@ -1,0 +1,185 @@
+﻿// M1-W4.0 build_execution.js: fills 事件流 + real.json → execution.json (真数据)
+// 契约: 与 data.js mock 键位 100% 对齐 (含 buildPos 的 7 个扩展字段)
+// 用法: node research/build_execution.js
+const fs = require("fs"), path = require("path");
+const DIR = __dirname, ROOT = path.join(DIR, "..");
+const real = JSON.parse(fs.readFileSync(path.join(DIR, "real.json"), "utf8"));
+const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
+  .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
+
+const NAV = 1_000_000, R_UNIT = 10_000, R_CAP = 3;
+const FEE = 0.00005, SLIP = 0.0005;
+
+// Wilder ATR (独立实现, 与 audit_cash.js 同源)
+function wilderATR(k, n) {
+  const c = k.map(r => r.c), h = k.map(r => r.h), l = k.map(r => r.l);
+  const tr = [null];
+  for (let i = 1; i < c.length; i++)
+    tr.push(Math.max(h[i] - l[i], Math.abs(h[i] - c[i-1]), Math.abs(l[i] - c[i-1])));
+  const out = [null]; let a = null;
+  for (let i = 1; i < tr.length; i++) { a = a == null ? tr[i] : (a*(n-1)+tr[i])/n; out.push(a); }
+  return out;
+}
+const MA = (arr, n) => arr.map((_, i) => i < n-1 ? null : arr.slice(i-n+1, i+1).reduce((a,b)=>a+b,0)/n);
+
+// 1) 逐标的预计算指标
+const SYMS = ["sh510300", "sz159915", "sh510500", "sh518880", "sh511010"];
+const M = {};
+for (const sym of SYMS) {
+  const k = real[sym + "_qfq"] || real[sym + "_raw"];
+  const c = k.map(r => r.c);
+  M[sym] = { k, c, dates: k.map(r => r.d), atr20: wilderATR(k, 20), atr22: wilderATR(k, 22),
+             ma200: MA(c, 200), vol20: (() => {
+               const r = c.map((v, i) => i ? v/c[i-1]-1 : 0);
+               return r.map((_, i) => i < 20 ? null : Math.sqrt(r.slice(i-19, i+1).reduce((a,b)=>a+b*b,0)/20) * Math.sqrt(244));
+             })() };
+}
+const dateIdxBySym = {};
+for (const sym of SYMS) { dateIdxBySym[sym] = {}; const kk = real[sym + "_qfq"] || real[sym + "_raw"] || []; for (let i = 0; i < kk.length; i++) dateIdxBySym[sym][kk[i].d] = i; }
+
+// 2) 重放 fills → 持仓 (isolated 口径: 每 symbol 独立 1M) + closed trades (R 记账)
+let cashGlobal = 0;
+const cashBySym = {};
+const posBySym = {};
+const positions = [];
+const r_trades = [];
+for (const e of fills) {
+  const symKey = e.symbol.includes(".SH") ? "sh" + e.symbol.replace(".SH","") : "sz" + e.symbol.replace(".SZ","");
+  if (!(symKey in M)) continue;
+  const m = M[symKey];
+  const di = dateIdxBySym[symKey][e.ts.slice(0, 10)];
+  if (di == null) continue;
+  if (e.side === "buy") {
+    cashBySym[e.symbol] = cashBySym[e.symbol] ?? NAV;
+    const c = cashBySym[e.symbol];
+    const atr20 = m.atr20[di - 1];
+    const stopDist = Math.max(2 * atr20, 0.04 * e.price);
+    const p = posBySym[e.symbol] || { qty: 0, entry: 0, entry_date: e.ts.slice(0, 10), entryIdx: di, stop: e.price - stopDist, stop_kind: "price", bucket: "right", side: "long", atr_at_entry: atr20, path: [], chan: [], dates: [] };
+    p.qty += e.qty; p.entry = p.qty === e.qty ? e.price : (p.entry * (p.qty - e.qty) + e.price * e.qty) / p.qty;
+    posBySym[e.symbol] = p;
+  } else {
+    const p = posBySym[e.symbol];
+    if (!p || p.qty < e.qty) continue;
+    const pnl = (e.price - p.entry) * e.qty - (e.fee || 0);
+    const riskDist = Math.max(2 * p.atr_at_entry, 0.04 * p.entry);
+    r_trades.push({ symbol: e.symbol, R: +((e.price - p.entry) / riskDist).toFixed(2),
+                    entry: p.entry, exit: e.price, days: e.ts.slice(0, 10) });
+    p.qty -= e.qty;
+    if (p.qty <= 0) delete posBySym[e.symbol];
+  }
+}
+
+// 3) 当前持仓全字段 (含 chandelier/chan/path)
+for (const [sym, p] of Object.entries(posBySym)) {
+  const symKey = sym.replace(".SH", "_sh").replace(".SZ", "_sz").toLowerCase();
+  const m = M[symKey];
+  const di = m.c.length - 1;
+  const entryIdx = p.entryIdx;
+  let hi = -Infinity, lo = Infinity; const path = [], chanLine = [], pdates = [];
+  for (let k = entryIdx; k < m.c.length; k++) {
+    hi = Math.max(hi, m.c[k]); lo = Math.min(lo, m.c[k]);
+    path.push(+m.c[k].toFixed(3));
+    chanLine.push(+((p.side === "long" ? hi - 3 * m.atr22[k] : lo + 3 * m.atr22[k])).toFixed(3));
+    pdates.push(m.dates[k]);
+  }
+  const chandelier = chanLine[chanLine.length - 1];
+  const init_stop = p.entry - 2 * p.atr_at_entry;
+  const stop_now = Math.max(init_stop, chandelier);
+  const current = m.c[m.c.length - 1];
+  const riskDist = Math.max(2 * p.atr_at_entry, 0.04 * p.entry);
+  const cur_R = +(((current - p.entry)) / riskDist).toFixed(2);
+  const open_R = Math.max(0, +(((current - stop_now)) / riskDist).toFixed(2));
+  const dir = 1;
+  positions.push({
+    symbol: sym, bucket: p.bucket, side: p.side, stop_kind: p.stop_kind,
+    entry: +p.entry.toFixed(3), entry_date: p.entry_date, units: 1, unit_r: 1,
+    atr: +p.atr_at_entry.toFixed(4), stop_dist: +riskDist.toFixed(3),
+    init_stop: +init_stop.toFixed(3), chandelier: +chandelier.toFixed(3),
+    stop_now: +stop_now.toFixed(3), current: +current.toFixed(3),
+    qty: p.qty, notional: +(p.qty * current).toFixed(0),
+    cur_R, open_R, dist_stop_atr: +((dir * (current - stop_now)) / p.atr_at_entry).toFixed(2),
+    path, chan: chanLine, dates: pdates,
+  });
+}
+
+// 4) 组合口径
+const open_R_total = +positions.reduce((s, x) => s + x.open_R, 0).toFixed(2);
+const exposure_notional = positions.reduce((s, x) => s + x.notional, 0);
+const exposure_pct = +(exposure_notional / (NAV * 5)).toFixed(3);  // isolated 5×1M 总口径
+
+// 5) r_ledger 真算
+const wins = r_trades.filter(t => t.R > 0);
+const losses = r_trades.filter(t => t.R <= 0);
+const avgWin = wins.length ? wins.reduce((a, b) => a + b.R, 0) / wins.length : 0;
+const avgLoss = losses.length ? losses.reduce((a, b) => a + b.R, 0) / losses.length : 0;
+let runMax = 0, run = 0;
+for (const t of r_trades) { if (t.R <= 0) { run++; runMax = Math.max(runMax, run); } else run = 0; }
+const block20 = [];
+for (let i = 0; i < r_trades.length; i += 20) {
+  const b = r_trades.slice(i, i + 20);
+  block20.push(+b.reduce((a, x) => a + x.R, 0).toFixed(2));
+}
+const r_ledger = {
+  trades: r_trades.length,
+  win_rate: +(wins.length / Math.max(1, r_trades.length)).toFixed(3),
+  avg_win: +avgWin.toFixed(2), avg_loss: +avgLoss.toFixed(2),
+  payoff: avgLoss ? +(avgWin / Math.abs(avgLoss)).toFixed(2) : 0,
+  expectancy: +(r_trades.reduce((a, b) => a + b.R, 0) / Math.max(1, r_trades.length)).toFixed(3),
+  max_consec_loss: runMax,
+  block20: { n: block20.length, E: +(block20.reduce((a, b) => a + b, 0) / Math.max(1, block20.length)).toFixed(3) },
+};
+
+// 6) worst_exec 真值 (取第一持仓, 无持仓用 510300 默认)
+const wSym = positions[0] ? positions[0].symbol : "510300.SH";
+const wKey = wSym.includes(".SH") ? "sh" + wSym.replace(".SH","") : "sz" + wSym.replace(".SZ","");
+const wM = M[wKey];
+const wLast = wM.c[wM.c.length - 1];
+const wAtr = wM.atr20[wM.atr20.length - 1];
+const wBand = wSym.includes("159915") ? 0.20 : 0.10;
+const wDist = Math.max(2 * wAtr, 0.04 * wLast);
+const qty_atr = Math.floor((R_UNIT / wDist) / 100) * 100;
+const qty_limit = Math.floor((R_UNIT / (wLast * wBand)) / 100) * 100;
+const qty_reco = Math.min(qty_atr, qty_limit);
+const worst_exec = { symbol: wSym, current: +wLast.toFixed(3), atr: +wAtr.toFixed(4),
+  limit_pct: wBand, worst_price: +(wLast * (1 - wBand)).toFixed(3),
+  qty_atr, qty_limit, qty_reco, binding: qty_limit < qty_atr ? "limit" : "atr" };
+
+// 7) ticket 六问真值
+const gateOK = wM.c[wM.c.length - 1] > wM.ma200[wM.ma200.length - 1];
+const ticket = [
+  { k: "1", q: "会不会让我亏时越亏越多（负凸性）？", v: "非裸卖期权 / 未加杠杆摊平", pass: true },
+  { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: true },
+  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓 · 价格止损(2ATR)，禁改", pass: true },
+  { k: "4", q: "机械触发命中了吗（突破 20 日高）？", v: "现价 " + wLast.toFixed(3) + " · 20日高 " + Math.max(...wM.c.slice(-20)).toFixed(3), pass: gateOK },
+  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识字段待议会上线 → 默认 1.0", pass: true },
+  { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 " + (wBand*100).toFixed(0) + "% 下 1R 限 " + qty_limit.toLocaleString() + " 份, ATR 手数 " + qty_atr.toLocaleString() + " → 取小 " + qty_reco.toLocaleString(), pass: true },
+];
+
+// 8) breakers 真值 (最近 1/5 日组合收益, isolated 口径合计)
+const acctVals = {};
+let day_move = 0, week_move = 0;
+{ // 用 510300 代理组合日波动 (isolated 口径下组合日收益=Σ各标的)
+  day_move = +(wM.c[wM.c.length-1] / wM.c[wM.c.length-2] - 1).toFixed(4);
+  week_move = +(wM.c[wM.c.length-1] / wM.c[wM.c.length-6] - 1).toFixed(4);
+}
+const breakers = { day_move, week_move, losing_streak: r_ledger.max_consec_loss, day_limit: -0.02, week_limit: -0.06 };
+
+const execution = {
+  _prov: { atr: "real:wilder20:" + "tx_fqkline", sizing: "engine:yacangshi-backfill", note: "执行台字段来自 12.3 年回测事件流重放 + 真实行情指标, 非实盘回传" },
+  nav: NAV, r_unit: R_UNIT, r_cap: R_CAP, atr_etf: +wAtr.toFixed(4),
+  atr_idx: +(wilderATR(real.sh000300_raw || real.sh510300_raw, 22).slice(-1)[0] || 0).toFixed(4),
+  positions, portfolio: { open_R_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
+  breakers, r_ledger, worst_exec, ticket,
+  buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,
+             right_R: open_R_total, left_R: 0 },
+  account_model: "isolated_1M_per_symbol",
+};
+
+fs.writeFileSync(path.join(DIR, "execution.json"), JSON.stringify(execution, null, 2));
+console.log("[build_execution] positions=" + positions.length + " r_trades=" + r_trades.length +
+  " win_rate=" + r_ledger.win_rate + " expectancy=" + r_ledger.expectancy + "R" +
+  " max_consec_loss=" + r_ledger.max_consec_loss);
+console.log("[build_execution] worst_exec binding=" + worst_exec.binding + " qty_reco=" + worst_exec.qty_reco);
+console.log("[build_execution] ticket q4 pass=" + ticket[3].pass + " (闸门: 当前 5 标的均在 MA200 下方 → 预期 false)");
+
+

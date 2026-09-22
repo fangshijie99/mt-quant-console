@@ -1,4 +1,4 @@
-// M1-W3.3/4 v6 (FINAL): bt.js trades → fills.jsonl
+﻿// M1-W3.3/4 v6 (FINAL): bt.js trades → fills.jsonl
 // v6 关键修正: t.in / t.out 都是日期字符串 (验证于 node -e), 直接用
 // 之前 v3-v5 的 0 events 是因为 btmod.bt() 被写成 btmod.bt 再 .bt() 的解构错误链 + 日期索引绕路
 const fs = require("fs"), path = require("path");
@@ -13,7 +13,7 @@ for (const sym of SYMS) {
   for (const t of res.trades) {
     sigN++;
     const sig = "SIG-BF-" + sym + "-" + String(sigN).padStart(4, "0");
-    const symTag = sym.slice(0, 2) + "." + sym.slice(2);
+    const symTag = sym.startsWith("1") ? sym + ".SZ" : sym + ".SH";
     events.push({ ts: t.in + "T15:05:00+08:00", type: "fill", strategy: "righttrack_bt",
       symbol: symTag, side: "buy", qty: t.qty, price: t.entry,
       fee: +(t.qty * t.entry * 0.00005).toFixed(2), signal_id: sig });
@@ -25,3 +25,5 @@ for (const sym of SYMS) {
 events.sort((a, b) => a.ts < b.ts ? -1 : 1);
 fs.writeFileSync(path.join(__dirname, "fills_backfill.jsonl"), events.map(e => JSON.stringify(e)).join("\n"));
 console.log("backfill done: " + events.length + " events (" + events.filter(e => e.type === "fill" && e.side === "buy").length + " buys)");
+
+

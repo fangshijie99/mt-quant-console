@@ -1,0 +1,94 @@
+{
+  "_prov": {
+    "atr": "real:wilder20:tx_fqkline",
+    "sizing": "engine:yacangshi-backfill",
+    "note": "执行台字段来自 12.3 年回测事件流重放 + 真实行情指标, 非实盘回传"
+  },
+  "nav": 1000000,
+  "r_unit": 10000,
+  "r_cap": 3,
+  "atr_etf": 0.0637,
+  "atr_idx": 64.107,
+  "positions": [],
+  "portfolio": {
+    "open_R_total": 0,
+    "at_risk_pct": 0,
+    "exposure_pct": 0
+  },
+  "breakers": {
+    "day_move": 0.0011,
+    "week_move": 0.0199,
+    "losing_streak": 12,
+    "day_limit": -0.02,
+    "week_limit": -0.06
+  },
+  "r_ledger": {
+    "trades": 162,
+    "win_rate": 0.389,
+    "avg_win": 1.7,
+    "avg_loss": -0.55,
+    "payoff": 3.07,
+    "expectancy": 0.323,
+    "max_consec_loss": 12,
+    "block20": {
+      "n": 9,
+      "E": 5.809
+    }
+  },
+  "worst_exec": {
+    "symbol": "510300.SH",
+    "current": 4.613,
+    "atr": 0.0637,
+    "limit_pct": 0.1,
+    "worst_price": 4.152,
+    "qty_atr": 54100,
+    "qty_limit": 21600,
+    "qty_reco": 21600,
+    "binding": "limit"
+  },
+  "ticket": [
+    {
+      "k": "1",
+      "q": "会不会让我亏时越亏越多（负凸性）？",
+      "v": "非裸卖期权 / 未加杠杆摊平",
+      "pass": true
+    },
+    {
+      "k": "2",
+      "q": "单笔风险算成 Unit 了吗？",
+      "v": "Unit 54,100 份 ≈ 1R（1% 净值）",
+      "pass": true
+    },
+    {
+      "k": "3",
+      "q": "属左仓还是右仓？止损语言锁死了吗？",
+      "v": "右仓 · 价格止损(2ATR)，禁改",
+      "pass": true
+    },
+    {
+      "k": "4",
+      "q": "机械触发命中了吗（突破 20 日高）？",
+      "v": "现价 4.613 · 20日高 4.691",
+      "pass": false
+    },
+    {
+      "k": "5",
+      "q": "判读乘数给几档（只 0.5 / 1.0）？",
+      "v": "共识字段待议会上线 → 默认 1.0",
+      "pass": true
+    },
+    {
+      "k": "6",
+      "q": "A股最坏可成交价折算后仓位合规吗？",
+      "v": "跌停 10% 下 1R 限 21,600 份, ATR 手数 54,100 → 取小 21,600",
+      "pass": true
+    }
+  ],
+  "buckets": {
+    "right": 0,
+    "left": 0,
+    "right_R": 0,
+    "left_R": 0
+  },
+  "account_model": "isolated_1M_per_symbol"
+}

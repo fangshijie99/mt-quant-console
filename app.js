@@ -13,6 +13,14 @@
   const B  = window.BUNDLE || {};
   // ---- D2 三态数据源警示 (M1) ----
   (function dataSourceBanner() {
+    if (window.innerWidth < 860) {
+      try {
+        const mb = document.createElement("div");
+        mb.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:99999;padding:6px 12px;font:11px/1.6 monospace;background:#1e2833;color:#f0b27a;text-align:center";
+        mb.textContent = "\u672c\u7ec8\u7aef\u4e3a\u684c\u9762\u8bbe\u8ba1 \u00b7 \u79fb\u52a8\u7aef\u5e03\u5c40\u672a\u9002\u914d";
+        (document.body || document).appendChild(mb);
+      } catch (e) {}
+    }
     let mode, color, msg;
     if (!window.BUNDLE || !window.BUNDLE.perf) {
       mode = "FAIL"; color = "#a43f2e";

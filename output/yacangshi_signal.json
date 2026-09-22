@@ -1,0 +1,24 @@
+{
+  "signal_date": "2026-09-22",
+  "strategy": "yacangshi_v1",
+  "frequency": "daily-status/weekly-exec",
+  "gate": {
+    "close": 4.613,
+    "ma200": 4.719,
+    "above": false,
+    "slope_up": true,
+    "mom20": -0.0006,
+    "vol20_ann": 0.0939,
+    "atr14": 0.0514
+  },
+  "in_pool": false,
+  "position": {
+    "target_w": 0,
+    "stop_price": null,
+    "stop_dist_pct": 0.04
+  },
+  "action": "HOLD_CASH",
+  "regime_note": "观望期 (压舱石条款: 均线下方不接刀)",
+  "account_model": "isolated_1M_per_symbol",
+  "disclaimer": "模拟信号 · 非投资建议 · 执行动作仅限周五"
+}

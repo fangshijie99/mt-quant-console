@@ -1,0 +1,39 @@
+{
+  "qfq_10pct": {
+    "key": "sh510500_qfq",
+    "band": 0.101,
+    "n": 7,
+    "days": [
+      {
+        "d": "2015-06-26",
+        "chg": -10.48
+      },
+      {
+        "d": "2015-07-08",
+        "chg": -10.69
+      },
+      {
+        "d": "2015-07-09",
+        "chg": 10.79
+      },
+      {
+        "d": "2015-07-10",
+        "chg": 10.7
+      },
+      {
+        "d": "2015-07-13",
+        "chg": 10.63
+      },
+      {
+        "d": "2015-08-24",
+        "chg": -10.61
+      },
+      {
+        "d": "2015-08-25",
+        "chg": -10.69
+      }
+    ]
+  },
+  "raw_10pct": null,
+  "verdict_note": "qfq reports bad but raw does not -> qfq restatement artifact; both report -> real extreme day"
+}

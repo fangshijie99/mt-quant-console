@@ -1,0 +1,166 @@
+# MT-QUANT Console · 前端模板（v4 · 交易终端工作台）
+
+一个独立的、双击即开的**多大师推演交易终端**前端外壳。**深色优先 · 固定视口 · 分格工作台**：命令栏 + 行情 ticker + 左导航 + 平铺面板 + 底部状态栏，把"推演即交易内核"直接摆在主屏。**自带设计系统与示意假数据，不依赖构建工具、不依赖项目文件。**
+
+> v4 重设计：从 v3 的"浅色研究产品叙事页"全面转向**交易终端工作台**——固定视口、分格平铺、行情+决策一体主屏、数据即墨。旧的滚动叙事外壳已废弃；`views.css` 并入 `components.css`（现在只有 3 个样式文件）。
+
+```
+mt-quant-console/
+├── index.html            终端外壳：.term 网格 = 命令栏 cmdbar · 行情 ticker · 主体 term-body(左 rail + #main) · 底部 statusstrip；命令面板 + 详情抽屉
+├── data.js               假数据 window.BUNDLE（与真实 web/bundle.js 键位一一对应）
+├── app.js                终端路由 + 工作台/研究/运行渲染器 + 行情 ticker + 命令面板 + 偏好持久化（原生 JS）
+└── styles/
+    ├── tokens.css        深色优先 graphite 令牌；价格方向(--up/--down)与 regime/健康/溯源**语义解耦**
+    ├── base.css          Reset + 排版 + 终端 shell（term 网格 / cmdbar / ticker / rail / viewhead / statusstrip / 分格 .ws）
+    └── components.css    Panel · KPI · Chip · Provenance · Table · Chart(+bands/markers) · Gauge · Signal · Gate · Tabs · Timeline · Speech · Meter · Heat · Drawer · Cmdk · Council 图谱
+```
+
+## 快速开始
+
+1. 双击 `index.html`（Chrome / Edge / Arc / Firefox）。
+2. 或本地起服务：`python -m http.server 8848` → `http://localhost:8848/`。
+3. **Ctrl/⌘+K** 打开命令面板（跳转视图 / 搜大师 / order_id / 决策日 / 切色向）。
+4. **键盘优先**（终端的灵魂）：`1`–`7` 切换视图，`?` 开/关键位帮助层，工作台上 `j`/`k`（或 `→`/`←`、`]`/`[`）沿决策日游标移动、`t` 回到今日、点击图表/成交标记直接选中该决策日。
+5. 命令栏右侧三开关：**色向**（红涨绿跌 ⇄ 绿涨红跌）、**密度**（舒适 ⇄ 紧凑）、**明暗**（☀ / ◐，默认深色）；左栏底部 ‹ **折叠侧栏**。偏好（含工作台分格尺寸）写入 localStorage，刷新保留。
+
+## 设计语言（v4 · 交易终端）
+
+- **固定视口工作台**：`.term` 是一个 100vh 的四行网格（命令栏 / ticker / 主体 / 状态栏），主体内部**分格平铺**、各面板独立滚动，不是一条从头滚到底的长文。信息以"格"组织，像终端而非网页。
+- **行情 ticker（第二行）**：指数/ETF 报价、涨跌、当前 regime、共识、目标仓位、R12 累计/Sharpe/回撤——交易员一眼扫到的横向行情带，色向开关联动。**动效**：连接**脉冲点**、真实**本地时钟**（每秒走）、溢出时**跑马灯**滚动（hover 暂停、`prefers-reduced-motion` 下自动停）、数值**闪烁**高亮。全部为 UI 体征，不伪造逐笔行情 tick。
+- **主屏 = 行情+决策一体工作台**（`.ws`，`layout:"ws"`）：见下节。
+- **底部状态栏（第四行）**：`statusstrip` 常驻一瞥层（系统健康 / 数据新鲜度 / 状态 / 共识 / 风控 / 数据源），异常才上色，点击直达对应视图。
+- **渐进披露**：重细节收进右侧 `drawer` 详情抽屉（思维链相位 / 决策日摘要 / 大师个体观点）；✕ / 遮罩 / Esc 关闭。思维链同一轮给三看法——树(时间线+耗时瀑布)/列表(相位表)/表格(决策日)，对应 Langfuse / AgentOps 的 trace 三态。
+- **面板化视觉**：扁平 1px 描边（`--line`）、几乎无圆角（`--r-sm/md`）、无投影浮起；数字一律等宽 tabular，列对齐即"终端感"。品牌靛蓝 `--accent` 仅用于 active/focus/主曲线/链路。
+
+### 主屏工作台（行情 + 决策一体）
+
+`.ws` 网格：左栏占两行（上=图、下=账本），右栏决策列纵向合并。**决策列宽 / 图-账本行高可拖拽**（`.gut` 分隔栏，尺寸持久化）；窄屏（<1180px）自动收单列、隐藏分隔栏。**只画 bundle 支持的真图**，不伪造 K 线或盘口深度：
+
+- **决策日 / 市场状态游标（`.scrub`）**：主屏不再钉死"今天"。用 `◀ / ▶`、日期下拉、或键盘 `j/k`、或**直接点击图表**沿 90 个真实决策日巡航；被选中的决策日以一条**常驻 accent 竖线**标在三条 strip 上，决策列整块随之重绘（表头 chip 在"· 今日 / · 查看"间切换，历史日改展示该日 `decision_id`/轮数/参与数/共识→暴露，而非今日委托）。**这不是把市场改成某种状态**，而是诚实浏览每一天**真实标注**的 regime/共识/仓位。
+- **价格区（area-chart）**
+  - R12 净值折线（`curves.master_R12`）+ 可切换基准/消融曲线（buy_hold / vol_target / R72 …）。
+  - **regime 背景带**：`states.states`（与净值同一 504 日 x 轴）按四态渲成纵向色带，用**固定** regime 色（`--bull/bear/range/crisis`），低透明度铺在网格下。
+  - **成交标记**：`ledger` 中已成交委托按其日期落在净值线上的买(▲)/卖(▼)三角，色随方向开关；**点击标记**即把游标移到该成交决策日。
+  - **回撤带 underwater** + **目标仓位带**：各自一条独立小 strip（`.uw`）；仓位带只覆盖近 90 决策日（契约里 `position_w` 仅这 90 天有值，其余留空）。
+  - **三 strip 十字联动**：净值/回撤/仓位共用同一 x 轴，鼠标悬停任一 strip → 三条同时画虚线十字 + 一份对齐 tooltip（日期、各曲线净值、回撤 %、若为决策日则含目标仓位与共识、当日状态）。
+  - 图例右侧叠 **provenance 徽标**（来自 `paper_day.freshness` / `live_run.data_source`），把"哪些字段是 real / proxy"直接标在图上。
+- **决策列（area-decision）**：目标暴露大字 + **共识仪表**（-1..+1 指针）+ state/HALT chip；**委托小票**（`paper_day.orders`，数量/限价/名义额/执行日，仅"今日"显示）；**三道风险闸**（PASS/FAIL，固定好/危色）；**共识贡献 Top**（该日 `nonzero_views_top8` 按 |weight| 排序，点击开大师抽屉）；**数据新鲜度**（`paper_day.freshness` + 溯源徽标）；底部"≡ 在思维链路查看此日"一键跳转回放。
+- **账本（area-blotter）**：底部标签切换 **挂单 / 成交 / 持仓**；持仓页如实标注为"目标暴露（state→position 映射结果），非逐标的持仓"，**点持仓表某行 = 把游标移到该决策日**。
+
+## 色向系统（v4 最关键的正确性修正）
+
+价格方向令牌 `--up / --down` **只驱动价格语义**（涨跌、买/卖 side、KPI 盈亏、underwater/月度色相、图谱立场与反驳边）。其余语义**全部走固定令牌，绝不随色向开关翻转**，避免把"一个市场阶段 / 一次 PASS / 一种数据源"误读成盈亏方向：
+
+| 语义 | 令牌 | 是否吃色向 |
+|---|---|---|
+| 涨/跌 · 买/卖 · 多空立场 | `--up` / `--down` | ✅ 切换（红涨绿跌 ⇄ 绿涨红跌） |
+| regime 四态 bull/bear/range/crisis | `--bull/--bear/--range/--crisis`（固定） | ❌ |
+| 健康 / 风险闸 pass | `--good`（固定绿） | ❌ |
+| 溯源 real/cache/proxy/stale | `--real/--cache/--proxy/--stale`（固定） | ❌ |
+
+`[data-colors="cn"]`（默认）`--up=红 --down=绿`；`[data-colors="west"]` 互换。浏览器实机断言：切到 west 时 `.tk .chg.up/.down` 颜色互换，而 `.chip.bull / .gate .result.pass / .prov.real / .meter .pass>i` 全部保持不变。
+
+## 诚实性（宣称 = 实测）
+
+- 界面不 fabricate 关系：推演图谱**节点全由当日 `views` 真实字段定位**（横轴 = 该观点 `p_up` 看涨倾向、绳索 = 向中性中心的拉动且粗细 = |权重|、共识指针按 data.js 同一映射 `p↑=0.5+共识×0.3` 落轴，**不再画向心/外圈弦的 O(n²) 毛线团**）；思维链**决策日选择器真实切换该日 `chain`**（收敛脊线 = 真实 `consensus_track`、相位瀑布宽 = 真实 `phase.dur` 占比）；工作台成交标记/仓位带均来自 `ledger` / `days` 实字段。
+- **市场态非固定牛市**：工作台决策日游标只能在 `days` 里 90 个**真实、已标注 regime** 的日间浏览（牛/熊/震荡/危机都实测可达），焦点线/决策列/元信息随之切换——是"回看不同市况下的真实推演"，不是"选定一个想要的大牛市"。运行/展示不生成契约外数据。
+- `lineChart` 现支持 `bands`（regime 背景）与 `markers`（成交三角）与固定 y 域；仍只画契约数值，不加装饰性随机。唯一明确标注的占位是研究实验室的"大师分歧热力图"（`data.js` 演示占位，非契约字段，界面上已注明）。
+- `data.js` 为 seeded PRNG **示意数据**，与真实 `bundle.js` 同键；替换数据源即成为真实系统外壳。
+
+## 如何接真数据
+
+`window.BUNDLE` 结构完全对齐项目 `web/bundle.js`：
+
+```
+window.BUNDLE = {
+  perf, health, ablation, gain, calib, state_acceptance, meta,
+  curves: { buy_hold, ma_cross, momentum20, vol_target, master_R1, master_R12, master_R72 }, // 各 {dates, nav}，同一 504 日轴
+  chain_sample,        // = days.at(-1).chain
+  days: [ {            // 近 90 决策日，每日内含真实 run_day 契约字段：
+    decision_id, session_id, date, state, consensus, avg_conf, position_w,
+    rounds, rounds_used, risk_halt, roster,
+    views,             // 当日各大师立场 {guru_id,guru,stance,conf,p_up,weight,reason}
+    nonzero_views_top8,consensus_track, minority_report,
+    chain,             // 该日完整 R12 链 {phases,speeches,redteam_flags,risk_gates,...}
+  } ],
+  ledger, scoreboard, masters,
+  states: { dates, states },   // 与 curves 同一 504 日轴 → 供 regime 背景带
+  live_run, paper_day,         // paper_day 含 orders / freshness / regime_whitelist
+}
+```
+
+**只需一步**：把 `index.html` 的 `<script src="data.js"></script>` 换成 `<script src="../path/to/mt-quant/web/bundle.js"></script>`，其余零改动。缺字段（如 `gain/calib/masters/consensus_track`）时渲染器以 `?.` 与默认值容错，不会崩。
+
+## 设计令牌（tokens.css）
+
+- **Surface 分层（dark-first）**：`--bg → --surface → --surface-2 → --surface-3`，配 3 条 divider（`--line / --line-hi / --line-strong`）与下沉 `--sunken`（chart well、表头、ticker 底）。`[data-theme="light"]` 有完整 graphite-paper 重映射，业务样式零改动。
+- **语义色**：`--accent`（唯一品牌蓝）· `--violet`（council 副色）· 方向 `--up/--down`（受色向驱动）· regime `--bull/bear/range/crisis`（固定）· `--good`（固定通过绿）· 溯源 `--real/cache/proxy/stale`（固定）· 多系列 `--c1..c7`。
+- **字族**：`--font` Inter + 苹方/雅黑；`--mono` JetBrains Mono + 兜底。**所有数字 tabular-nums**。终端字号偏小（body 13.5px，mono 为墨）。
+- **尺度**：spacing 4 倍；`--gap/--pad/--section-gap` 受密度开关；小圆角 `--r-sm/md`；elevation 三档；动效三档 + `prefers-reduced-motion` 降级。
+- **布局**：`--cmdbar-h/--ticker-h/--statusbar-h/--rail-w/--rail-w-collapsed` 定义终端网格行高与侧栏宽度；`--col:1420px`。
+
+## 组件目录（components.css）
+
+| 组件 | class | 用途 |
+|---|---|---|
+| Panel | `.panel > .p-hd + .p-bd[.pad/.nos]` | 视口平铺面板（工作台用），扁平 1px、内部滚动 |
+| Card | `.card > header + .body` | 堆叠视图的区块卡；`.hover` 描边提亮 |
+| KPI | `.kpi[data-accent] > .label .tick + .value` | 等宽数据砖；accent 仅上色小点，value.up/down 走方向色 |
+| Chip | `.chip.up/down`（价格）· `.chip.bull/bear/range/crisis/pass/fail/info/violet`（固定） | 短状态标签 |
+| Provenance | `.prov.real/cache/proxy/stale` | 溯源徽标，固定色，不吃色向 |
+| Tabs | `.tabs > button.on` | 底部账本切换（挂单/成交/持仓） |
+| Data table | `.dt`（+ `.click/.miniwf/.kindtag/.trace`） | 紧凑等宽表；行 hover；可点击行开抽屉 |
+| Chart | `.chart > canvas + .tooltip` · `.uw` · `.legend/.chart-bar` | Canvas 折线 + regime bands + 成交 markers + underwater/仓位 strip；三 strip 共享十字准星(crosshair)+焦点竖线(focus)+联动 tooltip |
+| Scrub（决策日游标） | `.scrub > .scrub-mv(‹/›) + .scrub-sel + .scrub-state + .scrub-today` | 工作台顶栏：在 90 个真实决策日间前后步进/直选/回到今日，联动焦点线·决策列·viewhead 元信息 |
+| Gut（可拖分隔条） | `.gut.gut-v / .gut.gut-h` | 工作台图/账本、图/决策列间的拖拽调节条，宽窄阈值内启用，尺寸写入 localStorage |
+| Gauge | `.gauge > .mid + .pin + .sc` | 共识 -1..+1 指针 |
+| Signal / Field | `.signal` · `.field > .k + .v[.up/.down]` | 委托小票与字段行 |
+| Gate | `.gate[data-pass] > .name + .result.pass/fail + .reason` | 风险闸，左描边固定 pass/fail 色 |
+| Fresh | `.fresh > .frow` | 数据新鲜度行 |
+| Timeline | `.timeline > .tl-phase[data-kind]`（+ `.wf-bar`） | 思维链相位 + 耗时瀑布 |
+| Speech / Meter / Heat | `.speech[data-stance]` · `.meter .mrow.pass/warn/fail` · `.heat`/`.mheat` | 发言条 / 贡献·健康条 / 分歧·月度热力 |
+| State strip | `.state-strip > .cell[data-s]` | 四态时间轴（固定 regime 色） |
+| Council 立场天平 | `.cf-wrap svg > .cf-zone / .cf-neutral / .cf-rope / .cf-needle / .cf-node` + `.g-tip` | 横轴=看涨倾向 p↑（左空右多的 `.cf-zone` 背景带 + 中性虚线）；`.cf-rope` 绳索从中性拉向节点、粗细=\|权重\|；`.cf-needle` 共识指针落轴 + 顶部 `.cf-flag` 牌；`svg.dim` 下 `.hi` 高亮相同阵营、其余淡出；`.g-tip` 邻接摘要；节点 drop-shadow 发光强弱=scoreboard 命中率 |
+| Chain 收敛脊线/瀑布 | `.conv-wrap>canvas`（`convergenceChart`）· `.wf > .wf-seg[data-kind]` · `.rec-strip > .rec` · `.timeline > .tl-phase[data-kind]`（`.head .kt/.ttl/.sum` + `.wf-bar`） | 收敛脊线=真实 `consensus_track`（0 基线、按最终符号着色面积、逐轮点、末 3 轮摆幅）；相位瀑布段宽=`phase.dur` 占比、按 kind 固定色、点击定位时间线；`tl-phase` 头常驻类型小徽标 + 摘要 |
+| Status strip | `.statusstrip > .st > .sdot.ok/warn/bad + .k + .v` | 底部常驻体征，点击跳转 |
+| Ticker motion | `.tk .pulse`（连接呼吸点）· `.tk-roller>.tk-track`（溢出跑马灯）· `.tk.clock .v`（走动时钟） | 横向行情带的动效，仅在内容真溢出时滚动；无伪造逐笔跳价 |
+| Drawer / Cmdk / Keyhelp | `.drawer-overlay.on > .drawer` · `.cmdk-overlay` · `.keyhelp-overlay`（`?` 快捷键面板） | 右详情抽屉 / ⌘K 命令面板 / 快捷键帮助 |
+
+## 视图清单
+
+| 视图 | 组 | 内容 | 关键 bundle 字段 |
+|---|---|---|---|
+| **交易工作台** | 交易 | 行情+决策一体：**决策日游标（90 个真实日任意步进/直选，市场态非固定牛市）**+净值+regime 背景带+成交标记+三 strip 十字联动+回撤/仓位带 · 共识仪表/小票/三闸/贡献榜/新鲜度 · 挂单/成交/持仓分栏 · 可拖分隔条 | `curves, states, days, ledger, paper_day, live_run, perf` |
+| **净值与绩效** | 交易 | 离线回测视角：4 KPI（累计/**超额 vs 买入持有**/Sharpe/Calmar，脚注 CAGR·回撤·换手）+ 多策略净值曲线 + underwater + 全策略绩效对照表 + 大师战绩榜 + 月度热力 | `perf, curves, scoreboard` |
+| **推演图谱** | 研究 | **立场天平 / 拔河**：横轴=看涨倾向 p↑（左看空 · 右看多，含 bear/bull 背景带与中性虚线）；节点 x=`p_up`、半径/内点=对共识的贡献度、描边/内点色=立场、外发光=`scoreboard` 命中率；**每条绳索从中性拉向节点、粗细=\|权重\|/当日最大** → 合力落点画成共识指针（牌面标真实共识读数）；贪心分道避免重叠；**悬停高亮相同阵营并淡出其余 · 单击 pin 焦点 · 邻接 tooltip · 再击/回车开大师抽屉**；决策日可选 | `days[].views, nonzero_views_top8, scoreboard` |
+| **思维链路** | 研究 | **收敛脊线 + 相位瀑布 + 三视图**：大尺寸 `convergenceChart`（真实 `consensus_track`：0 基线、按最终符号着色的面积、逐轮点、R1→R12 起终点值与末 3 轮摆幅）+ 下方相位耗时瀑布（15 段宽=`phase.dur` 占比、按 kind 固定色、点击定位时间线）+ 决策记录 chip 条（含 `decision_id`/风控/总耗时）。轨迹树/列表/表格三视图 + 抽屉 + 回放；`tl-phase` 头常驻类型小徽标 + 摘要，质疑相位含立场阵容 chip；少数派独立卡（反向高置信）。相位着色 议题/发言=蓝 · 质疑=紫 · 红队=红 · 风控=橙 · 归档=绿（固定语义色） | `days[].chain, days` |
+| **研究实验室** | 研究 | 离一求多消融 + 轮数信息增益 + 校准曲线 + 分歧热力（占位标注） | `ablation, gain, calib, days, masters` |
+| **交易台账** | 运行 | 段式关联 ID（decision→signal→order），过滤/搜索/CSV 导出/溯源列 | `ledger` |
+| **风控与元数据** | 运行 | 三道闸 + 五轴健康 + 状态→仓位映射 + 四态时间轴 + 验收指标 | `chain_sample.risk_gates, health, meta, state_acceptance, states` |
+
+## 添加新视图的四步
+
+1. 在 `app.js` 的 `VIEWS` 注册：`{ id, title, icon, group:"交易|研究|运行", eyebrow, subtitle, layout /* "ws"=平铺工作台；缺省=滚动堆叠 */ }`（左栏按 `group` 自动出现）。
+2. 实现 `RENDER.xxx = function (body, meta) { … }`。`viewShell` 已建好 `.viewhead`（标题 + eyebrow）与容器：`layout:"ws"` 时 `body` 是 `.ws`（用 `panel(title,"chart|blotter|decision")` 铺格）；否则是 `.vw-body`（用 `section(body,"标题","注") → card()` 堆叠）。`meta` 是 viewhead 里的元信息行，用 `heroMeta(meta,[[k,v],…])` 填充。
+3. Canvas 首次绘制直接同步调用 `draw()`（元素此时已在文档流中，`getBoundingClientRect` 拿到真实尺寸）；命令面板自动收录新视图。
+4. 新样式写进 `components.css`（若为某视图专属排版可新建 `views.css` 并在 `index.html` 引入）；不要动 tokens / base。
+
+## 与原项目 web/dashboard.html 的差异
+
+| 项 | 原 dashboard.html | 本模板（v4） |
+|---|---|---|
+| 布局 | 顶部水平 nav、单列滚动 | 固定视口终端工作台：命令栏 + ticker + 左栏 + 分格平铺 + 底部状态栏 |
+| 主屏 | 概览叙事 | 行情+决策一体工作台（净值+regime 带+成交标记+回撤/仓位带 · 决策列 · 账本分栏） |
+| 令牌 | 内联散落 | 四层分离 CSS + 全套自定义属性，深色优先 + 浅色重映射 |
+| 色向 | 硬编码 | `--up/--down` 只驱动价格；regime/健康/溯源固定色，一键切色向不误读 |
+| 图形 | 基础 | 只画契约支持的真图；lineChart 支持 regime bands + 成交 markers + 固定 y 域 |
+| 主题/密度 | 无 | 明暗 + 密度 + 色向三开关，localStorage 持久 |
+| 交互 | 静态 | ⌘K 命令面板、工作台账本分栏、图谱节点/大师抽屉、思维链三视图+回放、台账搜索+CSV |
+| 数据契约 | 强绑 bundle | 键位一致但全 `?.` 容错，可渐进接入；`data.js` 换成 `bundle.js` 即可 |
+| 依赖 | 无 | 无（字体走 CDN，可换本地 woff2） |
+
+## 边界与免责
+
+- 纯前端外壳，展示的是**多大师蒸馏推演的模拟 / 研究系统**，`data.js` 为 seeded 示意数据；**不构成任何投资建议**。
+- 所有可视元素均来自 `window.BUNDLE` 契约字段；唯一带占位说明的是实验室"分歧热力图"。接入真实 `bundle.js` 后即反映实测。
+- 本目录（`~/Desktop/mt-quant-console/`）是**独立设计模板**，不读写、不修改 mt-quant 仓库自身的 `web/` 文件。

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-colors="cn" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MT-QUANT · 多大师推演交易终端</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+
+<div class="term" id="app">
+
+  <!-- Row 1 · command bar -->
+  <header class="cmdbar">
+    <a class="brand" href="#workspace"><span class="mark">M</span><span class="bt">MT-QUANT</span></a>
+    <span class="divider"></span>
+    <div class="page-title" id="page-title">交易工作台</div>
+    <div class="spacer"></div>
+    <button class="cmdk-trigger" id="go-trigger"><span>⌕</span><span class="t">跳转视图 · 大师 · order_id · 决策日</span><kbd>⌘K</kbd></button>
+    <div class="modes">
+      <button class="tbtn icon" id="key-toggle" title="键盘快捷键 (?)">?</button>
+      <button class="tbtn" id="color-toggle" title="切换涨跌色方向"><span class="sw u"></span><span class="sw d"></span><span id="color-label">红涨绿跌</span></button>
+      <button class="tbtn" id="density-toggle" title="切换信息密度">舒适</button>
+      <button class="tbtn icon" id="theme-toggle" title="切换明暗">◐</button>
+    </div>
+  </header>
+
+  <!-- Row 2 · market ticker -->
+  <div class="ticker" id="ticker" role="status" aria-label="行情与运行体征"></div>
+
+  <!-- Row 3 · rail + stage -->
+  <div class="term-body">
+    <aside class="rail">
+      <nav class="rail-nav" id="nav"></nav>
+      <div class="rail-foot">
+        <button class="tbtn icon sm" id="rail-toggle" title="折叠侧栏">‹</button>
+        <span class="ver">v4 · local sim</span>
+      </div>
+    </aside>
+    <main id="main"></main>
+  </div>
+
+  <!-- Row 4 · bottom status bar -->
+  <div class="statusstrip" id="statusstrip" role="status" aria-label="数据链路状态"></div>
+
+</div>
+
+<!-- Command palette -->
+<div class="cmdk-overlay" id="cmdk-overlay">
+  <div class="cmdk" role="dialog" aria-label="命令面板">
+    <div class="input"><span class="caret">⌕</span><input id="cmdk-input" placeholder="跳转视图 · 搜索大师 / order_id / 决策日 · 切换涨跌色…" autocomplete="off"><kbd>esc</kbd></div>
+    <div class="list" id="cmdk-list"></div>
+    <div class="foot"><span><b>↑↓</b> 选择</span><span><b>↵</b> 执行</span><span><b>esc</b> 关闭</span></div>
+  </div>
+</div>
+
+<!-- Detail drawer (trace step / decision-day) -->
+<div class="drawer-overlay" id="drawer-overlay">
+  <aside class="drawer" role="dialog" aria-modal="false" aria-label="详情" id="drawer">
+    <header class="dw-head">
+      <div class="dw-h-text"><div class="dw-title" id="drawer-title">详情</div><div class="dw-sub" id="drawer-sub"></div></div>
+      <button class="tbtn icon sm" id="drawer-close" title="关闭 (esc)">✕</button>
+    </header>
+    <div class="dw-body" id="drawer-body"></div>
+  </aside>
+</div>
+
+<!-- Keyboard help overlay -->
+<div class="keyhelp-overlay" id="keyhelp-overlay">
+  <div class="keyhelp" role="dialog" aria-label="键盘快捷键">
+    <div class="kh-head"><b>键盘快捷键</b><span class="muted">终端优先 · 浏览决策日</span><button class="tbtn icon sm keyhelp-close" title="关闭 (esc)">✕</button></div>
+    <div class="kh-grid">
+      <div class="kh-col"><h4>导航</h4>
+        <div class="kh-row"><kbd>1</kbd>–<kbd>7</kbd><span>切换视图</span></div>
+        <div class="kh-row"><kbd>⌘</kbd><kbd>K</kbd><span>命令面板</span></div>
+        <div class="kh-row"><kbd>?</kbd><span>开/关本帮助</span></div>
+        <div class="kh-row"><kbd>esc</kbd><span>关闭面板 / 抽屉 / 帮助</span></div>
+      </div>
+      <div class="kh-col"><h4>工作台 · 决策日游标</h4>
+        <div class="kh-row"><kbd>j</kbd><kbd>→</kbd><span>下一个决策日</span></div>
+        <div class="kh-row"><kbd>k</kbd><kbd>←</kbd><span>上一个决策日</span></div>
+        <div class="kh-row"><kbd>t</kbd><span>回到今日</span></div>
+        <div class="kh-row"><kbd>点击图</kbd><span>选中该决策日 / 成交标记</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+/* ==========================================================================
+   MT-QUANT Console · Design Tokens  (v4 · trading terminal)
+   Dark-first graphite workstation. Data is the ink: 红涨绿跌 drives price,
+   the four regimes + provenance + health use FIXED non-directional colors.
+   Theming via <html data-theme|data-colors|data-density>; every token has a
+   light remap, so business CSS consumes variables only — never literals.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces (graphite, dark-first) ---- */
+  --bg:         #0B0E13;   /* app base / wells */
+  --surface:    #141922;   /* panels */
+  --surface-2:  #1A212C;   /* headers / raised */
+  --surface-3:  #222C3A;   /* cells / hover */
+  --sunken:     #080A0E;   /* chart wells, table heads */
+  --line:        #232C3A;
+  --line-hi:     #2E3A4C;
+  --line-strong: #3C4A5E;
+
+  /* ---- Text ---- */
+  --txt:      #C3CAD6;
+  --txt-hi:   #EEF1F5;
+  --txt-dim:  #8A93A3;
+  --txt-mute: #606B7C;
+
+  /* ---- Brand accent (single cool blue) ---- */
+  --accent:      #4F8CFF;
+  --accent-hi:   #74A6FF;
+  --accent-dim:  rgba(79,140,255,.15);
+  --accent-line: rgba(79,140,255,.45);
+  --violet:      #A48CFF;
+  --violet-dim:  rgba(164,140,255,.15);
+
+  /* ---- Price direction (A股红涨绿跌 default) ---- */
+  --up:   #F04438;
+  --up-dim:   rgba(240,68,56,.15);
+  --up-line:  rgba(240,68,56,.36);
+  --down: #22B573;
+  --down-dim: rgba(34,181,115,.15);
+  --down-line:rgba(34,181,115,.36);
+  --flat: #7A8699;
+
+  /* ---- Regime four-state (fixed; NOT tied to --up/--down so the color
+         toggle never re-reads a market phase as a P&L direction) ---- */
+  --bull: #2FB673; --bull-dim: rgba(47,182,115,.14);
+  --bear: #F04438; --bear-dim: rgba(240,68,56,.14);
+  --range: #C08A2E; --range-dim: rgba(192,138,46,.16);
+  --crisis: #E5484D; --crisis-dim: rgba(229,72,77,.16);
+  --info: #38BDF8; --info-dim: rgba(56,189,248,.13);
+
+  /* ---- Fixed status green (health/pass) — never flips ---- */
+  --good: #2FB673; --good-dim: rgba(47,182,115,.15);
+
+  /* ---- Provenance (fixed) ---- */
+  --real:#2FB673; --real-dim: rgba(47,182,115,.14);
+  --cache:#3E8EF0; --cache-dim: rgba(62,142,240,.14);
+  --proxy:#C08A2E; --proxy-dim: rgba(192,138,46,.16);
+  --stale:#F97316; --stale-dim: rgba(249,115,22,.16);
+
+  /* ---- Data-viz multi-series ---- */
+  --c1:#4F8CFF; --c2:#22B573; --c3:#F5A524; --c4:#A48CFF;
+  --c5:#F04438; --c6:#38BDF8; --c7:#EC6BAA;
+
+  /* ---- Typography ---- */
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --fs-hero:   24px;
+  --fs-h1:     18px;
+  --fs-h2:     15px;
+  --fs-h3:     13px;
+  --fs-body:   13.5px;
+  --fs-sm:     12.5px;
+  --fs-xs:     11.5px;
+  --fs-micro:  10.5px;
+
+  --lh-tight: 1.18;
+  --lh-snug:  1.38;
+  --lh-body:  1.55;
+
+  --fw-reg: 400; --fw-med: 500; --fw-semi: 600; --fw-bold: 700;
+
+  /* ---- Spacing (4-multiple, terminal-tight) ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px; --s20: 80px;
+  --gap: var(--s3);
+  --pad: var(--s4);
+  --section-gap: var(--s4);
+
+  /* ---- Radii (small — grid chrome) ---- */
+  --r-sm: 3px; --r-md: 5px; --r-lg: 8px; --r-xl: 12px; --r-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --sh-1: 0 1px 2px rgba(0,0,0,.4);
+  --sh-2: 0 6px 20px rgba(0,0,0,.5);
+  --sh-3: 0 16px 48px rgba(0,0,0,.6);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* ---- Motion ---- */
+  --d1: 90ms; --d2: 160ms; --d3: 260ms;
+  --ease: cubic-bezier(.22,.61,.36,1);
+
+  /* ---- Layout (workstation chrome) ---- */
+  --cmdbar-h: 34px;
+  --ticker-h: 30px;
+  --statusbar-h: 26px;
+  --rail-w: 208px;
+  --rail-w-collapsed: 52px;
+  --col: 1420px;
+  --col-wide: 1680px;
+}
+
+/* ---- Western direction convention (绿涨红跌) ---- */
+:root[data-colors="west"] {
+  --up:   #22B573; --up-dim: rgba(34,181,115,.15);  --up-line: rgba(34,181,115,.36);
+  --down: #F04438; --down-dim: rgba(240,68,56,.15); --down-line: rgba(240,68,56,.36);
+}
+
+/* ---- Light remap (graphite paper) ---- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:         #E9EBEF;
+  --surface:    #FFFFFF;
+  --surface-2:  #F3F4F7;
+  --surface-3:  #E9EBF0;
+  --sunken:     #EEF0F3;
+  --line:        #E0E2E8;
+  --line-hi:     #CDD0D8;
+  --line-strong: #B4B8C2;
+
+  --txt:      #39424F;
+  --txt-hi:   #10141A;
+  --txt-dim:  #5B6472;
+  --txt-mute: #8A93A1;
+
+  --accent:      #3E6BE0;
+  --accent-hi:   #2E56C0;
+  --accent-dim:  rgba(62,107,224,.11);
+  --accent-line: rgba(62,107,224,.40);
+  --violet:      #6E56CF;
+  --violet-dim:  rgba(110,86,207,.11);
+
+  --up:   #D92D20; --up-dim: rgba(217,45,32,.11);  --up-line: rgba(217,45,32,.32);
+  --down: #079455; --down-dim: rgba(7,148,85,.11); --down-line: rgba(7,148,85,.32);
+  --flat: #697086;
+
+  --bull: #079455; --bull-dim: rgba(7,148,85,.12);
+  --bear: #D92D20; --bear-dim: rgba(217,45,32,.11);
+  --range: #B25E09; --range-dim: rgba(178,94,9,.13);
+  --crisis: #CD2B31; --crisis-dim: rgba(205,43,49,.12);
+  --info: #0E7C9B; --info-dim: rgba(14,124,155,.11);
+  --good: #079455; --good-dim: rgba(7,148,85,.12);
+
+  --real:#079455; --real-dim: rgba(7,148,85,.12);
+  --cache:#1570EF; --cache-dim: rgba(21,112,239,.11);
+  --proxy:#B25E09; --proxy-dim: rgba(178,94,9,.12);
+  --stale:#CC3900; --stale-dim: rgba(204,57,0,.12);
+
+  --c1:#3E6BE0; --c2:#079455; --c3:#B25E09; --c4:#6E56CF;
+  --c5:#D92D20; --c6:#0E7C9B; --c7:#C73E7E;
+
+  --sh-1: 0 1px 2px rgba(20,26,40,.06);
+  --sh-2: 0 6px 20px rgba(20,26,40,.10);
+  --sh-3: 0 16px 40px rgba(20,26,40,.16);
+}
+:root[data-theme="light"][data-colors="west"] {
+  --up:   #079455; --up-dim: rgba(7,148,85,.11);  --up-line: rgba(7,148,85,.32);
+  --down: #D92D20; --down-dim: rgba(217,45,32,.11); --down-line: rgba(217,45,32,.32);
+}
+
+/* ---- Compact density ---- */
+:root[data-density="compact"] {
+  --gap: var(--s2);
+  --pad: var(--s3);
+  --section-gap: var(--s3);
+  --fs-body: 12.5px; --fs-sm: 12px; --fs-xs: 11px; --fs-micro: 10px;
+  --rail-w: 190px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

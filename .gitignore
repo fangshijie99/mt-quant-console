@@ -1,0 +1,14 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# deps (this template is build-free, but defensive)
+node_modules/

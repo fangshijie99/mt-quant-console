@@ -1,0 +1,56 @@
+{
+  "_schema": "council_call/v1",
+  "_note": "云端 AI 议会调用契约。每日一次, 输出生成即存档(当日冻结), 可审计。",
+  "request": {
+    "council_date": "YYYY-MM-DD",
+    "cards": [
+      "master_id 列表 (5-8 张)"
+    ],
+    "market_snapshot": {
+      "as_of": "YYYY-MM-DD",
+      "symbols": [
+        {
+          "symbol": "510300.SH",
+          "close": 0,
+          "ma200": 0,
+          "above_ma200": true,
+          "mom20": 0,
+          "vol20_ann": 0,
+          "drawdown_from_high": 0
+        }
+      ],
+      "span": "近 60 日 OHLCV 摘要 + 当前四态",
+      "token_budget": "≈2K"
+    },
+    "instruction": "每位大师独立给出: stance(bull/bear/flat) + confidence(0-1) + 一句话理由。禁止相互讨论。",
+    "temperature": 0
+  },
+  "response": {
+    "council_date": "同 request",
+    "_prov": {
+      "model": "模型名",
+      "cards_version": "v1",
+      "snapshot_hash": "sha16"
+    },
+    "votes": [
+      {
+        "master_id": "...",
+        "stance": "bull|bear|flat",
+        "confidence": 0.0,
+        "reason": "≤50字"
+      }
+    ],
+    "council_consensus": "加权值 -1..1",
+    "dissent_note": "少数派摘要 (如有)"
+  },
+  "invariants": [
+    "生成即存档: response 写入 archive/{date}.json + sha16, 当日不可变",
+    "溯源: 每条 vote 可反查 master_id + cards_version + snapshot_hash",
+    "零宣称: 议会输出不自动改仓位, 影子记录至 M2 状态机解锁"
+  ],
+  "cost_model": {
+    "cards": 8,
+    "daily_tokens": "≈25K",
+    "model_class": "flash-级起"
+  }
+}

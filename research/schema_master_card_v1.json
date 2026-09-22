@@ -1,0 +1,22 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "蒸馏卡为云端 AI 议会的输入单元。为 LLM 消费设计（自然语言+结构化字段），非规则解释器。",
+  "required_fields": {
+    "master_id": "string, 唯一标识 (如 livermore)",
+    "display_name": "string",
+    "style_family": "enum: trend|value|macro|quant|contrarian|passive",
+    "core_thesis": "string, ≤120字, 该大师的第一性断言",
+    "decision_inputs": "array[string], 该大师看什么数据 (如: 价格趋势/成交量/基本面/宏观)",
+    "rules": "array[{situations, action, confidence_hint}], 自然语言规则 3-7 条",
+    "position_style": "enum: concentrated|layered|scaled|all-in-or-out",
+    "risk_style": "enum: hard-stop|thesis-stop|time-stop|hedge",
+    "what_changes_mind": "string, 什么证据出现会改变观点 (证伪条件)",
+    "anti_patterns": "array[string], 该大师绝不做什么",
+    "era_bias": "string, 该大师方法的适用市场环境"
+  },
+  "quality_gate": [
+    "过「2022 A股熊市该大师会说什么」校准问题",
+    "what_changes_mind 必须可观察可证伪",
+    "anti_patterns ≥1 条"
+  ]
+}

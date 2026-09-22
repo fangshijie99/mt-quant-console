@@ -512,7 +512,10 @@
     const p = B.paper_day || {}, lv = B.live_run || {};
     const dayList = (B.days || []).slice();
     const dayByDate = {}; dayList.forEach(d => dayByDate[d.date] = d);
-    const dayIdxs = dayList.map(d => dateIdx[d.date]).filter(i => i != null).sort((a, b) => a - b);
+    const _dayIdxRaw = dayList.map(d => dateIdx[d.date]);
+      const _dayIdxSkipped = _dayIdxRaw.length - _dayIdxRaw.filter(i => i != null).length;
+      if (_dayIdxSkipped > 0) console.warn("[K3] ??? " + _dayIdxSkipped + " ???????, ???");
+      const dayIdxs = dayList.map(d => dateIdx[d.date]).filter(i => i != null).sort((a, b) => a - b);
     const todayDate = (dayList.at(-1) || {}).date;
     const perf = B.perf?.strategies?.master_R12 || {};
     const lastDay = dayList.at(-1) || {};

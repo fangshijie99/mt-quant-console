@@ -4,7 +4,8 @@
 //           master_R1=黄金B&H(对照) / master_R12=右轨三标的(压舱石卫星替身) / master_R72=国债B&H(底座)
 const fs = require("fs"), path = require("path");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
-const FEE_B = 0.0013, FEE_S = 0.0018, CASH = 0.01 / 244;
+const TRADING_DAYS_YR = 271;  // 3333 ????? / 12.3 ? (K4 ??: ? 244 ????)
+const FEE_B = 0.0013, FEE_S = 0.0018, CASH = 0.01 / TRADING_DAYS_YR;
 
 function prep(sym) {
   const k = real[sym + "_qfq"] || real[sym + "_raw"];
@@ -33,9 +34,19 @@ function stats(eq, dates) {
   const sd = Math.sqrt(rets.reduce((a,b)=>a+(b-mean)*(b-mean),0)/rets.length);
   const years = (new Date(dates[dates.length-1]) - new Date(dates[0])) / (365.25*86400000);
   const total = eq[eq.length-1]/eq[0]-1;
+  // N-1: ?? 3 ????? (732 ???)
+  let roll3y = null;
+  const winN = Math.min(732, Math.floor(eq.length / 2));
+  if (eq.length > winN + 1) {
+    for (let i = 0; i + winN < eq.length; i++) {
+      const r = eq[i+winN]/eq[i] - 1;
+      if (roll3y == null || r < roll3y.ret) roll3y = { ret: +r.toFixed(4), start: dates[i], end: dates[i+winN] };
+    }
+  }
   return { ret: +total.toFixed(4), cagr: +(Math.pow(1+total, 1/years) - 1).toFixed(4),
-           sharpe: +(mean/sd*Math.sqrt(244)).toFixed(3), mdd: +mdd.toFixed(4),
-           calmar: +(((Math.pow(1+total,1/years))-1)/Math.abs(mdd||0.01)).toFixed(2) };
+           sharpe: +(mean/sd*Math.sqrt(TRADING_DAYS_YR)).toFixed(3), mdd: +mdd.toFixed(4),
+           calmar: +(((Math.pow(1+total,1/years))-1)/Math.abs(mdd||0.01)).toFixed(2),
+           rolling_3y_worst: roll3y };
 }
 
 // --- 策略 1: buy_hold (510300, 从暖机后起) ---

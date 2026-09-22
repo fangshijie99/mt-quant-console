@@ -11,6 +11,26 @@
    ========================================================================== */
 (function () {
   const B  = window.BUNDLE || {};
+  // ---- D2 ??????? (M1 ??) ----
+  (function dataSourceBanner() {
+    let mode, color, msg;
+    if (!window.BUNDLE || !window.BUNDLE.perf) {
+      mode = "FAIL"; color = "#a43f2e";
+      msg = "?????? ? ???????, ????? (?????)";
+    } else if (window.BUNDLE.meta && window.BUNDLE.meta.mock_fields) {
+      mode = "REAL_WITH_MOCK"; color = "#a06a00";
+      msg = "???? ? " + (window.BUNDLE.meta.mock_fields.length) + " ?????? (calib/gain/ablation ?) ? ???: " + (window.BUNDLE.meta.data_source || "unknown");
+    } else {
+      mode = "REAL"; color = "#2e6e4e";
+      msg = "??????";
+    }
+    try {
+      const bar = document.createElement("div");
+      bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;padding:3px 12px;font:11px/1.6 monospace;color:#fff;background:" + color + ";text-align:center";
+      bar.textContent = "[???:" + mode + "] " + msg;
+      document.body ? document.body.appendChild(bar) : document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
+    } catch (e) { /* ?? */ }
+  })();
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 

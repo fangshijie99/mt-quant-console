@@ -143,6 +143,7 @@ const meta = {
 };
 
 const bundle = {
+  _contract_version: "console-v1",
   perf, health, ablation: placeholders.ablation, gain: placeholders.gain, calib: placeholders.calib,
   state_acceptance: { _mock: true, note: "人工标注流程未启动" },
   meta, execution,

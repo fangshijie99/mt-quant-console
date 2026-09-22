@@ -596,9 +596,11 @@
     cbd.appendChild(posWrap);
     body.appendChild(chartPanel.root);
 
-    const markers = (B.ledger || []).filter(r => r.status === "filled" && dateIdx[r.date] != null)
+    const _ledgerTotal = (B.ledger || []).length;
+      const markers = (B.ledger || []).filter(r => r.status === "filled" && dateIdx[r.date] != null)
       .map(r => ({ i: dateIdx[r.date], dir: r.side === "BUY" ? "buy" : "sell", date: r.date,
         color: cssColor("var(--" + (r.side === "BUY" ? "up" : "down") + ")") }));
+      if (_ledgerTotal > markers.length) console.warn("[K2] ?? " + (_ledgerTotal - markers.length) + " ???????, ???");
 
     let mPrice = null;
     function draw(hoverIdx) {

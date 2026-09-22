@@ -11,23 +11,23 @@
    ========================================================================== */
 (function () {
   const B  = window.BUNDLE || {};
-  // ---- D2 ??????? (M1 ??) ----
+  // ---- D2 三态数据源警示 (M1) ----
   (function dataSourceBanner() {
     let mode, color, msg;
     if (!window.BUNDLE || !window.BUNDLE.perf) {
       mode = "FAIL"; color = "#a43f2e";
-      msg = "?????? ? ???????, ????? (?????)";
+      msg = "数据加载失败 — 当前无任何数据, 界面为空壳 (非真实状态)";
     } else if (window.BUNDLE.meta && window.BUNDLE.meta.mock_fields) {
       mode = "REAL_WITH_MOCK"; color = "#a06a00";
-      msg = "???? ? " + (window.BUNDLE.meta.mock_fields.length) + " ?????? (calib/gain/ablation ?) ? ???: " + (window.BUNDLE.meta.data_source || "unknown");
+      msg = "真实数据 · " + (window.BUNDLE.meta.mock_fields.length) + " 个面板为示意 (calib/gain/ablation 等) · 数据源: " + (window.BUNDLE.meta.data_source || "unknown");
     } else {
       mode = "REAL"; color = "#2e6e4e";
-      msg = "??????";
+      msg = "全部真实数据";
     }
     try {
       const bar = document.createElement("div");
       bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;padding:3px 12px;font:11px/1.6 monospace;color:#fff;background:" + color + ";text-align:center";
-      bar.textContent = "[???:" + mode + "] " + msg;
+      bar.textContent = "[数据源:" + mode + "] " + msg;
       document.body ? document.body.appendChild(bar) : document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
     } catch (e) { /* ?? */ }
   })();

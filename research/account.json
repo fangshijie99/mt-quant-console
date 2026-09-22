@@ -1,11 +1,1308 @@
 {
   "generated_from": "fills_backfill.jsonl",
-  "cash": 1000000,
+  "cash": 1741102.12,
   "positions": {},
-  "closed_trades": [],
+  "closed_trades": [
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 177100,
+      "entry": 1.376688,
+      "exit": 1.3195441636389977,
+      "pnl": -10131.85
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 194900,
+      "entry": 1.4187089999999998,
+      "exit": 1.367139974537498,
+      "pnl": -10064.12
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 117500,
+      "entry": 3.1355669999999995,
+      "exit": 3.6435752070912337,
+      "pnl": 59669.55
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 4200,
+      "entry": 95.459706,
+      "exit": 94.97986881672865,
+      "pnl": -2035.27
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 159100,
+      "entry": 2.5232609999999998,
+      "exit": 2.459419529073348,
+      "pnl": -10176.74
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 192200,
+      "entry": 1.4377185,
+      "exit": 1.4458932267140971,
+      "pnl": 1557.28
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 84700,
+      "entry": 3.8489234999999997,
+      "exit": 3.805525138757895,
+      "pnl": -3691.96
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 81100,
+      "entry": 4.008003,
+      "exit": 3.8755639515665345,
+      "pnl": -10756.53
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 4100,
+      "entry": 97.15155149999998,
+      "exit": 97.65557972196542,
+      "pnl": 2046.5
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 80200,
+      "entry": 4.079038499999999,
+      "exit": 4.154305339744473,
+      "pnl": 6019.74
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 153200,
+      "entry": 2.5562775,
+      "exit": 3.108603767777877,
+      "pnl": 84592.57
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 180900,
+      "entry": 1.52076,
+      "exit": 1.4898483648102936,
+      "pnl": -5605.39
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 76300,
+      "entry": 3.2626304999999998,
+      "exit": 3.1198028439176206,
+      "pnl": -10909.65
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 128400,
+      "entry": 1.604802,
+      "exit": 1.5277128934098778,
+      "pnl": -9908.05
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 49800,
+      "entry": 4.500249,
+      "exit": 4.286344126753447,
+      "pnl": -10663.13
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 52400,
+      "entry": 3.5717849999999998,
+      "exit": 3.3823466599375283,
+      "pnl": -9935.43
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 4000,
+      "entry": 100.140045,
+      "exit": 100.73038278590967,
+      "pnl": 2341.2
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 101800,
+      "entry": 1.6628309999999997,
+      "exit": 2.253285839916273,
+      "pnl": 60096.83
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 64400,
+      "entry": 3.8179079999999996,
+      "exit": 4.482525565520073,
+      "pnl": 42786.94
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 50500,
+      "entry": 4.930464,
+      "exit": 4.824535429384165,
+      "pnl": -5361.57
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 44500,
+      "entry": 4.590294,
+      "exit": 8.077857845765418,
+      "pnl": 155178.62
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 17600,
+      "entry": 9.026511,
+      "exit": 8.338936248430462,
+      "pnl": -12108.66
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 33400,
+      "entry": 5.3176575,
+      "exit": 4.9858520885973885,
+      "pnl": -11090.63
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 70200,
+      "entry": 2.3621805,
+      "exit": 3.3662904041768376,
+      "pnl": 70476.7
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 15600,
+      "entry": 9.393694499999999,
+      "exit": 8.7146405,
+      "pnl": -10600.04
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3800,
+      "entry": 104.94244499999999,
+      "exit": 104.00789200125487,
+      "pnl": -3571.06
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 26300,
+      "entry": 6.7663815,
+      "exit": 6.313490742112381,
+      "pnl": -11919.33
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 47200,
+      "entry": 2.675337,
+      "exit": 2.439145325653342,
+      "pnl": -11154.01
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3800,
+      "entry": 105.4617045,
+      "exit": 105.3631772369279,
+      "pnl": -394.42
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3800,
+      "entry": 106.1460465,
+      "exit": 105.44330105089894,
+      "pnl": -2690.46
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 155700,
+      "entry": 2.609304,
+      "exit": 2.570896142783135,
+      "pnl": -6000.11
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3700,
+      "entry": 106.843395,
+      "exit": 106.60974082686717,
+      "pnl": -884.24
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 150800,
+      "entry": 2.68134,
+      "exit": 2.5937025000000005,
+      "pnl": -13235.29
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 146700,
+      "entry": 2.7233609999999997,
+      "exit": 2.6916535,
+      "pnl": -4671.23
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 123900,
+      "entry": 2.8284135,
+      "exit": 2.824587,
+      "pnl": -491.6
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 110400,
+      "entry": 2.189094,
+      "exit": 2.0878547015686695,
+      "pnl": -11188.34
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3700,
+      "entry": 107.863905,
+      "exit": 108.4369185643595,
+      "pnl": 2100.09
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3700,
+      "entry": 109.6157805,
+      "exit": 109.26802737862944,
+      "pnl": -1306.9
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 83000,
+      "entry": 5.716857,
+      "exit": 5.589002437363461,
+      "pnl": -10635.12
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 125000,
+      "entry": 3.537768,
+      "exit": 3.5197423968438866,
+      "pnl": -2275.2
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 147500,
+      "entry": 2.7103544999999998,
+      "exit": 2.730632551298628,
+      "pnl": 2970.87
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 84800,
+      "entry": 5.560778999999999,
+      "exit": 5.443572555245749,
+      "pnl": -9962.19
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 143500,
+      "entry": 2.7983985,
+      "exit": 2.7615063361927477,
+      "pnl": -5313.84
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 83500,
+      "entry": 5.606802,
+      "exit": 5.4823018081407975,
+      "pnl": -10418.66
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 126100,
+      "entry": 3.5107544999999996,
+      "exit": 3.4442139482156957,
+      "pnl": -8412.48
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 142600,
+      "entry": 2.8003994999999997,
+      "exit": 2.803995353993358,
+      "pnl": 492.78
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 124300,
+      "entry": 3.5397689999999997,
+      "exit": 3.70268739456504,
+      "pnl": 20227.75
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 116200,
+      "entry": 3.863931,
+      "exit": 4.158949994473053,
+      "pnl": 34257.05
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 106500,
+      "entry": 4.3551765,
+      "exit": 4.257195768564119,
+      "pnl": -10457.62
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3800,
+      "entry": 107.13954299999999,
+      "exit": 106.66304567219595,
+      "pnl": -1830.96
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3800,
+      "entry": 107.94094349999999,
+      "exit": 108.92025388964603,
+      "pnl": 3700.69
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 146800,
+      "entry": 2.7643815,
+      "exit": 2.7336325,
+      "pnl": -4534.01
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3700,
+      "entry": 110.70032249999998,
+      "exit": 110.44012614543308,
+      "pnl": -983.16
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 146500,
+      "entry": 2.7623805,
+      "exit": 2.8209867760776897,
+      "pnl": 8565.16
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 141400,
+      "entry": 2.8904444999999996,
+      "exit": 2.8610247797833406,
+      "pnl": -4180.18
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3600,
+      "entry": 112.99646999999999,
+      "exit": 112.49276298743766,
+      "pnl": -1833.6
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 140300,
+      "entry": 2.907453,
+      "exit": 3.080482475335389,
+      "pnl": 24254.43
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 133400,
+      "entry": 3.133566,
+      "exit": 3.048475,
+      "pnl": -11371.47
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 200200,
+      "entry": 1.5157574999999999,
+      "exit": 1.4442775,
+      "pnl": -14324.76
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 124100,
+      "entry": 3.3336659999999996,
+      "exit": 3.444080988738307,
+      "pnl": 13681.13
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 178700,
+      "entry": 1.5657824999999999,
+      "exit": 1.5856972621239795,
+      "pnl": 3544.6
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 76500,
+      "entry": 4.450224,
+      "exit": 4.34687924516542,
+      "pnl": -7922.5
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 106800,
+      "entry": 4.0090034999999995,
+      "exit": 3.897758178680469,
+      "pnl": -11901.81
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3600,
+      "entry": 112.902423,
+      "exit": 113.91509240390084,
+      "pnl": 3625.11
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 114000,
+      "entry": 4.062029999999999,
+      "exit": 3.967553337805385,
+      "pnl": -10792.96
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 93500,
+      "entry": 4.558278,
+      "exit": 4.429536536374605,
+      "pnl": -12058.04
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 120300,
+      "entry": 3.4977479999999996,
+      "exit": 3.450506828049771,
+      "pnl": -5703.86
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 120500,
+      "entry": 3.4737359999999997,
+      "exit": 3.4382800000000002,
+      "pnl": -4293.17
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 121100,
+      "entry": 3.4417199999999997,
+      "exit": 3.366316,
+      "pnl": -9151.8
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 110500,
+      "entry": 4.158078,
+      "exit": 4.063254779320193,
+      "pnl": -10500.42
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 85800,
+      "entry": 4.688343,
+      "exit": 4.689055491627209,
+      "pnl": 41.01
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 220000,
+      "entry": 1.6938465,
+      "exit": 1.669165,
+      "pnl": -5448.29
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3600,
+      "entry": 114.58726499999999,
+      "exit": 116.931505,
+      "pnl": 8418.21
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 110000,
+      "entry": 1.9329659999999997,
+      "exit": 2.029688442666952,
+      "pnl": 10628.31
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 115800,
+      "entry": 3.569784,
+      "exit": 3.617256203499948,
+      "pnl": 5476.34
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 121.31562749999999,
+      "exit": 121.00341915744661,
+      "pnl": -1082.08
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 90700,
+      "entry": 3.7648814999999995,
+      "exit": 3.772113,
+      "pnl": 638.79
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 108100,
+      "entry": 4.026012,
+      "exit": 4.631364229456904,
+      "pnl": 65413.55
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 120800,
+      "entry": 2.0840415,
+      "exit": 2.624467528410579,
+      "pnl": 65267.61
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 70800,
+      "entry": 5.034516,
+      "exit": 5.889301404788684,
+      "pnl": 60497.96
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 106900,
+      "entry": 3.9029504999999998,
+      "exit": 4.238327073762034,
+      "pnl": 35829.11
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 77700,
+      "entry": 5.06253,
+      "exit": 4.904145516284179,
+      "pnl": -12325.52
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 94800,
+      "entry": 2.7183585,
+      "exit": 2.5897045000000003,
+      "pnl": -12208.68
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 79800,
+      "entry": 5.147572499999999,
+      "exit": 4.994690939062412,
+      "pnl": -12219.88
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 87500,
+      "entry": 5.190593999999999,
+      "exit": 5.404320556794807,
+      "pnl": 18677.43
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 109400,
+      "entry": 2.7683834999999997,
+      "exit": 3.015223198994584,
+      "pnl": 26987.77
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 64200,
+      "entry": 5.924961,
+      "exit": 5.736834138300596,
+      "pnl": -12096.16
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 60900,
+      "entry": 5.9259615,
+      "exit": 5.72453386495588,
+      "pnl": -12284.37
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 54900,
+      "entry": 6.1260615,
+      "exit": 5.898829980981777,
+      "pnl": -12491.2
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3600,
+      "entry": 118.845393,
+      "exit": 118.60083411731496,
+      "pnl": -901.76
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 84300,
+      "entry": 3.0565275,
+      "exit": 3.151395239188653,
+      "pnl": 7984.07
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 73500,
+      "entry": 3.4167075,
+      "exit": 3.2475085848773495,
+      "pnl": -12448.05
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 72400,
+      "entry": 6.042019499999999,
+      "exit": 6.237950979928241,
+      "pnl": 14162.86
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3500,
+      "entry": 119.4226815,
+      "exit": 120.25913972785006,
+      "pnl": 2906.55
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 66800,
+      "entry": 6.530263499999999,
+      "exit": 6.3415834553692,
+      "pnl": -12625.01
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 64200,
+      "entry": 6.620308499999999,
+      "exit": 6.792218729289457,
+      "pnl": 11014.84
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3500,
+      "entry": 121.16155049999999,
+      "exit": 120.69615726181799,
+      "pnl": -1650
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3500,
+      "entry": 121.62078,
+      "exit": 121.21660214504007,
+      "pnl": -1435.83
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 100900,
+      "entry": 3.3196589999999997,
+      "exit": 3.2371818818155993,
+      "pnl": -8338.27
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3500,
+      "entry": 122.00897399999998,
+      "exit": 123.08106562848057,
+      "pnl": 3730.78
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 118600,
+      "entry": 3.6958469999999997,
+      "exit": 3.8880550000000005,
+      "pnl": 22772.81
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 115000,
+      "entry": 3.8919449999999998,
+      "exit": 3.8045417685946834,
+      "pnl": -10073.25
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 123.82188,
+      "exit": 123.54985344137175,
+      "pnl": -945.89
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 124.45119449999999,
+      "exit": 124.91531383424953,
+      "pnl": 1556.77
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 114400,
+      "entry": 3.9049514999999997,
+      "exit": 3.9030475,
+      "pnl": -240.15
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 111300,
+      "entry": 4.018008,
+      "exit": 3.9680150000000003,
+      "pnl": -5586.3
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 110800,
+      "entry": 4.015006499999999,
+      "exit": 4.0189895,
+      "pnl": 419.05
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 107600,
+      "entry": 4.1420699999999995,
+      "exit": 4.223887,
+      "pnl": 8780.79
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 125.438688,
+      "exit": 125.1762239630191,
+      "pnl": -913.66
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 82500,
+      "entry": 6.0960465,
+      "exit": 5.96385452364627,
+      "pnl": -10930.44
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 103600,
+      "entry": 4.3371675,
+      "exit": 4.3148415,
+      "pnl": -2335.32
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 125.5397385,
+      "exit": 126.64583327449338,
+      "pnl": 3739.19
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 127.29461549999999,
+      "exit": 127.14445674684032,
+      "pnl": -532.15
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 127.733835,
+      "exit": 127.16438600000001,
+      "pnl": -1957.75
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 100400,
+      "entry": 4.4792385,
+      "exit": 4.423787000000001,
+      "pnl": -5589.54
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 127.89591599999999,
+      "exit": 127.4020258768514,
+      "pnl": -1700.89
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 128.334135,
+      "exit": 127.9245278575529,
+      "pnl": -1414.41
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 100100,
+      "entry": 4.474236,
+      "exit": 4.527142127305187,
+      "pnl": 5273.24
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 97000,
+      "entry": 4.638318,
+      "exit": 4.5427275,
+      "pnl": -9294.31
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 97600,
+      "entry": 4.5822899999999995,
+      "exit": 4.601602497963384,
+      "pnl": 1862.44
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 93800,
+      "entry": 4.784390999999999,
+      "exit": 5.322337500000001,
+      "pnl": 50434.42
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 128.5252305,
+      "exit": 131.376205290545,
+      "pnl": 9670.98
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 84600,
+      "entry": 5.5517745000000005,
+      "exit": 5.3773100000000005,
+      "pnl": -14782.45
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3300,
+      "entry": 131.941938,
+      "exit": 132.32654505836527,
+      "pnl": 1247.37
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3300,
+      "entry": 132.988461,
+      "exit": 132.51171100000002,
+      "pnl": -1595.13
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3300,
+      "entry": 133.148541,
+      "exit": 133.44358872921055,
+      "pnl": 951.64
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3300,
+      "entry": 134.325129,
+      "exit": 134.09471300273702,
+      "pnl": -782.5
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 81800,
+      "entry": 5.6878424999999995,
+      "exit": 5.979239208135803,
+      "pnl": 23811.79
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3200,
+      "entry": 135.1785555,
+      "exit": 136.77158,
+      "pnl": 5075.8
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 77000,
+      "entry": 6.1860915,
+      "exit": 6.439411888127392,
+      "pnl": 19480.88
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 119000,
+      "entry": 4.120059,
+      "exit": 4.013362654167658,
+      "pnl": -12720.75
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 61200,
+      "entry": 5.9019495,
+      "exit": 5.69154689835277,
+      "pnl": -12894.06
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 72500,
+      "entry": 6.677337,
+      "exit": 6.7975995000000005,
+      "pnl": 8694.39
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 66800,
+      "entry": 7.3046505,
+      "exit": 7.682510377649662,
+      "pnl": 25215.38
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 61100,
+      "entry": 7.7628794999999995,
+      "exit": 7.555472920361797,
+      "pnl": -12695.62
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3200,
+      "entry": 137.68881,
+      "exit": 137.38727341299253,
+      "pnl": -986.9
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 183100,
+      "entry": 2.1100545,
+      "exit": 2.2805239801913513,
+      "pnl": 31192.08
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 119700,
+      "entry": 4.1390685,
+      "exit": 4.446013902996307,
+      "pnl": 36714.75
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 175900,
+      "entry": 2.3961975,
+      "exit": 2.745872325539111,
+      "pnl": 61483.65
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 87900,
+      "entry": 5.7418695,
+      "exit": 6.68333664521177,
+      "pnl": 82725.59
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 91800,
+      "entry": 4.664331,
+      "exit": 4.595701,
+      "pnl": -6321.32
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 80800,
+      "entry": 3.0115049999999997,
+      "exit": 2.950524,
+      "pnl": -4939.18
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 50000,
+      "entry": 7.019507999999999,
+      "exit": 7.039949013958248,
+      "pnl": 1004.45
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 63800,
+      "entry": 7.753875,
+      "exit": 8.981507,
+      "pnl": 78294.27
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 88000,
+      "entry": 4.860428999999999,
+      "exit": 4.713659641816893,
+      "pnl": -12936.44
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 73300,
+      "entry": 3.2976479999999997,
+      "exit": 3.1119479854784498,
+      "pnl": -13623.22
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 54300,
+      "entry": 9.7238595,
+      "exit": 9.267364,
+      "pnl": -24812.87
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3200,
+      "entry": 138.0379845,
+      "exit": 137.87935549408795,
+      "pnl": -529.67
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 102400,
+      "entry": 4.92246,
+      "exit": 4.734631500000001,
+      "pnl": -19257.88
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 59200,
+      "entry": 7.589793,
+      "exit": 8.141891134119335,
+      "pnl": 32660.11
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 51200,
+      "entry": 9.794894999999999,
+      "exit": 11.352165368808215,
+      "pnl": 79703.18
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 36600,
+      "entry": 11.4767355,
+      "exit": 9.903046,
+      "pnl": -57615.16
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 97700,
+      "entry": 3.2926455,
+      "exit": 3.1667684728001544,
+      "pnl": -12313.66
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 43000,
+      "entry": 8.7753855,
+      "exit": 8.44893616900695,
+      "pnl": -14055.49
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 96400,
+      "entry": 4.82241,
+      "exit": 4.828590511053233,
+      "pnl": 572.53
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 77100,
+      "entry": 3.431715,
+      "exit": 3.828085,
+      "pnl": 30545.37
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3200,
+      "entry": 138.3841575,
+      "exit": 139.72285340611074,
+      "pnl": 4261.47
+    },
+    {
+      "symbol": "51.0300",
+      "strategy": "righttrack_bt",
+      "qty": 77700,
+      "entry": 5.0815395,
+      "exit": 4.918703631487734,
+      "pnl": -12671.46
+    },
+    {
+      "symbol": "51.1010",
+      "strategy": "righttrack_bt",
+      "qty": 3200,
+      "entry": 140.298114,
+      "exit": 140.02337878355908,
+      "pnl": -901.55
+    },
+    {
+      "symbol": "15.9915",
+      "strategy": "righttrack_bt",
+      "qty": 55100,
+      "entry": 4.2931455000000005,
+      "exit": 4.043928419506587,
+      "pnl": -13743
+    },
+    {
+      "symbol": "51.0500",
+      "strategy": "righttrack_bt",
+      "qty": 34100,
+      "entry": 8.861428499999999,
+      "exit": 8.454589748309825,
+      "pnl": -13887.62
+    },
+    {
+      "symbol": "51.8880",
+      "strategy": "righttrack_bt",
+      "qty": 46500,
+      "entry": 9.611803499999999,
+      "exit": 9.155420000000001,
+      "pnl": -21243.12
+    }
+  ],
   "stats": {
-    "fills": 0,
-    "closed": 0,
-    "pnl_total": 0
+    "fills": 324,
+    "closed": 162,
+    "pnl_total": 744223.14
   }
 }

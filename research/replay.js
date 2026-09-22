@@ -1,4 +1,4 @@
-// M1-W3.2 账本重放器 v1: fills.jsonl → account.json (含 5 不变量断言)
+﻿// M1-W3.2 账本重放器 v1: fills.jsonl → account.json (含 5 不变量断言)
 // 用法: node research/replay.js [fills_path]
 const fs = require("fs"), path = require("path");
 const fillsPath = path.join(__dirname, process.argv[2] || "fills.jsonl");
@@ -7,7 +7,9 @@ const outPath = path.join(__dirname, "account.json");
 const lines = fs.readFileSync(fillsPath, "utf8").split("\n").filter(l => l.trim());
 const events = lines.map(l => JSON.parse(l));
 
+const ISOLATED = process.argv[3] === "isolated";
 let cash = 1_000_000;
+const cashBySym = {};
 const positions = {};
 const closed = [];
 const assertErr = [];
@@ -19,6 +21,7 @@ for (const e of events) {
     const fee = e.fee || 0;
     const notional = e.qty * e.price;
     if (e.side === "buy") {
+      if (ISOLATED) cash = cashBySym[e.symbol] ?? 1_000_000;
       const before = cash;
       cash -= notional + fee;
       check("I1-cash", Math.abs((before - cash) - (notional + fee)) < 0.01, e.signal_id + " cash_delta mismatch");
@@ -38,7 +41,8 @@ for (const e of events) {
       closed.push({ symbol: e.symbol, strategy: e.strategy, qty: e.qty, entry: p.entry, exit: e.price, pnl: +pnl.toFixed(2) });
       if (p.qty === e.qty) delete positions[e.symbol]; else p.qty -= e.qty;
     }
-    check("I3-noncash", cash >= -0.01, e.signal_id + " cash=" + cash);
+    if (ISOLATED) cashBySym[e.symbol] = cash;
+      check("I3-noncash", cash >= -0.01, e.signal_id + " cash=" + cash);
   }
 }
 
@@ -57,3 +61,4 @@ if (assertErr.length) {
   process.exit(1);
 }
 console.log("REPLAY-OK: fills=" + account.stats.fills + " closed=" + account.stats.closed + " pnl=" + account.stats.pnl_total);
+

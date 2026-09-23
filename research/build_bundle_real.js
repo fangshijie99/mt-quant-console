@@ -84,7 +84,7 @@ const last = c[c.length - 1], maLast = ma200[ma200.length - 1];
 const gate = { close: +last.toFixed(3), ma200: +maLast.toFixed(3),
                above: last > maLast, slope_up: ma200[ma200.length-1] > ma200[ma200.length-21],
                mom20: +mom20[mom20.length-1].toFixed(4) };
-const inPool = gate.above && gate.slope_up && gate.mom20 > 0;
+const inPool = gate.above && gate.slope_up;  // T3：mom20移出触发（154突破日100%恒真，死规则），诊断字段保留
 const paper_day = {
   date: k[k.length - 1].d, strategy: "yacangshi_v1",
   gate, in_pool: inPool,

@@ -12,3 +12,6 @@ $RECYCLE.BIN/
 
 # deps (this template is build-free, but defensive)
 node_modules/
+
+# runtime shadow state (live shadow positions, never commit)
+research/yacangshi_state.json

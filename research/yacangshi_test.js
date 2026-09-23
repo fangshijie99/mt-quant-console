@@ -34,4 +34,7 @@ const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8
 const s5 = mod.computeSignal(real["sh510300_qfq"], { position: null });
 const committed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "output", "yacangshi_signal.json"), "utf8"));
 ok("S5-INVARIANT", s5.card.action === "HOLD_CASH" && s5.card.action === committed.action && s5.card.in_pool === false);
+// S6: 脏持仓（手改坏）按空仓处理，不崩
+const s6 = mod.computeSignal(up, { position: { entry: "xx", stop: null, target_w: NaN } });
+ok("S6-CORRUPT", s6.card.action === "BUY_NEXT_MONDAY_OPEN" && s6.nextState.position && s6.nextState.position.presumed === true);
 console.log("ALL-PASS " + n);

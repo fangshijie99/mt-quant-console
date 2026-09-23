@@ -6,6 +6,7 @@ const fs = require("fs"), path = require("path");
 const COSTS = require("./costs.js");
 const STATE_PATH = process.env.YACANGSHI_STATE || path.join(__dirname, "yacangshi_state.json");
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE_PATH, "utf8")); } catch (e) { return { position: null }; } }
+function validPos(p) { return p && isFinite(p.entry) && isFinite(p.stop) && isFinite(p.target_w) ? p : null; }
 function indicators(k) {
   const c = k.map(r => r.c);
   const ma200 = c.map((_, i) => i < 199 ? null : c.slice(i - 199, i + 1).reduce((a, b) => a + b, 0) / 200);
@@ -30,7 +31,7 @@ function computeSignal(k, state) {
   const inPool = gate.above && gate.slope_up;
   const sigDow = new Date(k[i].d + "T12:00:00").getDay();
   const stopDist = Math.max(2 * (gate.atr14 || 0), 0.04 * gate.close);
-  const pos = (state && state.position) || null;
+  const pos = validPos((state && state.position) || null);
   let action, note, targetW, stopPrice, nextState = state, touched = false;
   if (pos) {
     const stopHit = c[i] <= pos.stop;
@@ -83,4 +84,4 @@ function main() {
   console.log("[signal] date=" + card.signal_date + " in_pool=" + card.in_pool + " action=" + card.action + " target_w=" + card.position.target_w);
 }
 if (require.main === module) main();
-module.exports = { computeSignal, loadState, indicators };
+module.exports = { computeSignal, loadState, indicators, validPos };

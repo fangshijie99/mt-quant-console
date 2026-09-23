@@ -15,7 +15,7 @@ const mom20 = c.map((v, i) => i < 20 ? null : v / c[i - 20] - 1);
 const i = c.length - 1;
 const last = k[i] || { d: "unknown", c: 0 };
 const gate = { close: +((last.c) || 0).toFixed(3), ma200:(ma200[i] == null ? null : +ma200[i].toFixed(3)), above: ma200[i] == null ? null : last.c > ma200[i], slope_up: (ma200[i] == null || ma200[i - 20] == null) ? null : ma200[i] > ma200[i - 20], mom20: mom20[i] == null ? null : +mom20[i].toFixed(4) };
-const inPool = !!(gate.above && gate.slope_up && gate.mom20 != null && gate.mom20 > 0);
+  const inPool = !!(gate.above && gate.slope_up);  // T3：mom20移出触发（154突破日100%恒真），诊断字段保留
 const positions = (exe.positions || []).map(p => ({ symbol: (p.symbol || "").replace(".SH", "").replace(".SZ", ""), qty: p.qty, price: p.current || p.entry, stop: p.stop_now || p.init_stop, date: last.d }));
 const RUNIT = (exe.r_unit) || 1e4;
 const NAV = (exe.nav) || 1e6;

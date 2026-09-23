@@ -96,4 +96,8 @@ async function fetchKline(code, fq, start) {
     console.log("  [shadow] " + cp2.execSync("node research/shadow_wenlang.js", { cwd: ROOT }).toString().trim().split("\n").pop());
     console.log("  [pools] " + cp2.execSync("node research/build_pools.js", { cwd: ROOT }).toString().trim().split("\n").pop());
   } catch (e) { console.log("  [pools] skip: " + String(e.message).slice(0, 80)); }
+  try {
+    const cp3 = require("child_process");
+    console.log("  [council] " + cp3.execSync("node research/council_vote.js && node research/council_score.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+  } catch (e) { console.log("  [council] skip: " + String(e.message).slice(0, 80)); }
 })().catch(e => { console.error("[update] FATAL " + e.message); process.exit(1); });

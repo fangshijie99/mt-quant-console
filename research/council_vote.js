@@ -59,5 +59,13 @@ function dayViews(n) {
   }
   return out;
 }
+function dayConsensus(vs) {
+  const nz = vs.filter(v => v.stance === "long" || v.stance === "short");
+  if (nz.length < 2) return { consensus: null, minority: null };
+  const w = nz.reduce((s, v) => s + v.conf, 0);
+  const c = nz.reduce((s, v) => s + (v.stance === "long" ? v.conf : -v.conf), 0) / w;
+  const opp = nz.filter(v => (c > 0 && v.stance === "short") || (c < 0 && v.stance === "long")).sort((a, b) => b.conf - a.conf)[0];
+  return { consensus: +c.toFixed(3), minority: opp ? { guru_id: opp.guru_id, stance: opp.stance, conf: opp.conf, reason: opp.rule } : null };
+}
 if (require.main === module) runVoters();
-module.exports = { CARDS, runVoters, dayViews };
+module.exports = { CARDS, runVoters, dayViews, dayConsensus };

@@ -60,4 +60,15 @@ const at = d => X.d.indexOf(d);
   ok("T5-shape", dv.size === 90 && all.length === 90 * 14 && badKeys.length === 0 && badStance.length === 0);
   ok("T5-no-fabrication", !blob.includes("weight") && !blob.includes("consensus") && !blob.includes("position_w"));
 }
+// T6: 影子共识形状 — ≥2有效票才有共识（0622全long=+1.0），单票/全flat无共识，无position_w键
+{
+  const dv = mod.dayViews(4000);
+  const g = mod.dayConsensus(dv.get("2026-06-22"));
+  ok("T6-unanimous", g.consensus === 1 && g.minority == null);
+  const f = mod.dayConsensus(dv.get("2026-09-22"));
+  ok("T6-flat-none", f.consensus == null && f.minority == null);
+  let nc = 0;
+  for (const vs of dv.values()) if (mod.dayConsensus(vs).consensus != null) nc++;
+  ok("T6-count", nc > 100 && nc < dv.size);
+}
 console.log("ALL-PASS");

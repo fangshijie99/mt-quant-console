@@ -70,7 +70,7 @@ const mastersReal = (() => {
   } catch (e) { return []; }
 })();
 
-// STEP8b：近90天views进包（个体观点，不含共识/仓位/权重/p_up——那些需要未交易的加权函数，不编）
+// STEP8b＋8c：近90天views进包（个体四键）＋影子共识（≥2票置信加权，无position_w/权重/p_up——合力函数未交易，不编仓位）
 try {
   const CV = require("./council_vote.js");
   const dv = CV.dayViews(90);
@@ -78,7 +78,11 @@ try {
   mastersReal.forEach(m => { mastersById[m.id] = m.name; });
   days.forEach(d => {
     const vs = dv.get(d.date);
-    if (vs) d.views = vs.map(v => ({ guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, reason: v.rule }));
+    if (!vs) return;
+    d.views = vs.map(v => ({ guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, reason: v.rule }));
+    const t = CV.dayConsensus(vs);
+    if (t.consensus != null) { d.consensus = t.consensus; d.consensus_shadow = true; }
+    if (t.minority) d.minority_report = { guru_id: t.minority.guru_id, guru: mastersById[t.minority.guru_id] || t.minority.guru_id, stance: t.minority.stance, conf: t.minority.conf, reason: t.minority.reason };
   });
 } catch (e) { /* 无选票则保持空态，不降级构建 */ }
 // ---- live_run: 真实运行时刻 (来自 update_report.json) ----

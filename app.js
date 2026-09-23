@@ -1099,7 +1099,7 @@
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${up}` }, "多 " + nL)));
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${down}` }, "空 " + nS)));
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${flatCol}` }, "中 " + nF)));
-      tally.appendChild(el("span", { class: "tg" }, "共识 ", hasCons ? el("b", { style: `color:${cons >= 0 ? up : down}` }, (cons >= 0 ? "+" : "") + cons.toFixed(3)) : el("b", {}, "—")));
+      tally.appendChild(el("span", { class: "tg" }, "共识" + (day.consensus_shadow ? "·影子 " : " "), hasCons ? el("b", { style: `color:${cons >= 0 ? up : down}` }, (cons >= 0 ? "+" : "") + cons.toFixed(3)) : el("b", {}, "—")));
       host.innerHTML = "";
 
       // ---- diverging cell: bar grows from the neutral spine toward the master's stance ----
@@ -1143,10 +1143,10 @@
       const crow = el("div", { class: "cf-row cons", title: "委员会加权净共识（同一尺度；净条明显短于成员条 = 分歧抵消）" });
       crow.appendChild(el("div", { class: "cf-name-col" }, el("span", { class: "nm" }, "⚖ 委员会合力")));
       crow.appendChild(pull(Math.abs(cons) / 0.9, cStance));
-      crow.appendChild(el("div", { class: "cf-val-col", style: `color:${cons >= 0 ? up : down}` }, "共识 " + (cons >= 0 ? "+" : "") + cons.toFixed(2)));
+      crow.appendChild(el("div", { class: "cf-val-col", style: `color:${cons >= 0 ? up : down}` }, "共识 " + (cons >= 0 ? "+" : "") + cons.toFixed(2), el("span", { class: "muted" }, " ·影子")));
       rows.appendChild(crow);
       } else {
-        rows.appendChild(el("div", { class: "muted", style: "padding:6px 0" }, "净共识待加权函数（只展示个体观点，不编合力）"));
+        rows.appendChild(el("div", { class: "muted", style: "padding:6px 0" }, "本日无有效共识（有效观点不足2票），只展示个体观点"));
       }
 
       // ---- member rows, sorted bullish→bearish by signed weight so the split reads as a ladder ----
@@ -2159,6 +2159,8 @@
         claim: "展示逐标的真实持仓", actual: "账本「持仓」页 = 目标暴露（state→position 映射），非逐标的持仓" },
       { level: "proxy", field: "days（真行情）",
         claim: "决策可复现", actual: "真行情重跑可复现（更新链确定性），非随机种子；逐字节重放需接引擎后端" },
+      { level: "proxy", field: "days.consensus",
+        claim: "推演图谱净共识线", actual: "影子加权（置信加权符号平均，≥2票，days.consensus_shadow=true），从未交易，不驱动仓位" },
     ];
   }
   const HON = { real: "✓", proxy: "~", warn: "!", gap: "×" };

@@ -35,6 +35,7 @@ for (const e of events) {
         positions[e.symbol] = { qty: e.qty, entry: e.price, stop: e.stop || null, strategy: e.strategy };
       }
     } else {
+      if (ISOLATED) cash = cashBySym[e.symbol] ?? 1_000_000;
       const p = positions[e.symbol];
       check("I4-nonneg", p && p.qty >= e.qty, e.signal_id + " sell " + e.qty + " > held " + (p ? p.qty : 0));
       if (!p) continue;
@@ -50,9 +51,11 @@ for (const e of events) {
   }
 }
 
+if (ISOLATED) cash = Object.values(cashBySym).reduce((a, b) => a + b, 0);
 const account = {
   generated_from: path.basename(fillsPath),
   cash: +cash.toFixed(2),
+  ...(ISOLATED ? { cash_by_symbol: Object.fromEntries(Object.entries(cashBySym).map(([s, v]) => [s, +v.toFixed(2)])) } : {}),
   positions: Object.fromEntries(Object.entries(positions).map(([s, p]) => [s, Object.assign({}, p, { value: +(p.qty * (p.last_px || p.entry)).toFixed(2) })])),
   closed_trades: closed,
   stats: { fills: events.filter(e => e.type === "fill").length, closed: closed.length,

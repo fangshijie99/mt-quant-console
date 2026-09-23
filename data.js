@@ -1,5 +1,7 @@
 /* ==========================================================================
-   MT-QUANT Console · Mock bundle
+   MT-QUANT Console · Mock bundle — DEPRECATED 2026-09-23
+   D2已拆自动回落：index.html不再加载本文件，仅留作离线开发占位。
+   真包路径：research/build_bundle_real.js → bundle_real.js + bundle_days.js。
    Deterministic fake data with the SAME keys the real web/bundle.js exposes
    (perf / health / ablation / state_acceptance / meta / curves /
     chain_sample / days / ledger / scoreboard / states / live_run / paper_day).

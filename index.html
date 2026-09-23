@@ -94,7 +94,7 @@
 
 <script>document.write('<script src="bundle_real.js?v=' + Date.now() + '"><\/script>');</script>
   <script>
-    // D1 ??: days ??? (core ????, days ???????)
+    // D1: days 懒加载（core 同步先画，days 异步到后补游标；缺包由 app.js 契约门拒渲染）
     if (window.BUNDLE) {
       var ds = document.createElement("script");
       ds.src = "bundle_days.js?v=" + Date.now();
@@ -104,7 +104,7 @@
       };
       document.head.appendChild(ds);
     }
-    if (!window.BUNDLE) { var s = document.createElement("script"); s.src = "data.js"; document.head.appendChild(s); }
+    if (!window.BUNDLE) { document.documentElement.setAttribute("data-bundle", "missing"); /* D2: 禁回落 data.js 假数，缺包由 app.js 契约门红条拒渲染，诊断见 #datasrc */ }
   </script>
 <script src="app.js"></script>
 </body>

@@ -96,7 +96,7 @@ const paper_day = {
 // ---- curves: 7 条真实净值线 (复用 perf 管道的曲线数据 — 从 perf.json 无法取序列, 重算轻量版) ----
 // 为避免重复计算, 这里用真实收盘直接产 5 条 B&H/策略线 (buy_hold/vol_target/master 三条从 W5.1 逻辑拷贝)
 const curves = {
-  buy_hold: { dates: k.map(r => r.d), nav: c.map(v => +(v / c[0]).toFixed(6)) },
+  buy_hold: { dates: k.map(r => r.d).slice(260), nav: c.slice(260).map(v => +(v / c[260]).toFixed(6)) },  // 与perf表同窗（2014-02起），toAxis垫轴
 };
 { // vol_target 真净值
   let v = 1, wPrev = 0; const eq = [];
@@ -173,7 +173,7 @@ const health = {
   deliberation: { status: "pending", detail: "影子模式未上线 (M2) — 无推演数据" },
   risk_events: { status: "ok", detail: "回测期熔断触发见 §8.4; 实时监控 P5" },
   drawdown: { status: "ok", detail: "当前组合空仓 (回测尾部平仓), 无在险敞口" },
-  ledger_assoc: { status: "ok", detail: "324 fills 全部有 signal_id 反查 (backfill 生成)" },
+  ledger_assoc: { status: "ok", detail: fills.length + " fills 全部有 signal_id 反查 (backfill 生成)" },
 };
 
 // ---- meta ----

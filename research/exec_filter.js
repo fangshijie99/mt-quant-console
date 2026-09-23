@@ -2,7 +2,16 @@
 // 研究用，非投资建议。信号照发，这里只砍仓：总名义<=60% + 双口径<=6R + 跌停限取小
 // 用法: const F = require("./exec_filter.js"); F.qtyReco(...); F.enforceCaps(...); F.ticket6(...)
 // 创业板分段：2020-08-24前10%，后20%；511010已修正0.10；其余按cache/limit_band
-const LIMIT_STATIC = { "510300": 0.10, "510500": 0.10, "518880": 0.10, "511010": 0.10, "159915": 0.20 };
+const fs = require("fs"), path = require("path");
+const LIMIT_STATIC = (() => {
+  const fb = { "510300": 0.10, "510500": 0.10, "518880": 0.10, "511010": 0.10, "159915": 0.20 };
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "cache", "limit_band.json"), "utf8"));
+    const m = {};
+    for (const [k, v] of Object.entries(j)) { const s = k.replace(/^(sh|sz)/, ""); if (typeof v === "number" && fb[s] != null) m[s] = v; }
+    return Object.keys(m).length ? m : fb;
+  } catch (e) { return fb; }
+})();  // 单源：cache/limit_band.json（159915分段 overlay 见下，读不到回落内建）
 const CUT_159915 = "2020-08-24";
 function limitFor(sym, date) {
   const s = String(sym).replace(".SH", "").replace(".SZ", "");

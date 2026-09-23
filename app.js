@@ -27,12 +27,12 @@
     const rows = [
       ["运行模式", mockFields.length ? "真实数据 · " + mockFields.length + " 个面板为示意" : "全部真实数据"],
       ["行情来源", meta.data_source || "tx_fqkline_qfq (腾讯)"],
-      ["复权口径", "前复权 (qfq) + 股息代理 +1.3pp/年 (G-1 已标注)"],
+      ["复权口径", "前复权 (qfq)，股息已进价格不另加 (T2b)"],
       ["数据窗口", ((meta.window && meta.window.start) || "?") + " ~ " + ((meta.window && meta.window.end) || "?") + " · " + ((meta.window && meta.window.trading_days) || "?") + " 交易日"],
       ["契约版本", meta.protocol_version || "未标注"],
       ["生成的时刻", meta.generated_at || "未标注"],
       ["示意面板", mockFields.join(", ") || "无"],
-      ["回测台账", "fills_backfill.jsonl · 324 事件 · 162 往返 (重放可复算)"],
+      ["回测台账", "fills_backfill.jsonl · " + (B.ledger || []).length + " 事件 · 重放可复算"],
       ["免责", "模拟运行 · 非投资建议"],
     ];
     return { mode: mode, rows: rows };
@@ -602,6 +602,8 @@
       .map(r => ({ i: dateIdx[r.date], dir: r.side === "BUY" ? "buy" : "sell", date: r.date,
         color: cssColor("var(--" + (r.side === "BUY" ? "up" : "down") + ")") }));
       if (_ledgerTotal > markers.length) console.warn("[K2] ?? " + (_ledgerTotal - markers.length) + " ???????, ???");
+      const kDrop = _ledgerTotal - markers.length, dDrop = dayList.length - dayIdxs.length;
+      if (kDrop > 0 || dDrop > 0) legend.appendChild(el("span", { class: "muted", style: "margin-left:8px" }, "K2成交丢弃" + kDrop + " · K3决策日丢弃" + dDrop));
 
     let mPrice = null;
     function draw(hoverIdx) {
@@ -619,11 +621,13 @@
         markers, focus: focusIdx, crosshair: hoverIdx,
       });
       const nav = B.curves?.master_R12?.nav || [];
-      let peak = 0; const dd = nav.map(v => { peak = Math.max(peak, v); return (v / peak - 1) * 100; });
-      areaStrip(ddCv, dd, "down", { count, dates, ymin: Math.min(-1, Math.min(...dd) * 1.1), ymax: 0, focus: focusIdx, crosshair: hoverIdx });
+      let peak = 0; const dd = nav.map(v => { if (v == null || isNaN(v)) return null; peak = Math.max(peak, v); return (v / peak - 1) * 100; });
+      const ddMin = dd.reduce((m, v) => (v == null || isNaN(v)) ? m : Math.min(m, v * 1.1), -1);
+      areaStrip(ddCv, dd, "down", { count, dates, ymin: ddMin, ymax: 0, focus: focusIdx, crosshair: hoverIdx });
       const pos = new Array(count).fill(null);
       dayList.forEach(d => { if (dateIdx[d.date] != null) pos[dateIdx[d.date]] = (+d.position_w) * 100; });
       areaStrip(posCv, pos, "accent", { count, dates, ymin: 0, ymax: 100, decimals: 0, focus: focusIdx, crosshair: hoverIdx });
+      if (!pos.some(v => v != null && !isNaN(v))) posWrap.appendChild(el("div", { class: "empty" }, "暂无仓位数据（议会未上线，不编数）"));
     }
 
     // shared crosshair: one handler drives all three strips + aligned tooltip
@@ -1717,6 +1721,8 @@
     kg.appendChild(kpi("事前在险合计", pf.open_R_total + " R", { foot: "≈ 净值 " + ((pf.open_R_total || 0)) + " × 1%" }));
     kg.appendChild(kpi("占风险硬顶", Math.round((pf.at_risk_pct || 0) * 100) + "%", { foot: "顶 " + ex.r_cap + " R · 剩 " + ((ex.r_cap - (pf.open_R_total || 0)).toFixed(2)) + " R" }));
     kg.appendChild(kpi("名义敞口", ((pf.exposure_pct || 0) * 100).toFixed(0) + "%", { foot: "现货无杠杆上限 ~100%" }));
+    kg.appendChild(kpi("跌停口径在险", (pf.gapR_total ?? "—") + " R", { foot: "可成交价视角，对照止损口径看" }));
+    kg.appendChild(kpi("止损口径在险", (pf.stopR_total ?? "—") + " R", { foot: "名义止损视角" }));
     kg.appendChild(kpi("连亏计数", (bk.losing_streak ?? "—") + " 笔", { foot: "阈值 ≥5 回纸面" }));
     aCard.b.appendChild(kg);
     const riskMeter = el("div", { class: "meter", style: "margin-top:14px" });
@@ -1898,7 +1904,7 @@
 
   /* ---- LAB (研究实验室) ---- */
   RENDER.lab = function (sec, hero) {
-    heroMeta(hero, [["消融口径", "leave-one-out"], ["校准分位", (B.calib || []).length + " bin"], ["轮数网格", (B.gain || []).length + " 点"]]);
+    heroMeta(hero, [["消融口径", "leave-one-out"], ["校准分位", Array.isArray(B.calib) ? B.calib.length + " bin" : "—（待M2）"], ["轮数网格", Array.isArray(B.gain) ? B.gain.length + " 点" : "—（待M2）"]]);
 
     const s1 = section(sec, "离一求多 · 边际贡献", "移除某位大师后 ΔR12 累计收益");
     const row = el("div", { class: "grid g2" });
@@ -1932,12 +1938,13 @@
     row2.appendChild(dp.c);
     s2.appendChild(row2);
 
-    // synchronous canvas paint
+    // synchronous canvas paint (M2前无数据：空画布诚实空，不编数)
     {
-      const gc = (B.gain || []).map(g => g.rounds), gv = (B.gain || []).map(g => g.gain);
+      const gA = Array.isArray(B.gain) ? B.gain : [], cA = Array.isArray(B.calib) ? B.calib : [];
+      const gc = gA.map(g => g.rounds), gv = gA.map(g => g.gain);
       const c2 = cssColor("var(--c1)");
       lineChart(gcv, [{ color: c2, values: gv, width: 2, fill: toRgba(c2, .10) }], { count: gc.length, dates: gc.map(String), decimals: 3, noBaseline: true });
-      const pred = (B.calib || []).map(c => c.bin), act = (B.calib || []).map(c => c.actual);
+      const pred = cA.map(c => c.bin), act = cA.map(c => c.actual);
       lineChart(ccv, [
         { color: cssColor("var(--txt-mute)"), values: pred, width: 1.3 },
         { color: cssColor("var(--c1)"), values: act, width: 2 },

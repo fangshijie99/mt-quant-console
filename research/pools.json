@@ -1,6 +1,6 @@
 {
   "_note": "策略池 manifest — 切换只依据结构条件, 禁止按行情切换 (DALBAR 机械化为设计红线)",
-  "generated_at": "2026-09-23T09:26:17.404Z",
+  "generated_at": "2026-09-23T09:40:52.552Z",
   "strategies": [
     {
       "id": "yacangshi_v1",
@@ -75,6 +75,6 @@
       "cooldown_days": 30
     }
   },
-  "dual_pool_ruling": "放：承认双策略池（压舱石executing＋右轨研究），2026-09-23；收（提右轨为active）待walk-forward验证后重议；收门槛：前瞻纸面≥6个月且E>0且跟踪偏离≤3%且无熔断且流程符合率100%（边缘主张仍以后验为准；paper tracker待建）",
+  "dual_pool_ruling": "放：承认双策略池（压舱石executing＋右轨研究），2026-09-23；收（提右轨为active）待walk-forward验证后重议；收门槛：前瞻纸面≥6个月且E>0且跟踪偏离≤3%且无熔断且流程符合率100%（边缘主张仍以后验为准；paper tracker已建（research/paper_track.js，510300关；J组合版待续））",
   "account_model": "isolated_1M_per_symbol (M2 统一)"
 }

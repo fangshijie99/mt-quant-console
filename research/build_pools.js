@@ -58,7 +58,7 @@ const pools = {
       cooldown_days: 30,
     },
   },
-  dual_pool_ruling: "放：承认双策略池（压舱石executing＋右轨研究），2026-09-23；收（提右轨为active）待walk-forward验证后重议；收门槛：前瞻纸面≥6个月且E>0且跟踪偏离≤3%且无熔断且流程符合率100%（边缘主张仍以后验为准；paper tracker待建）",
+  dual_pool_ruling: "放：承认双策略池（压舱石executing＋右轨研究），2026-09-23；收（提右轨为active）待walk-forward验证后重议；收门槛：前瞻纸面≥6个月且E>0且跟踪偏离≤3%且无熔断且流程符合率100%（边缘主张仍以后验为准；paper tracker已建（research/paper_track.js，510300关；J组合版待续））",
   account_model: "isolated_1M_per_symbol (M2 统一)",
 };
 fs.writeFileSync(path.join(__dirname, "pools.json"), JSON.stringify(pools, null, 2));

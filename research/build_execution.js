@@ -157,7 +157,7 @@ const noShort = positions.every(x => x.side === "long");
 const ticket = [
   { k: "1", q: "会不会让我亏时越亏越多（负凸性）？", v: "持仓" + positions.length + "笔全long、无做空逻辑（buckets查）", pass: noShort },
   { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: qty_atr >= 100 },
-  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓" + nRight + "·左仓" + nLeft + "，价格止损(2ATR)，禁改", pass: true },
+  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓" + nRight + "·左仓" + nLeft + "，价格止损(2ATR)，禁改（引擎只产右仓，构造恒真）", pass: true },
   { k: "4", q: "机械触发命中了吗（突破 20 日高）？", v: "现价 " + wLast.toFixed(3) + " · 20日高 " + Math.max(...wM.c.slice(-20)).toFixed(3), pass: gateOK },
   { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识待议会上线 → 默认1.0（代理，非实测）", pass: true },
   { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 " + (wBand*100).toFixed(0) + "% 下 1R 限 " + qty_limit.toLocaleString() + " 份, ATR 手数 " + qty_atr.toLocaleString() + " → 取小 " + qty_reco.toLocaleString(), pass: qty_reco >= 100 },

@@ -28,7 +28,6 @@ const at = d => X.d.indexOf(d);
 }
 // T3: 弃权三卡全历史flat
 {
-  const { runVoters } = mod;
   let ab = 0, total = 0;
   for (let i = 260; i < X.n; i += 37) {
     total++;

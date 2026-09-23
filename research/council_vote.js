@@ -52,4 +52,4 @@ function runVoters(outPath) {
   return lines.length;
 }
 if (require.main === module) runVoters();
-module.exports = { CARDS, runVoters, grounds: { XN: X.n } };
+module.exports = { CARDS, runVoters };

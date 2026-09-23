@@ -22,7 +22,7 @@ let sb = 0, ss = 0, sf = 0, sfb = 0;
 for (const f of fills) { if (f.side === "buy") { sb += f.qty * f.price; sfb += (f.fee || 0); } else ss += f.qty * f.price; sf += (f.fee || 0); }
 const pnl = ss - sb - sf;
 verdict("A3-pnl-identity", Math.abs(pnl - acc.stats.pnl_total) < 0.5,
-  "recomputed=" + pnl.toFixed(2) + " account=" + acc.stats.pnl_total + " d=" + (pnl - acc.stats.pnl_total).toFixed(2) + " buyfees=" + sfb.toFixed(2) + " (d==-buyfees => replay.js misses buy-side fees in pnl)");
+  "recomputed=" + pnl.toFixed(2) + " account=" + acc.stats.pnl_total + " d=" + (pnl - acc.stats.pnl_total).toFixed(2) + " buyfees=" + sfb.toFixed(2));
 // A4 逐笔费用模型 fee == FEE*qty*price
 let maxV = 0, badN = 0;
 for (const f of fills) { const v = Math.abs((f.fee || 0) - COSTS.FEE * f.qty * f.price); if (v > maxV) maxV = v; if (v > 0.05) badN++; }

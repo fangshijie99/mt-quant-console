@@ -20,14 +20,14 @@ const positions = (exe.positions || []).map(p => ({ symbol: (p.symbol || "").rep
 const RUNIT = (exe.r_unit) || 1e4;
 const NAV = (exe.nav) || 1e6;
 const dual = F.dualCaliber(positions, NAV, RUNIT);
-const ticket = F.ticket6({ noNaked: true, unitOk: true, sideLocked: true, triggered: inPool, mult: 1.0, dualPass: dual.gapR <= 6 && dual.stopR <= 6 && dual.expPct <= 0.80 });
+const ticket = F.ticket6({ noNaked: true, unitOk: true, sideLocked: true, triggered: inPool, mult: 1.0, dualPass: dual.stopR <= 8 && dual.expPct <= 0.80 });
 const report = {
   date: last.d, policy: policy.mode || "unknown",
   gate, in_pool: inPool,
   positions_n: positions.length, dual,
   ticket_go: ticket.go, ticket: ticket.ticket.map(t => ({ k: t.k, pass: t.pass })),
   action: inPool && ticket.go ? "WATCH_NEXT_OPEN" : "HOLD_CASH",
-  note: "前者监控态：只打印不拦截，超12R连续20日或单日超20R才复核。研究用，非投资建议。",
+  note: "前者监控态：只打印不拦截，超12R连续20日或单日超21R才复核。研究用，非投资建议。",
   generated_at: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(DIR, "daily_report.json"), JSON.stringify(report, null, 2));

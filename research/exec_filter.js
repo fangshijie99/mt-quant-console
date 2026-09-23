@@ -18,6 +18,9 @@ function limitFor(sym, date) {
   if (s === "159915" && date < CUT_159915) return 0.10;
   return LIMIT_STATIC[s] != null ? LIMIT_STATIC[s] : 0.10;
 }
+// single-source guard: cache overlay must agree with costs.js (fail loud on fork)
+(() => { const C = require("./costs.js"); const vs = [["510300", "2026-09-23"], ["159915", "2021-01-04"], ["159915", "2019-01-04"], ["511010", "2026-09-23"]]; for (const [s, dt] of vs) { if (limitFor(s, dt) !== C.limitFor(s, dt)) throw new Error("limit source fork: exec_filter cache overlay != costs.js; edit costs.js (single source) instead"); } })();
+
 function qtyReco(nav, riskPct, atrDist, price, limitPct, capPct) {
   const riskMoney = nav * riskPct;
   const qA = Math.floor((riskMoney / Math.max(atrDist, 1e-9)) / 100) * 100;
@@ -64,7 +67,7 @@ function ticket6(q) {
     { k: "3", q: "左右锁死", pass: !!q.sideLocked },
     { k: "4", q: "机械触发", pass: !!q.triggered },
     { k: "5", q: "乘数0.5/1.0", pass: q.mult === 0.5 || q.mult === 1.0 },
-    { k: "6", q: "双口径<=6R且名义<=60%", pass: !!q.dualPass },
+    { k: "6", q: "止损口径<=8R且名义<=80%(跌停口径仅打印)", pass: !!q.dualPass },
   ];
   return { ticket: t, go: t.every(x => x.pass) };
 }

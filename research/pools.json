@@ -1,14 +1,14 @@
 {
   "_note": "策略池 manifest — 切换只依据结构条件, 禁止按行情切换 (DALBAR 机械化为设计红线)",
   "generated_at": "2026-09-23T05:42:35.876Z",
-  "strategies": [
+  "dual_pool_ruling": "放：承认双策略池（压舱石executing＋右轨研究），2026-09-23；收（提右轨为active）待walk-forward验证后重议", "strategies": [
     {
       "id": "yacangshi_v1",
       "name": "压舱石 v1.0",
       "status": "active",
       "mode": "executing",
       "frequency": "weekly-exec/daily-status",
-      "rules_file": "STRATEGY.md §9 压舱石条款",
+      "rules_file": "research/yacangshi_signal.js 与 pools.json yacangshi_v1 条目（条款即代码，S5 用例锁定；正文 prose 条款待收/放决议）",
       "signal_script": "research/yacangshi_signal.js",
       "gates": {
         "entry": "close>MA200 && MA200_slope_up",
@@ -60,7 +60,7 @@
       ],
       "logic": "ALL"
     },
-    "active_to_shadow": {
+    "evaluation_basis": "仅统计shadow_since(2026-09-22)之后的前瞻数据，回填（2014-02-10起62事件）不计入任何门", "spec_role": "晋升门（严格，逻辑ALL）；转正后运营健康线见exec_policy gap6<=15%", "active_to_shadow": {
       "conditions": [
         "执行期回撤 > -0.12",
         "过程分 C > 0.10"

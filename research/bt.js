@@ -11,7 +11,7 @@ const RAW = {
   "518880": S.sh518880_qfq,
   "511010": S.sh511010_qfq,
 };
-const LIMIT = { "510300": 0.10, "159915": 0.20, "510500": 0.10, "518880": 0.10, "511010": 0.10 };
+const LIMIT = COSTS.LIMIT;
 
 function prep(rows) {
   const n = rows.length;
@@ -48,7 +48,7 @@ function gateFn(g) {
 }
 
 function bt(key, cfg) {
-  const X = PREP[key], lim = LIMIT[key], gate = gateFn(cfg.gate);
+  const X = PREP[key], gate = gateFn(cfg.gate);
   const hh = X.hhMap[cfg.don] || (cfg.don === 55 ? X.hh55 : cfg.don === 20 ? X.hh20 : X.hh250);
   const fee = cfg.fee, slip = cfg.slip;
   let cash = 1e6, pos = null;
@@ -58,39 +58,50 @@ function bt(key, cfg) {
   const stop0 = ei < 0 ? X.n : ei;
   for (let i = Math.max(start, 260); i < stop0; i++) {
     if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
+    const closePos = (exitAt, why) => {
+      const st0 = pos.stop;
+      const px = exitAt * (1 - slip);
+      const net = pos.qty * px * (1 - fee); cash += net;
+      const pnl = net - pos.qty * pos.entry * (1 + fee);
+      trades.push({
+        in: pos.di, out: X.d[i], entry: pos.entry, exit: px, qty: pos.qty, dist: pos.dist, why,
+        r: pnl / (pos.qty * pos.dist), days: i - pos.i0, gapSlip: why === "gap" ? (st0 / X.o[i] - 1) : 0,
+      });
+      pos = null;
+    };
     if (pos) {
       const st = pos.stop;
-      let exitAt = null, why = null;
-      if (X.o[i] <= st) { exitAt = X.o[i]; why = "gap"; }
-      else if (cfg.regimeExit && pos.gateOff) { exitAt = X.o[i]; why = "gate"; }
-      else if (X.l[i] <= st) { exitAt = st; why = "stop"; }
-      if (exitAt != null) {
-        const px = exitAt * (1 - slip);
-        const net = pos.qty * px * (1 - fee); cash += net;
-        const pnl = net - pos.qty * pos.entry * (1 + fee);
-        trades.push({
-          in: pos.di, out: X.d[i], entry: pos.entry, exit: px, qty: pos.qty, dist: pos.dist, why,
-          r: pnl / (pos.qty * pos.dist), days: i - pos.i0, gapSlip: why === "gap" ? (st / X.o[i] - 1) : 0,
-        });
-        pos = null;
-      } else {
+      const lk = COSTS.locked(X.o[i], X.h[i], X.l[i], X.c[i - 1], COSTS.limitFor(key, X.d[i]));
+      if (!lk.down) {
+        if (X.o[i] <= st) closePos(X.o[i], "gap");
+        else if (cfg.regimeExit && pos.gateOff) closePos(X.o[i], "gate");
+        else if (X.l[i] <= st) closePos(st, "stop");
+      }
+      if (pos) {
         pos.hi = Math.max(pos.hi, X.c[i]);
         if (X.atr22[i] != null) pos.stop = Math.max(pos.stop, pos.hi - cfg.K * X.atr22[i]);
         pos.gateOff = !gate(X, i);
       }
     }
     const j = i - 1;
-    if (!pos && hh[j] != null && X.atr20[j] != null && X.c[j] >= hh[j] && gate(X, j)) {
+    const t0sym = COSTS.T0.indexOf(key) >= 0;
+    const limD = COSTS.limitFor(key, X.d[i]);
+    const lkE = COSTS.locked(X.o[i], X.h[i], X.l[i], X.c[i - 1], limD);
+    if (!pos && !lkE.up && hh[j] != null && X.atr20[j] != null && X.c[j] >= hh[j] && gate(X, j)) {
       const eqv = cash, dist = cfg.m * X.atr20[j];
       const z = cfg.zisuan === true ? "always" : cfg.zisuan;
       let sd = dist;                                     // sizing 用的风险距离
-      if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, lim * X.o[i]);
+      if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, limD * X.o[i]);
       let qty = Math.floor((eqv * cfg.risk / sd) / 100) * 100;
       qty = Math.min(qty, Math.floor((eqv * cfg.cap / X.o[i]) / 100) * 100);
       const entry = X.o[i] * (1 + slip), cost = qty * entry * (1 + fee);
       if (qty >= 100 && cost <= cash) {
         cash -= cost;
         pos = { qty, entry, dist, stop: entry - dist, hi: X.c[i], i0: i, di: X.d[i], atr0: X.atr20[j], gateOff: false };
+        if (t0sym && !lkE.down) {  // T+0：同日可出（锁死则持有）
+          if (X.o[i] <= pos.stop) closePos(X.o[i], "gap");
+          else if (X.l[i] <= pos.stop) closePos(pos.stop, "stop");
+        }
       }
     }
     const v = cash + (pos ? pos.qty * X.c[i] : 0);

@@ -10,4 +10,19 @@ function wilderATR(high, low, close, n) {
   for (let i = 1; i < tr.length; i++) { a = a == null ? tr[i] : (a * (n - 1) + tr[i]) / n; out.push(a); }
   return out;
 }
-module.exports = { FEE, SLIP, CASH, YEAR, wilderATR };
+// ---- 限价带宽（单源）：创业板按日期分段；ETF无ST，不建模ST档 ----
+const LIMIT = { "510300": 0.10, "510500": 0.10, "518880": 0.10, "511010": 0.10, "159915": 0.20 };
+const CUT_159915 = "2020-08-24";
+const T0 = ["518880", "511010"];  // T+0：黄金/国债ETF，买入当日可卖
+function sym6(sym) { return String(sym).replace(".SH", "").replace(".SZ", "").slice(-6); }
+function limitFor(sym, date) {
+  const s = sym6(sym);
+  if (s === "159915" && date < CUT_159915) return 0.10;
+  return LIMIT[s] != null ? LIMIT[s] : 0.10;
+}
+// 一字板锁死判定（只用o/h/l/c+限价，零新数据）：true=该方向无法成交
+function locked(o, h, l, prev, lim) {
+  const flat = (h - l) <= prev * 0.001;
+  return { down: flat && o <= prev * (1 - lim + 0.002), up: flat && o >= prev * (1 + lim - 0.002) };
+}
+module.exports = { FEE, SLIP, CASH, YEAR, wilderATR, LIMIT, CUT_159915, T0, limitFor, locked };

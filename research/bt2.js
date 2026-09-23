@@ -1,5 +1,6 @@
 /* 第二轮：闸门冗余度 / 前向收益区分度 / 跳空成本 / 危机窗口 / 基准对拍 / 折算矩阵 */
 const B = require("./bt.js");
+const COSTS = require("./costs.js");
 const { bt, summarize, base, f, PREP, RAW, LIMIT, S } = B;
 const X = PREP["510300"];
 
@@ -49,9 +50,9 @@ for (const k of ["510300", "159915", "510500", "518880"]) {
 console.log("\n  标的自身触及跌停日（真实发生，未复权）：");
 for (const k of ["510300", "159915", "518880"]) {
   const rows = (k === "510300" ? S.sh510300_raw : RAW[k]), bad = [], consec = [];  // 跌停诊断必须用未复权（qfq毛刺会超带宽，见drift）
-  for (let i = 1; i < rows.length; i++) { const x = rows[i].c / rows[i - 1].c - 1; if (x <= -(LIMIT[k] - 0.002)) bad.push(rows[i].d + "(" + (x * 100).toFixed(1) + "%)"); }
-  for (let i = 2; i < rows.length; i++) { const a = rows[i - 1].c / rows[i - 2].c - 1, b = rows[i].c / rows[i - 1].c - 1; if (a <= -(LIMIT[k] - 0.002) && b <= -(LIMIT[k] - 0.002)) consec.push(rows[i - 1].d + "+" + rows[i].d); }
-  console.log(`    ${k}(band ${(LIMIT[k] * 100).toFixed(0)}%) 跌停日 ${bad.length} 次: ${bad.slice(0, 6).join(" ")}${bad.length > 6 ? " …" : ""} | 连续两日: ${consec.length ? consec.join(", ") : "无"}`);
+  for (let i = 1; i < rows.length; i++) { const x = rows[i].c / rows[i - 1].c - 1; if (x <= -(COSTS.limitFor(k, rows[i].d) - 0.002)) bad.push(rows[i].d + "(" + (x * 100).toFixed(1) + "%)"); }
+  for (let i = 2; i < rows.length; i++) { const a = rows[i - 1].c / rows[i - 2].c - 1, b = rows[i].c / rows[i - 1].c - 1; if (a <= -(COSTS.limitFor(k, rows[i - 1].d) - 0.002) && b <= -(COSTS.limitFor(k, rows[i].d) - 0.002)) consec.push(rows[i - 1].d + "+" + rows[i].d); }
+  console.log(`    ${k}(band ${k === "159915" ? "10%/20%按日期" : (LIMIT[k] * 100).toFixed(0) + "%"}) 跌停日 ${bad.length} 次: ${bad.slice(0, 6).join(" ")}${bad.length > 6 ? " …" : ""} | 连续两日: ${consec.length ? consec.join(", ") : "无"}`);
 }
 
 /* ---- 4. 危机窗口 ---- */

@@ -1,5 +1,6 @@
 /* 第三轮：组合层（共享账户）+ 跌停口径在险 + 风险/敞口旋钮扫描 + 去重叠显著性复检 */
 const B = require("./bt.js");
+const COSTS = require("./costs.js");
 const { base, summarize, f, PREP, RAW, LIMIT } = B;
 
 function gateFn(g) {
@@ -26,12 +27,14 @@ function pf(keys, cfg) {
       if (p) {
         const j = dpos[m].get(d) - 1, st = p.stop;
         let ex = null, why = null;
+        const lk = COSTS.locked(b.o, b.h, b.l, X.c[j], COSTS.limitFor(k, d));
         if (b.o <= st) { ex = b.o; why = "gap"; } else if (b.l <= st) { ex = st; why = "stop"; }
-        if (ex != null) {
+        if (ex != null && !lk.down) {
           const px = ex * (1 - cfg.slip), net = p.qty * px * (1 - cfg.fee); cash += net;
           trades.push({ k, r: (net - p.qty * p.entry * (1 + cfg.fee)) / (p.qty * p.dist), why, days: j - p.i0 });
           delete pos[k];
-        } else {
+        }
+        if (pos[k]) {
           const jc = dpos[m].get(d);
           p.hi = Math.max(p.hi, X.c[jc]);
           if (X.atr22[jc] != null) p.stop = Math.max(p.stop, p.hi - cfg.K * X.atr22[jc]);
@@ -41,17 +44,25 @@ function pf(keys, cfg) {
     for (let m = 0; m < keys.length; m++) {
       const k = keys[m], X = PREP[k], b = bars[m]; if (!b || pos[k]) continue;
       const j = dpos[m].get(d) - 1; if (j < 260) continue;
+      const lkE = COSTS.locked(b.o, b.h, b.l, X.c[j], COSTS.limitFor(k, d));
       const hh = cfg.don === 55 ? X.hh55 : X.hh20;
-      if (hh[j] == null || X.atr20[j] == null || X.c[j] < hh[j] || !G(X, j)) continue;
+      if (hh[j] == null || X.atr20[j] == null || X.c[j] < hh[j] || !G(X, j) || lkE.up) continue;
       const eqv = cash + Object.keys(pos).reduce((a, kk) => { const bb = maps[keys.indexOf(kk)].get(d); return a + pos[kk].qty * (bb ? bb.c : pos[kk].entry); }, 0);
       const dist = cfg.m * X.atr20[j];
       const z = cfg.zisuan === true ? "always" : cfg.zisuan;
       let sd = dist;
-      if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, LIMIT[k] * b.o);
+      if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, COSTS.limitFor(k, d) * b.o);
       let qty = Math.floor((eqv * cfg.risk / sd) / 100) * 100;
       qty = Math.min(qty, Math.floor((eqv * cfg.cap / b.o) / 100) * 100);
       const entry = b.o * (1 + cfg.slip), cost = qty * entry * (1 + cfg.fee);
-      if (qty >= 100 && cost <= cash) { cash -= cost; pos[k] = { qty, entry, dist, stop: entry - dist, hi: X.c[j + 1], i0: j + 1 }; }
+      if (qty >= 100 && cost <= cash) {
+        cash -= cost; pos[k] = { qty, entry, dist, stop: entry - dist, hi: X.c[j + 1], i0: j + 1 };
+        if (COSTS.T0.indexOf(k) >= 0 && !lkE.down) {  // T+0：同日可出（days记0日）
+          const st2 = pos[k].stop; let ex2 = null, why2 = null;
+          if (b.o <= st2) { ex2 = b.o; why2 = "gap"; } else if (b.l <= st2) { ex2 = st2; why2 = "stop"; }
+          if (ex2 != null) { const px2 = ex2 * (1 - cfg.slip), net2 = pos[k].qty * px2 * (1 - cfg.fee); cash += net2; trades.push({ k, r: (net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee)) / (pos[k].qty * pos[k].dist), why: why2, days: 0 }); delete pos[k]; }
+        }
+      }
     }
     let mv = 0, stopR = 0, gapR = 0;
     for (const kk in pos) {
@@ -59,7 +70,7 @@ function pf(keys, cfg) {
       const px = bb ? bb.c : p.entry;
       mv += p.qty * px;
       stopR += Math.max(0, p.qty * (px - p.stop)) / 1e6 * 100;
-      gapR += p.qty * px * LIMIT[kk] / 1e6 * 100;
+      gapR += p.qty * px * COSTS.limitFor(kk, d) / 1e6 * 100;
     }
     const v = cash + mv;
     if (gapR > 6) gapRviol++;

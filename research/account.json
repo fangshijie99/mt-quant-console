@@ -1,6 +1,6 @@
 {
   "generated_from": "fills_backfill.jsonl",
-  "cash": 12905611.25,
+  "cash": 12958870.34,
   "positions": {},
   "closed_trades": [
     {
@@ -480,8 +480,8 @@
       "strategy": "righttrack_bt",
       "qty": 133400,
       "entry": 3.133566,
-      "exit": 3.048475,
-      "pnl": -11371.47
+      "exit": 3.0740775372539955,
+      "pnl": -7956.26
     },
     {
       "symbol": "159915.SZ",
@@ -494,10 +494,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 124100,
+      "qty": 124500,
       "entry": 3.3336659999999996,
       "exit": 3.444080988738307,
-      "pnl": 13681.13
+      "pnl": 13725.23
     },
     {
       "symbol": "159915.SZ",
@@ -550,26 +550,26 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 120300,
+      "qty": 120700,
       "entry": 3.4977479999999996,
       "exit": 3.450506828049771,
-      "pnl": -5703.86
+      "pnl": -5722.83
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 120500,
+      "qty": 120900,
       "entry": 3.4737359999999997,
       "exit": 3.4382800000000002,
-      "pnl": -4293.17
+      "pnl": -4307.41
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 121100,
+      "qty": 121500,
       "entry": 3.4417199999999997,
       "exit": 3.366316,
-      "pnl": -9151.8
+      "pnl": -9182.04
     },
     {
       "symbol": "510300.SH",
@@ -614,10 +614,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 115800,
+      "qty": 116200,
       "entry": 3.569784,
       "exit": 3.617256203499948,
-      "pnl": 5476.34
+      "pnl": 5495.25
     },
     {
       "symbol": "511010.SH",
@@ -630,10 +630,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 90700,
+      "qty": 91000,
       "entry": 3.7648814999999995,
       "exit": 3.772113,
-      "pnl": 638.79
+      "pnl": 640.91
     },
     {
       "symbol": "510300.SH",
@@ -662,10 +662,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 106900,
+      "qty": 107300,
       "entry": 3.9029504999999998,
       "exit": 4.238327073762034,
-      "pnl": 35829.11
+      "pnl": 35963.17
     },
     {
       "symbol": "510300.SH",
@@ -822,18 +822,18 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 118600,
+      "qty": 119000,
       "entry": 3.6958469999999997,
       "exit": 3.8880550000000005,
-      "pnl": 22772.81
+      "pnl": 22849.62
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 115000,
+      "qty": 115400,
       "entry": 3.8919449999999998,
       "exit": 3.8045417685946834,
-      "pnl": -10073.25
+      "pnl": -10108.28
     },
     {
       "symbol": "511010.SH",
@@ -854,34 +854,34 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 114400,
+      "qty": 114800,
       "entry": 3.9049514999999997,
       "exit": 3.9030475,
-      "pnl": -240.15
+      "pnl": -240.98
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 111300,
+      "qty": 111600,
       "entry": 4.018008,
       "exit": 3.9680150000000003,
-      "pnl": -5586.3
+      "pnl": -5601.36
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 110800,
+      "qty": 111200,
       "entry": 4.015006499999999,
       "exit": 4.0189895,
-      "pnl": 419.05
+      "pnl": 420.56
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 107600,
+      "qty": 108000,
       "entry": 4.1420699999999995,
       "exit": 4.223887,
-      "pnl": 8780.79
+      "pnl": 8813.43
     },
     {
       "symbol": "511010.SH",
@@ -902,10 +902,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 103600,
+      "qty": 104000,
       "entry": 4.3371675,
       "exit": 4.3148415,
-      "pnl": -2335.32
+      "pnl": -2344.34
     },
     {
       "symbol": "511010.SH",
@@ -920,24 +920,32 @@
       "strategy": "righttrack_bt",
       "qty": 3400,
       "entry": 127.29461549999999,
+      "exit": 126.90839107807652,
+      "pnl": -1334.73
+    },
+    {
+      "symbol": "511010.SH",
+      "strategy": "righttrack_bt",
+      "qty": 3400,
+      "entry": 127.4066715,
       "exit": 127.14445674684032,
-      "pnl": -532.15
+      "pnl": -913.14
     },
     {
       "symbol": "511010.SH",
       "strategy": "righttrack_bt",
       "qty": 3400,
       "entry": 127.733835,
-      "exit": 127.16438600000001,
-      "pnl": -1957.75
+      "exit": 127.35600891701873,
+      "pnl": -1306.26
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 100400,
+      "qty": 100700,
       "entry": 4.4792385,
       "exit": 4.423787000000001,
-      "pnl": -5589.54
+      "pnl": -5606.24
     },
     {
       "symbol": "511010.SH",
@@ -958,34 +966,34 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 100100,
+      "qty": 100400,
       "entry": 4.474236,
       "exit": 4.527142127305187,
-      "pnl": 5273.24
+      "pnl": 5289.05
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 97000,
+      "qty": 97400,
       "entry": 4.638318,
-      "exit": 4.5427275,
-      "pnl": -9294.31
+      "exit": 4.594397248141865,
+      "pnl": -4300.25
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 97600,
+      "qty": 98400,
       "entry": 4.5822899999999995,
       "exit": 4.601602497963384,
-      "pnl": 1862.44
+      "pnl": 1877.71
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 93800,
+      "qty": 94500,
       "entry": 4.784390999999999,
       "exit": 5.322337500000001,
-      "pnl": 50434.42
+      "pnl": 50810.79
     },
     {
       "symbol": "511010.SH",
@@ -998,10 +1006,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 84600,
+      "qty": 85300,
       "entry": 5.5517745000000005,
       "exit": 5.3773100000000005,
-      "pnl": -14782.45
+      "pnl": -14904.75
     },
     {
       "symbol": "511010.SH",
@@ -1038,10 +1046,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 81800,
+      "qty": 82500,
       "entry": 5.6878424999999995,
       "exit": 5.979239208135803,
-      "pnl": 23811.79
+      "pnl": 24015.57
     },
     {
       "symbol": "511010.SH",
@@ -1054,10 +1062,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 77000,
+      "qty": 77600,
       "entry": 6.1860915,
       "exit": 6.439411888127392,
-      "pnl": 19480.88
+      "pnl": 19632.68
     },
     {
       "symbol": "510300.SH",
@@ -1078,26 +1086,26 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 72500,
+      "qty": 73100,
       "entry": 6.677337,
       "exit": 6.7975995000000005,
-      "pnl": 8694.39
+      "pnl": 8766.34
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 66800,
+      "qty": 67400,
       "entry": 7.3046505,
       "exit": 7.682510377649662,
-      "pnl": 25215.38
+      "pnl": 25441.87
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 61100,
+      "qty": 61600,
       "entry": 7.7628794999999995,
       "exit": 7.555472920361797,
-      "pnl": -12695.62
+      "pnl": -12799.52
     },
     {
       "symbol": "511010.SH",
@@ -1174,10 +1182,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 63800,
+      "qty": 64300,
       "entry": 7.753875,
       "exit": 8.981507,
-      "pnl": 78294.27
+      "pnl": 78907.86
     },
     {
       "symbol": "510300.SH",
@@ -1198,10 +1206,10 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 54300,
+      "qty": 54700,
       "entry": 9.7238595,
       "exit": 9.267364,
-      "pnl": -24812.87
+      "pnl": -24995.65
     },
     {
       "symbol": "511010.SH",
@@ -1230,18 +1238,18 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 51200,
+      "qty": 51600,
       "entry": 9.794894999999999,
       "exit": 11.352165368808215,
-      "pnl": 79703.18
+      "pnl": 80325.86
     },
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 36600,
+      "qty": 36900,
       "entry": 11.4767355,
-      "exit": 9.903046,
-      "pnl": -57615.16
+      "exit": 11.096210939203392,
+      "pnl": -14061.83
     },
     {
       "symbol": "159915.SZ",
@@ -1318,15 +1326,15 @@
     {
       "symbol": "518880.SH",
       "strategy": "righttrack_bt",
-      "qty": 46500,
+      "qty": 48400,
       "entry": 9.611803499999999,
       "exit": 9.155420000000001,
-      "pnl": -21243.12
+      "pnl": -22111.12
     }
   ],
   "stats": {
-    "fills": 330,
-    "closed": 165,
-    "pnl_total": 756088.22
+    "fills": 332,
+    "closed": 166,
+    "pnl_total": 808177.41
   }
 }

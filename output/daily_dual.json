@@ -1,0 +1,49 @@
+{
+  "date": "2026-09-22",
+  "policy": "baseline-accept-breach",
+  "gate": {
+    "close": 4.613,
+    "ma200": 4.719,
+    "above": false,
+    "slope_up": true,
+    "mom20": -0.0006
+  },
+  "in_pool": false,
+  "positions_n": 0,
+  "dual": {
+    "nominal": 0,
+    "expPct": 0,
+    "gapR": 0,
+    "stopR": 0
+  },
+  "ticket_go": false,
+  "ticket": [
+    {
+      "k": "1",
+      "pass": true
+    },
+    {
+      "k": "2",
+      "pass": true
+    },
+    {
+      "k": "3",
+      "pass": true
+    },
+    {
+      "k": "4",
+      "pass": false
+    },
+    {
+      "k": "5",
+      "pass": true
+    },
+    {
+      "k": "6",
+      "pass": true
+    }
+  ],
+  "action": "HOLD_CASH",
+  "note": "前者监控态：只打印不拦截，超12R连续20日或单日超20R才复核。研究用，非投资建议。",
+  "generated_at": "2026-09-23T02:58:23.144Z"
+}

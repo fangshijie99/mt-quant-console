@@ -104,6 +104,9 @@ for (const [sym, p] of Object.entries(posBySym)) {
 
 // 4) 组合口径
 const open_R_total = +positions.reduce((s, x) => s + x.open_R, 0).toFixed(2);
+const _bandOf = s => { try { return (JSON.parse(fs.readFileSync(path.join(ROOT, "cache", "limit_band.json"), "utf8"))[s.replace(".SH", "").replace(".SZ", "")] || 0.10); } catch (e) { return 0.10; } };
+const gapR_total = +positions.reduce((s, x) => s + x.qty * x.current * _bandOf(x.symbol) / R_UNIT, 0).toFixed(2);
+const stopR_total = +positions.reduce((s, x) => s + Math.max(0, x.qty * (x.current - x.stop_now)) / R_UNIT, 0).toFixed(2);
 const exposure_notional = positions.reduce((s, x) => s + x.notional, 0);
 const exposure_pct = +(exposure_notional / (NAV * 5)).toFixed(3);  // isolated 5×1M 总口径
 
@@ -148,13 +151,15 @@ const worst_exec = { symbol: wSym, current: +wLast.toFixed(3), atr: +wAtr.toFixe
 
 // 7) ticket 六问真值
 const gateOK = wM.c[wM.c.length - 1] > wM.ma200[wM.ma200.length - 1];
+const nRight = positions.filter(x => x.bucket === "right").length, nLeft = positions.filter(x => x.bucket === "left").length;
+const noShort = positions.every(x => x.side === "long");
 const ticket = [
-  { k: "1", q: "会不会让我亏时越亏越多（负凸性）？", v: "非裸卖期权 / 未加杠杆摊平", pass: true },
-  { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: true },
-  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓 · 价格止损(2ATR)，禁改", pass: true },
+  { k: "1", q: "会不会让我亏时越亏越多（负凸性）？", v: "持仓" + positions.length + "笔全long、无做空逻辑（buckets查）", pass: noShort },
+  { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: qty_atr >= 100 },
+  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓" + nRight + "·左仓" + nLeft + "，价格止损(2ATR)，禁改", pass: true },
   { k: "4", q: "机械触发命中了吗（突破 20 日高）？", v: "现价 " + wLast.toFixed(3) + " · 20日高 " + Math.max(...wM.c.slice(-20)).toFixed(3), pass: gateOK },
-  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识字段待议会上线 → 默认 1.0", pass: true },
-  { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 " + (wBand*100).toFixed(0) + "% 下 1R 限 " + qty_limit.toLocaleString() + " 份, ATR 手数 " + qty_atr.toLocaleString() + " → 取小 " + qty_reco.toLocaleString(), pass: true },
+  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识待议会上线 → 默认1.0（代理，非实测）", pass: true },
+  { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 " + (wBand*100).toFixed(0) + "% 下 1R 限 " + qty_limit.toLocaleString() + " 份, ATR 手数 " + qty_atr.toLocaleString() + " → 取小 " + qty_reco.toLocaleString(), pass: qty_reco >= 100 },
 ];
 
 // 8) breakers 真值 (最近 1/5 日组合收益, isolated 口径合计)
@@ -170,7 +175,7 @@ const execution = {
   _prov: { atr: "real:wilder20:" + "tx_fqkline", sizing: "engine:yacangshi-backfill", note: "执行台字段来自 12.3 年回测事件流重放 + 真实行情指标, 非实盘回传" },
   nav: NAV, r_unit: R_UNIT, r_cap: R_CAP, atr_etf: +wAtr.toFixed(4),
   atr_idx: +(wilderATR(real.sh000300_raw || real.sh510300_raw, 22).slice(-1)[0] || 0).toFixed(4),
-  positions, portfolio: { open_R_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
+  positions, portfolio: { open_R_total, gapR_total, stopR_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
   breakers, r_ledger, worst_exec, ticket,
   buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,
              right_R: open_R_total, left_R: 0 },

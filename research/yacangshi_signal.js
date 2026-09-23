@@ -20,6 +20,7 @@ const gate = {
   atr14: +atr[i].toFixed(4),
 };
 const inPool = gate.above && gate.slope_up && gate.mom20 > 0;
+const sigDow = new Date(k[i].d + "T12:00:00").getDay();
 const stopDist = Math.max(2 * gate.atr14, 0.04 * gate.close);
 const targetW = inPool ? +(Math.min(0.30, 0.18 / Math.max(gate.vol20_ann, 0.05))).toFixed(3) : 0;
 const card = {
@@ -30,7 +31,7 @@ const card = {
     stop_price: inPool ? +(gate.close - stopDist).toFixed(3) : null,
     stop_dist_pct: +(stopDist / gate.close).toFixed(4),
   },
-  action: inPool ? (new Date().getDay() === 5 ? "BUY_NEXT_MONDAY_OPEN" : "WATCH_ONLY_UNTIL_FRIDAY") : "HOLD_CASH",
+  action: inPool ? (sigDow === 5 ? "BUY_NEXT_MONDAY_OPEN" : "WATCH_ONLY_UNTIL_FRIDAY") : "HOLD_CASH",
   regime_note: inPool ? "趋势池内" : "观望期 (压舱石条款: 均线下方不接刀)",
   account_model: "isolated_1M_per_symbol",
   disclaimer: "模拟信号 · 非投资建议 · 执行动作仅限周五",

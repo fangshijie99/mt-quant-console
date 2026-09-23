@@ -17,7 +17,7 @@ async function kline(code,fq){
   return out;
 }
 (async()=>{
-  const list=[["sh510300","qfq"],["sh510300",""],["sh000300",""],["sz159915","qfq"],["sh511990","qfq"],["sh511010","qfq"],["sh518880","qfq"],["sh510500","qfq"]];
+  const list=[["sh510300","qfq"],["sh510300",""],["sh000300",""],["sz159915","qfq"],["sh511010","qfq"],["sh518880","qfq"],["sh510500","qfq"]];
   const store={};
   for(const [c,fq] of list){
     const rows=await kline(c,fq);

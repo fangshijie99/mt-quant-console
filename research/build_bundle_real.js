@@ -40,9 +40,12 @@ const days = states.map(s => {
 const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
   .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
 const ledger = fills.map(e => ({
-  date: e.ts.slice(0, 10), symbol: e.symbol, side: e.side,
-  qty: e.qty, price: e.price, fee: e.fee,
-  status: "filled", strategy: e.strategy, signal_id: e.signal_id,
+  order_id: e.signal_id + "-" + (e.side === "buy" ? "B" : "S"),
+  decision_id: "D-" + e.ts.slice(0, 10).replace(/-/g, "") + "-" + e.strategy,
+  date: e.ts.slice(0, 10), symbol: e.symbol, side: e.side === "buy" ? "BUY" : "SELL",
+  qty: e.qty, limit_price: null, fill_price: e.price, fee: e.fee,
+  status: "filled", reject_reason: null, strategy: e.strategy, signal_id: e.signal_id,
+  provenance: { idx_price: "real:tencent", decision: "proxy:derived" },
 }));
 
 // ---- scoreboard/masters/calib/gain/ablation: 影子模式未上线 → mock 降级 + 水印 ----
@@ -56,6 +59,15 @@ const placeholders = {
   ablation: { _mock: true, rows: [], note: "待议会上线 (M2)" },
   scoreboard: [], masters: [], chain_sample: {},
 };
+// M2首票精简版：masters只进元数据（id/名/家族/槽位），战绩仍空，等议会 votes
+const mastersReal = (() => {
+  try {
+    return fs.readdirSync(path.join(DIR, "masters")).filter(f => f.endsWith(".json")).map(f => {
+      const m = JSON.parse(fs.readFileSync(path.join(DIR, "masters", f), "utf8"));
+      return { id: m.master_id, name: m.display_name, style_family: m.style_family, slot: m._exec_slot, task: m._task_color };
+    });
+  } catch (e) { return []; }
+})();
 
 // ---- live_run: 真实运行时刻 (来自 update_report.json) ----
 let live_run = { run_at: null, note: "update.js 尚未运行" };
@@ -97,9 +109,10 @@ const curves = {
 }
 // 右轨组合 (from fills: per-symbol equity 等权)
 { const cashBySym = {}, heldBySym = {}, eqBySym = {}, pxBySym = {};
+  const RK = { "510300": "sh510300_qfq", "159915": "sz159915_qfq", "510500": "sh510500_qfq", "518880": "sh518880_qfq", "511010": "sh511010_qfq" };
   for (const sym of ["510300","159915","510500","518880","511010"]) {
-    cashBySym[sym] = 1e6; heldBySym[sym] = { qty: 0 };
-    pxBySym[sym] = Object.fromEntries((real[sym+"_qfq"]||[]).map(r => [r.d, r.c]));
+    cashBySym[sym] = 1e6; heldBySym[sym] = { qty: 0 }; eqBySym[sym] = {};
+    pxBySym[sym] = Object.fromEntries(((real[RK[sym]] || real[sym + "_qfq"]) || []).map(r => [r.d, r.c]));
   }
   const fillByDate = {};
   for (const e of fills) { const d0 = e.ts.slice(0,10); (fillByDate[d0] = fillByDate[d0]||[]).push(e); }
@@ -141,9 +154,15 @@ const curves = {
   }
 }
 
-// ---- states 契约 ----
-const stateDates = days.map(d => d.date);
-const stateVals = days.map(d => d.state);
+// K1轴对齐：全曲线垫到同一轴（k日期集），缺位null诚实断开，lineChart跳null
+{ const AX = k.map(r => r.d);
+  const toAxis = (dates, nav) => { const m = new Map(dates.map((d, ii) => [d, nav[ii]])); return { dates: AX, nav: AX.map(d => (m.has(d) ? m.get(d) : null)) }; };
+  for (const key of Object.keys(curves)) curves[key] = toAxis(curves[key].dates, curves[key].nav);
+}
+
+// ---- states 契约（垫到同一轴，warmup头null不断言为range） ----
+const stateDates = k.map(r => r.d);
+const stateVals = (() => { const sm = new Map(days.map(d => [d.date, d.state])); return stateDates.map(d => (sm.has(d) ? sm.get(d) : null)); })();
 
 // ---- health 真值 ----
 const calDays = (real["sh510300_qfq"] || []).length;
@@ -159,7 +178,7 @@ const health = {
 const meta = {
   window: perf.window, generated_at: new Date().toISOString(),
   protocol_version: "1.1.0-console", data_source: "tx_fqkline_qfq",
-  mock_fields: ["calib", "gain", "ablation", "scoreboard", "masters", "chain_sample"],
+  mock_fields: ["calib", "gain", "ablation", "scoreboard", "chain_sample", "state_acceptance"],
 };
 
 const bundle = {
@@ -170,7 +189,7 @@ const bundle = {
   curves, chain_sample: placeholders.chain_sample,
   days, ledger, scoreboard: placeholders.scoreboard,
   states: { dates: stateDates, states: stateVals },
-  masters: placeholders.masters,
+  masters: mastersReal.length ? mastersReal : placeholders.masters,
   live_run, paper_day,
 };
 

@@ -4,7 +4,7 @@
 //           master_R1=黄金B&H(对照) / master_R12=右轨三标的(压舱石卫星替身) / master_R72=国债B&H(底座)
 const fs = require("fs"), path = require("path");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
-const TRADING_DAYS_YR = 271;  // 3333 ????? / 12.3 ? (K4 ??: ? 244 ????)
+const TRADING_DAYS_YR = 244;  // K4统一：全仓244，3333根/12.3年是日历数不是年化基
 const FEE_B = 0.0013, FEE_S = 0.0018, CASH = 0.01 / TRADING_DAYS_YR;
 
 function prep(sym) {

@@ -26,6 +26,7 @@ const pools = {
       shadow_script: "research/shadow_wenlang.js",
       shadow_since: "2026-09-22",
       shadow_days_required: 120,
+      shadow_trades_required: 30,
       shadow_stats: (function () {
         try { return JSON.parse(fs.readFileSync(path.join(__dirname, "shadow_wenlang.json"), "utf8")); }
         catch (e) { return null; }
@@ -44,7 +45,8 @@ const pools = {
       conditions: [
         "过程分 A >= 0.90 连续 2 个季度",
         "影子回撤 <= 0.10 全程",
-        "影子台账 >= 120 交易日",
+        "影子笔数 >= 30 笔（含至少一次组合回撤>=5%窗口覆盖）",
+        "跌停口径超6R天数 == 0 且止损口径超6R天数 == 0",
         "无熔断触发记录",
       ],
       logic: "ALL",

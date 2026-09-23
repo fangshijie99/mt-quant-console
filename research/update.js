@@ -85,4 +85,15 @@ async function fetchKline(code, fq, start) {
   console.log("  [done] 更新 " + report.updated.length + " 序列, stale " + report.stale.length + ", 漂移疑似 " + report.drift.length + ", 日历 " + cal.length + " 天");
   const hasNational = cal.some(d => d >= "2024-10-01" && d <= "2024-10-07");
   console.log("  [assert] 2024-10-01~07 不在日历: " + (!hasNational ? "PASS" : "FAIL"));
+  try { require("./daily_report.js"); } catch (e) { console.log("  [daily] skip: " + String(e.message).slice(0, 80)); }
+  try {
+    const cp = require("child_process");
+    console.log("  [fills] " + cp.execSync("node research/trades_to_fills.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+    console.log("  [replay] " + cp.execSync("node research/replay.js fills_backfill.jsonl isolated", { cwd: ROOT }).toString().trim().split("\n").pop());
+  } catch (e) { console.log("  [fills] skip: " + String(e.message).slice(0, 80)); }
+  try {
+    const cp2 = require("child_process");
+    console.log("  [shadow] " + cp2.execSync("node research/shadow_wenlang.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+    console.log("  [pools] " + cp2.execSync("node research/build_pools.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+  } catch (e) { console.log("  [pools] skip: " + String(e.message).slice(0, 80)); }
 })().catch(e => { console.error("[update] FATAL " + e.message); process.exit(1); });

@@ -9,7 +9,7 @@
     "buy_hold": {
       "ret": 2.1381,
       "cagr": 0.0949,
-      "sharpe": 0.504,
+      "sharpe": 0.478,
       "mdd": -0.5297,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -22,7 +22,7 @@
     "ma_cross": {
       "ret": 1.1241,
       "cagr": 0.0616,
-      "sharpe": 0.438,
+      "sharpe": 0.415,
       "mdd": -0.4197,
       "calmar": 0.15,
       "rolling_3y_worst": {
@@ -35,7 +35,7 @@
     "momentum20": {
       "ret": 0.7408,
       "cagr": 0.0449,
-      "sharpe": 0.355,
+      "sharpe": 0.337,
       "mdd": -0.3712,
       "calmar": 0.12,
       "rolling_3y_worst": {
@@ -48,7 +48,7 @@
     "vol_target": {
       "ret": 1.6701,
       "cagr": 0.081,
-      "sharpe": 0.566,
+      "sharpe": 0.537,
       "mdd": -0.447,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -61,7 +61,7 @@
     "master_R12": {
       "ret": 0.179,
       "cagr": 0.0135,
-      "sharpe": 0.285,
+      "sharpe": 0.27,
       "mdd": -0.0913,
       "calmar": 0.15,
       "rolling_3y_worst": {
@@ -75,7 +75,7 @@
     "master_R1": {
       "ret": 2.4484,
       "cagr": 0.1078,
-      "sharpe": 0.797,
+      "sharpe": 0.756,
       "mdd": -0.3052,
       "calmar": 0.35,
       "rolling_3y_worst": {
@@ -89,7 +89,7 @@
     "master_R72": {
       "ret": 0.5092,
       "cagr": 0.0337,
-      "sharpe": 1.467,
+      "sharpe": 1.392,
       "mdd": -0.0509,
       "calmar": 0.66,
       "rolling_3y_worst": {

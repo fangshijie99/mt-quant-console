@@ -3,7 +3,7 @@
   "sh510300": 0.1,
   "sh510500": 0.1,
   "sh518880": 0.1,
-  "sh511010": 0.05,
+  "sh511010": 0.1,
   "sz159915": 0.2,
   "_usage": "worst_exec ?? / trades_to_fills ?? / build_execution ?? ????"
 }

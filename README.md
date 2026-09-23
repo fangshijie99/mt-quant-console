@@ -190,7 +190,7 @@ window.BUNDLE = {
 
 ```
 update.js（增量7序列→real.json＋日历＋漂移报告＋daily/fills/replay/shadow/pools钩子）
-→ research/trades_to_fills.js（162笔→324事件，幂等）→ replay.js isolated（5不变量）
+→ research/trades_to_fills.js（165笔→330事件，幂等）→ replay.js isolated（5不变量）
 → build_execution.js（Wilder ATR/Unit/双口径/六问，独立户）→ build_perf.js（7策略，年化244统一）
 → build_bundle_real.js（core约674KB＋days_lazy约113KB）→ yacangshi_signal.js（压舱石信号卡→output/）
 ```
@@ -198,7 +198,7 @@ update.js（增量7序列→real.json＋日历＋漂移报告＋daily/fills/repl
 ### 验收（本机实测）
 1. 缺包/错版/空轴只走红条拒渲染（REAL_WITH_MOCK/FAIL 见 `#datasrc`），禁回落 `data.js`
 2. `output/yacangshi_signal.json` 17:15 新鲜（HOLD_CASH/空仓态以 gate 为准）
-3. `research/fills_backfill.jsonl` 324事件，复跑0差
+3. `research/fills_backfill.jsonl` 330事件（165往返，T2b后），复跑0差
 
 ### 回滚
 - 停任务：`schtasks /change /tn "MTQ-Daily-Update" /disable`（查用 `/query`，删用 `/delete /f`）

@@ -64,7 +64,6 @@
   const cssColor = v => v.startsWith("var")
     ? (getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim() || "#888")
     : v;
-  const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   const STATE_CN = { bull: "牛市", bear: "熊市", range: "震荡", crisis: "危机" };
   const STANCE_CN = { long: "看多", short: "看空", flat: "中性" };

@@ -37,7 +37,7 @@ const days = states.map(s => {
   return d;
 });
 
-// ---- ledger: fills 回填的真实台账 (324 事件 → 展示格式) ----
+// ---- ledger: fills 回填的真实台账（事件数跟随回填，展示格式） ----
 const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
   .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
 const ledger = fills.map(e => ({

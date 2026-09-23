@@ -125,7 +125,7 @@ function stats(eq, dates) {
 }
 
 // --- 汇总 perf 契约 (键位兼容, 语义映射标注) ---
-const turnoverYr = 162 / 12.3 / 5;  // 回填实测: 2.63 次/年/标的
+const turnoverYr = fs.readFileSync(path.join(__dirname, "fills_backfill.jsonl"), "utf8").split("\n").filter(l => l.trim()).length / 2 / 12.3 / 5;  // 回填实测买单数/12.3年/5标的（现2.68，不写死）
 const perf = {
   window: { start: P.s300.dates[260], end: P.s300.dates[P.s300.dates.length-1],
             trading_days: P.s300.c.length - 260,

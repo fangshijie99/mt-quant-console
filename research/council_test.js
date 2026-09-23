@@ -50,4 +50,14 @@ const at = d => X.d.indexOf(d);
     ok("T4-no-abstain", !("bogle" in o) && !("steenbarger" in o) && !("dalio" in o));
   }
 }
+// T5: bundle enrichment honesty — views只进个体四键，无weight/p_up/consensus（合力函数未定，不编）
+{
+  const dv = mod.dayViews(90);
+  const all = [...dv.values()].flat();
+  const badKeys = all.filter(v => Object.keys(v).sort().join(",") !== "conf,guru_id,rule,stance");
+  const badStance = all.filter(v => !["long", "short", "flat"].includes(v.stance));
+  const blob = JSON.stringify(all);
+  ok("T5-shape", dv.size === 90 && all.length === 90 * 14 && badKeys.length === 0 && badStance.length === 0);
+  ok("T5-no-fabrication", !blob.includes("weight") && !blob.includes("consensus") && !blob.includes("position_w"));
+}
 console.log("ALL-PASS");

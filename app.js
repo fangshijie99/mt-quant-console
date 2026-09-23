@@ -878,7 +878,7 @@
         ["置信度", (+v.conf).toFixed(2)],
         ["上涨概率 p↑", (+v.p_up).toFixed(2)],
         ["决策权重", (+v.weight).toFixed(2)],
-        ["对共识贡献", ((contrib || 0) * 100).toFixed(1) + "%"],
+        ["对共识贡献", (contrib == null ? "—" : (contrib * 100).toFixed(1) + "%")],
         ["历史样本", (sc.n ?? "—") + ""],
         ["命中率", ((sc.hit_rate || 0) * 100).toFixed(1) + "%"],
         ["历史均置信", fmtNum(sc.avg_conf, 2)]].forEach(([k, val]) =>
@@ -1085,19 +1085,21 @@
       setHeroMeta(hero, [["决策日", day.date], ["发言者", (day.views || []).length + " 位"],
         ["状态", STATE_CN[day.state] || day.state], ["共识", day.consensus == null ? "—" : (+day.consensus).toFixed(3)]]);
       const views = (day.views || []).slice();
-      const cons = +day.consensus || 0;
+      const hasCons = day.consensus != null;
+      const cons = hasCons ? +day.consensus : 0;
       const nL = views.filter(v => v.stance === "long").length;
       const nS = views.filter(v => v.stance === "short").length;
       const nF = views.filter(v => v.stance === "flat").length;
       const wL = views.reduce((s, v) => s + (v.stance === "long" ? Math.abs(v.weight || 0) : 0), 0);
       const wS = views.reduce((s, v) => s + (v.stance === "short" ? Math.abs(v.weight || 0) : 0), 0);
       const totAbs = views.reduce((s, v) => s + Math.abs(v.weight || 0), 0) || 1;
-      const contribOf = v => v.stance === "flat" ? 0 : Math.abs(v.weight || 0) / totAbs;
+      const hasW = views.some(v => v.weight != null);
+      const contribOf = v => (!hasW || v.stance === "flat") ? null : Math.abs(v.weight || 0) / totAbs;
       tally.innerHTML = "";
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${up}` }, "多 " + nL)));
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${down}` }, "空 " + nS)));
       tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${flatCol}` }, "中 " + nF)));
-      tally.appendChild(el("span", { class: "tg" }, "共识 ", el("b", { style: `color:${cons >= 0 ? up : down}` }, (cons >= 0 ? "+" : "") + cons.toFixed(3))));
+      tally.appendChild(el("span", { class: "tg" }, "共识 ", hasCons ? el("b", { style: `color:${cons >= 0 ? up : down}` }, (cons >= 0 ? "+" : "") + cons.toFixed(3)) : el("b", {}, "—")));
       host.innerHTML = "";
 
       // ---- diverging cell: bar grows from the neutral spine toward the master's stance ----
@@ -1136,12 +1138,16 @@
 
       const rows = el("div", { class: "cf-rows" });
       // ---- ⚖ net-consensus row (same geometric scale → shorter bars read as “they cancel out”) ----
+      if (hasCons) {
       const cStance = cons > 0.02 ? "long" : cons < -0.02 ? "short" : "flat";
       const crow = el("div", { class: "cf-row cons", title: "委员会加权净共识（同一尺度；净条明显短于成员条 = 分歧抵消）" });
       crow.appendChild(el("div", { class: "cf-name-col" }, el("span", { class: "nm" }, "⚖ 委员会合力")));
       crow.appendChild(pull(Math.abs(cons) / 0.9, cStance));
       crow.appendChild(el("div", { class: "cf-val-col", style: `color:${cons >= 0 ? up : down}` }, "共识 " + (cons >= 0 ? "+" : "") + cons.toFixed(2)));
       rows.appendChild(crow);
+      } else {
+        rows.appendChild(el("div", { class: "muted", style: "padding:6px 0" }, "净共识待加权函数（只展示个体观点，不编合力）"));
+      }
 
       // ---- member rows, sorted bullish→bearish by signed weight so the split reads as a ladder ----
       const sb = B.scoreboard || {};
@@ -1155,9 +1161,9 @@
         if (hr != null) nameCol.appendChild(el("span", { class: "hr" }, (hr * 100).toFixed(0) + "%"));
         const contrib = contribOf(v);
         const row = el("div", { class: "cf-row", tabindex: "0", role: "button",
-          title: stanceTxt(v.stance) + " · 置信 " + confPct + "% · p↑ " + (+v.p_up).toFixed(2) + " · 权重 " + (+v.weight).toFixed(2) + " · 贡献 " + (contrib * 100).toFixed(1) + "%" },
+          title: stanceTxt(v.stance) + " · 置信 " + confPct + "%" + (v.p_up == null ? "" : " · p↑ " + (+v.p_up).toFixed(2)) + (v.weight == null ? "" : " · 权重 " + (+v.weight).toFixed(2) + " · 贡献 " + (contribOf(v) == null ? "—" : (contribOf(v) * 100).toFixed(1) + "%")) },
           nameCol, pull((v.conf || 0) / 0.9, v.stance),
-          el("div", { class: "cf-val-col" }, el("b", { style: `color:${col}` }, stanceTxt(v.stance)), " · " + confPct + "% · p↑" + (+v.p_up).toFixed(2)));
+          el("div", { class: "cf-val-col" }, el("b", { style: `color:${col}` }, stanceTxt(v.stance)), " · " + confPct + "%" + (v.p_up == null ? "" : " · p↑" + (+v.p_up).toFixed(2))));
         row.addEventListener("click", () => openMasterDetail(v, contrib));
         row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMasterDetail(v, contrib); } });
         rows.appendChild(row);
@@ -2345,6 +2351,7 @@
   function councilParts(q) {
     const d = dayFromQ(q); if (!d) return null;
     const vs = d.views || []; if (!vs.length) return [{ t: "p", v: d.date + " 无发言记录。" }];
+    if (d.consensus == null) return [{ t: "h", v: d.date + " · " + (STATE_CN[d.state] || d.state) }, { t: "p", v: "个体观点 " + vs.length + " 条已记录（见推演图谱），净共识待加权函数，不编合力。" }, { t: "chips", items: [{ label: "打开推演图谱", ask: "打开推演图谱" }] }];
     const nL = vs.filter(v => v.stance === "long").length, nS = vs.filter(v => v.stance === "short").length, nF = vs.filter(v => v.stance === "flat").length;
     const cons = d.consensus, mag = Math.abs(cons);
     const meaning = mag >= 0.5 ? "委员会较一致看" + (cons > 0 ? "多" : "空") : mag >= 0.2 ? "偏向看" + (cons > 0 ? "多" : "空") + "，但分歧明显" : "接近中性 / 分歧大";

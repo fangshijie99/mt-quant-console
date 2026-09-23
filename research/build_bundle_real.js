@@ -70,6 +70,17 @@ const mastersReal = (() => {
   } catch (e) { return []; }
 })();
 
+// STEP8b：近90天views进包（个体观点，不含共识/仓位/权重/p_up——那些需要未交易的加权函数，不编）
+try {
+  const CV = require("./council_vote.js");
+  const dv = CV.dayViews(90);
+  const mastersById = {};
+  mastersReal.forEach(m => { mastersById[m.id] = m.name; });
+  days.forEach(d => {
+    const vs = dv.get(d.date);
+    if (vs) d.views = vs.map(v => ({ guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, reason: v.rule }));
+  });
+} catch (e) { /* 无选票则保持空态，不降级构建 */ }
 // ---- live_run: 真实运行时刻 (来自 update_report.json) ----
 let live_run = { run_at: null, note: "update.js 尚未运行" };
 try {

@@ -51,5 +51,13 @@ function runVoters(outPath) {
   console.log("[votes] days=" + (X.n - 260) + " cards=" + CARDS.length + " lines=" + lines.length);
   return lines.length;
 }
+function dayViews(n) {
+  const out = new Map();
+  const from = Math.max(260, X.n - (n || 90));
+  for (let i = from; i < X.n; i++) {
+    out.set(X.d[i], CARDS.map(c => { const v = c.vote(i); return { guru_id: c.id, stance: v.stance, conf: v.conf, rule: v.rule }; }));
+  }
+  return out;
+}
 if (require.main === module) runVoters();
-module.exports = { CARDS, runVoters };
+module.exports = { CARDS, runVoters, dayViews };

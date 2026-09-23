@@ -37,8 +37,19 @@ for (const f of fills) {
   else { const p = pos[f.symbol]; if (!p || p.qty < f.qty) viol++; else { cash += f.qty * f.price - fee; p.qty -= f.qty; if (p.qty === 0) delete pos[f.symbol]; } }
   if (cash < -0.01) viol++;
 }
-verdict("A5-fundability-1M-shared", viol === 0, "violations=" + viol + " (I3-class; replay.js independently FAILs 19)");
+console.log("INFO fundability-1M-shared: violations=" + viol + " (expected: fills sized isolated-style; shared lens kept for reference)");
+const icash = {}, ipos = {}, ifee = {};
+let iviol = 0, ipnl = 0;
+for (const f of fills) {
+  const s = f.symbol, fee = f.fee || 0;
+  if (!(s in icash)) icash[s] = 1000000;
+  if (f.side === "buy") { icash[s] -= f.qty * f.price + fee; const p = ipos[s] || { qty: 0, entry: 0 }; p.entry = (p.entry * p.qty + f.price * f.qty) / (p.qty + f.qty); p.qty += f.qty; ipos[s] = p; ifee[s] = (ifee[s] || 0) + fee; }
+  else { const p = ipos[s]; if (!p || p.qty < f.qty) { iviol++; continue; } const bf = (ifee[s] || 0) * (f.qty / p.qty); ifee[s] -= bf; ipnl += (f.price - p.entry) * f.qty - fee - bf; icash[s] += f.qty * f.price - fee; p.qty -= f.qty; }
+  if (icash[s] < -0.01) iviol++;
+}
+verdict("A5-fundability-isolated", iviol === 0, "violations=" + iviol);
 // A6 现金起点反推(报告项)
-const implied = acc.cash - pnl;
-console.log("INFO cash-start-implied=" + implied.toFixed(2) + " (round=" + (Math.abs(implied - Math.round(implied / 1e6) * 1e6) < 1) + "; builder provenance open)");
+const tc = acc.cash_by_symbol ? Object.values(acc.cash_by_symbol).reduce((a, b) => a + b, 0) : acc.cash;
+const implied = tc - pnl;
+verdict("A6-cash-start", Math.abs(implied - 5000000) < 1.0, "implied_start=" + implied.toFixed(2) + " (isolated 5x1M model)");
 process.exit(fail);

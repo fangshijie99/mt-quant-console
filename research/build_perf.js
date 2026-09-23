@@ -125,7 +125,7 @@ function stats(eq, dates) {
 }
 
 // --- 汇总 perf 契约 (键位兼容, 语义映射标注) ---
-const turnoverYr = fs.readFileSync(path.join(__dirname, "fills_backfill.jsonl"), "utf8").split("\n").filter(l => l.trim()).length / 2 / 12.3 / 5;  // 回填实测买单数/12.3年/5标的（现2.68，不写死）
+const turnoverR12 = fs.readFileSync(path.join(__dirname, "fills_backfill.jsonl"), "utf8").split("\n").filter(l => { try { const o = JSON.parse(l); return ["510300", "159915", "510500"].includes(o.symbol.replace(".SH", "").replace(".SZ", "")); } catch (e) { return false; } }).length / 2 / 12.3 / 3;  // R12三标的自有口径(30+26+28笔)
 const perf = {
   window: { start: P.s300.dates[260], end: P.s300.dates[P.s300.dates.length-1],
             trading_days: P.s300.c.length - 260,
@@ -135,7 +135,7 @@ const perf = {
     ma_cross:   Object.assign({}, P.s300.mac.stats, { turnover: +(2.6).toFixed(2) }),
     momentum20: Object.assign({}, P.s300.mom.stats, { turnover: +(2.2).toFixed(2) }),
     vol_target: Object.assign({}, P.s300.vt.stats, { turnover: +(1.1).toFixed(2) }),
-    master_R12: Object.assign({}, P.combo.stats, { turnover: +turnoverYr.toFixed(2), _map: "右轨三标的等权(压舱石卫星替身)" }),
+    master_R12: Object.assign({}, P.combo.stats, { turnover: +turnoverR12.toFixed(2), _map: "右轨三标的等权(压舱石卫星替身)" }),
     master_R1:  Object.assign({}, P.gold.bh.stats, { turnover: 0, _map: "黄金B&H(对照)" }),
     master_R72: Object.assign({}, P.bond.bh.stats, { turnover: 0, _map: "国债B&H(底座)" }),
   },

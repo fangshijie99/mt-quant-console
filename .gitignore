@@ -16,3 +16,6 @@ node_modules/
 # runtime shadow state (live shadow positions, never commit)
 research/yacangshi_state.json
 research/votes.jsonl
+
+# session lanes (who is touching what, never commit)
+.active-session.json

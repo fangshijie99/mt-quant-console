@@ -1,6 +1,7 @@
 ﻿// M1-W2.2 备源拉取器: 新浪历史 K 线(近3.3年对账) + 实时快照(盘中校验)
 // 用法: node research/backup_fetch.js [symbol]   (默认 sh510300)
 // 产出: research/backup_kline.json (对账用), stdout 输出快照
+// 范围注：datalen上限800根≈3.3年，只能对近期，12年仍以腾讯主链为准
 const https = require("https");
 const sym = process.argv[2] || "sh510300";
 

@@ -162,6 +162,25 @@ const curves = {
   for (const key of Object.keys(curves)) curves[key] = toAxis(curves[key].dates, curves[key].nav);
 }
 
+// B6双真闸：回撤（R12净值现算）＋波动（vol20_ann年内分位），各带_prov；流动性闸缺实盘参与率，保持缺省
+const B6 = (() => {
+  const nav = (curves.master_R12 && curves.master_R12.nav ? curves.master_R12.nav.filter(v => v != null && !isNaN(v)) : []);
+  let peak = -Infinity, curDD = null;
+  for (const v of nav) { peak = Math.max(peak, v); const dd = v / peak - 1; curDD = curDD == null ? dd : Math.min(curDD, dd); }
+  const vv = vol20.filter(v => v != null && !isNaN(v));
+  const tail = vv.slice(-244);
+  const curVol = vv.length ? vv[vv.length - 1] : null;
+  const rank = (curVol == null || !tail.length) ? null : tail.filter(v => v <= curVol).length / tail.length;
+  return { cur_dd: curDD == null ? null : +(curDD * 100).toFixed(1), vol_ann: curVol == null ? null : +curVol.toFixed(4), vol_pctile: rank == null ? null : +rank.toFixed(2) };
+})();
+const chain_sample_real = {
+  _prov: { gates: "real:nav+klines", note: "2/3闸真值（回撤/波动），流动性闸待实盘参与率" },
+  risk_gates: [].concat(
+    B6.cur_dd == null ? [] : [{ name: "回撤闸", pass: B6.cur_dd > -15, detail: "cur_dd=" + B6.cur_dd + "% · 阈值 -15%" }],
+    B6.vol_pctile == null ? [] : [{ name: "波动闸", pass: B6.vol_pctile < 0.90, detail: "vol20_ann=" + B6.vol_ann + " · 年内分位" + (B6.vol_pctile * 100).toFixed(0) + "% · 阈值90%" }],
+  ),
+};
+
 // ---- states 契约（垫到同一轴，warmup头null不断言为range） ----
 const stateDates = k.map(r => r.d);
 const stateVals = (() => { const sm = new Map(days.map(d => [d.date, d.state])); return stateDates.map(d => (sm.has(d) ? sm.get(d) : null)); })();
@@ -188,7 +207,7 @@ const bundle = {
   perf, health, ablation: placeholders.ablation, gain: placeholders.gain, calib: placeholders.calib,
   state_acceptance: { _mock: true, note: "人工标注流程未启动" },
   meta, execution,
-  curves, chain_sample: placeholders.chain_sample,
+  curves, chain_sample: chain_sample_real,
   days, ledger, scoreboard: placeholders.scoreboard,
   states: { dates: stateDates, states: stateVals },
   masters: mastersReal.length ? mastersReal : placeholders.masters,

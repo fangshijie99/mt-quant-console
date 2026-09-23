@@ -1996,8 +1996,8 @@
 
   /* ================= Preferences ================= */
   const PREF = {
-    get(k, d) { try { return localStorage.getItem("mtq:" + k) ?? d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem("mtq:" + k, v); } catch (e) {} },
+    get(k, d) { try { return localStorage.getItem("mtq:v1:" + k) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("mtq:v1:" + k, v); } catch (e) {} },
   };
   function applyPrefs() {
     const root = document.documentElement;

@@ -3,6 +3,7 @@
 // mock 降级数据: calib/gain/ablation/scoreboard/masters/chain_sample (水印字段 _mock: true)
 // 用法: node research/build_bundle_real.js → bundle_real.js
 const fs = require("fs"), path = require("path");
+const COSTS = require("./costs.js");
 const DIR = __dirname, ROOT = path.join(DIR, "..");
 const real = JSON.parse(fs.readFileSync(path.join(DIR, "real.json"), "utf8"));
 const perf = JSON.parse(fs.readFileSync(path.join(DIR, "perf.json"), "utf8"));
@@ -101,7 +102,7 @@ const curves = {
   let v = 1, wPrev = 0; const eq = [];
   for (let i = 261; i < c.length; i++) {
     const w = Math.min(1, 0.18/Math.max(vol20[i-1]||0.05, 0.05));
-    const cost = Math.abs(w-wPrev) > 0.01 ? Math.abs(w-wPrev)*0.0018 : 0;
+    const cost = Math.abs(w-wPrev) > 0.01 ? Math.abs(w-wPrev)*(COSTS.FEE + COSTS.SLIP) : 0;
     v *= (1 + w*r[i] - cost); wPrev = w;
     eq.push(+v.toFixed(6));
   }
@@ -137,8 +138,8 @@ const curves = {
     let v = 1, inPos = false, entry = 0; const eq = [], dd = [];
     for (let i = 261; i < c.length; i++) {
       const go = ma10[i] > ma30[i], was = ma10[i-1] > ma30[i-1];
-      if (!inPos && go && !was) { inPos = true; entry = c[i]; v *= (1 - 0.0013); }
-      else if (inPos && !go && was) { inPos = false; v *= (1 + (c[i]/entry-1) - 0.0018); }
+      if (!inPos && go && !was) { inPos = true; entry = c[i]; v *= (1 - COSTS.FEE); }
+      else if (inPos && !go && was) { inPos = false; v *= (1 + (c[i]/entry-1) - (COSTS.FEE + COSTS.SLIP)); }
       eq.push(+(inPos ? v*(c[i]/entry) : v).toFixed(6)); dd.push(k[i].d);
     }
     curves.ma_cross = { dates: dd, nav: eq };
@@ -147,8 +148,8 @@ const curves = {
     let v = 1, inPos = false, entry = 0; const eq = [], dd = [];
     for (let i = 261; i < c.length; i++) {
       const go = mom20s[i] > 0;
-      if (!inPos && go) { inPos = true; entry = c[i]; v *= (1 - 0.0013); }
-      else if (inPos && !go) { inPos = false; v *= (1 + (c[i]/entry-1) - 0.0018); }
+      if (!inPos && go) { inPos = true; entry = c[i]; v *= (1 - COSTS.FEE); }
+      else if (inPos && !go) { inPos = false; v *= (1 + (c[i]/entry-1) - (COSTS.FEE + COSTS.SLIP)); }
       eq.push(+(inPos ? v*(c[i]/entry) : v).toFixed(6)); dd.push(k[i].d);
     }
     curves.momentum20 = { dates: dd, nav: eq };

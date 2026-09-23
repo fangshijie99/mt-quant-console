@@ -25,16 +25,16 @@
     "week_limit": -0.06
   },
   "r_ledger": {
-    "trades": 162,
-    "win_rate": 0.389,
-    "avg_win": 1.7,
-    "avg_loss": -0.55,
-    "payoff": 3.07,
-    "expectancy": 0.323,
+    "trades": 165,
+    "win_rate": 0.394,
+    "avg_win": 1.71,
+    "avg_loss": -0.56,
+    "payoff": 3.04,
+    "expectancy": 0.334,
     "max_consec_loss": 12,
     "block20": {
       "n": 9,
-      "E": 5.809
+      "E": 6.114
     }
   },
   "worst_exec": {

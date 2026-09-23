@@ -8,7 +8,8 @@ const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
   .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
 
 const NAV = 1_000_000, R_UNIT = 10_000, R_CAP = 3;
-const FEE = 0.00005, SLIP = 0.0005;
+const COSTS = require("./costs.js");
+const FEE = COSTS.FEE, SLIP = COSTS.SLIP;
 
 // Wilder ATR (独立实现, 与 audit_cash.js 同源)
 function wilderATR(k, n) {

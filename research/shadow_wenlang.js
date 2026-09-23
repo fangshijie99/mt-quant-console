@@ -2,7 +2,8 @@
 // 稳浪 v2.3 简化执行语义: 3确认入场 / X-1(X-2')出场 / vol_target 仓位
 const fs = require("fs"), path = require("path");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
-const FEE_B = 0.0013, FEE_S = 0.0018;
+const COSTS = require("./costs.js");
+const FEE_B = COSTS.FEE, FEE_S = COSTS.SLIP;
 const k = real["sh510300_qfq"];
 const c = k.map(r => r.c), o = k.map(r => r.o), h = k.map(r => r.h), l = k.map(r => r.l);
 const ma200 = c.map((_, i) => i < 199 ? null : c.slice(i-199, i+1).reduce((a,b)=>a+b,0)/200);

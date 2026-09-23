@@ -1,10 +1,11 @@
 /* 真实数据回测：信号只用 t 及以前；成交在 t+1 开盘；跳空穿越止损按开盘价成交（真实滑点）
    数据源：腾讯 ifzq 日线 2013-01-04 ~ 2026-09-22（real.json，由 fetch.js 分页抓取） */
 const fs = require("fs");
+const COSTS = require("./costs.js");
 const DATA = [__dirname + "/real.json", "C:/Users/outlo/AppData/Local/Temp/mtq-real/real.json"].find(p => fs.existsSync(p));
 const S = JSON.parse(fs.readFileSync(DATA, "utf8"));
 const RAW = {
-  "510300": S.sh510300_raw,
+  "510300": S.sh510300_qfq,  // STEP7b三统：与全仓一致用qfq（2015毛刺见drift，after表对）
   "159915": S.sz159915_qfq,
   "510500": S.sh510500_qfq,
   "518880": S.sh518880_qfq,
@@ -126,8 +127,8 @@ function row(label, s) {
     " | CAGR" + (s.cagr * 100).toFixed(2).padStart(7) + "% DD" + (s.mdd * 100).toFixed(1).padStart(6) + "% vol" + (s.vol * 100).toFixed(1).padStart(5) + "% Sh=" + f(s.sharpe, 2) +
     " 敞口" + (s.avgExp * 100).toFixed(0).padStart(3) + "%/" + (s.maxExp * 100).toFixed(0).padStart(3) + " 持" + f(s.hold, 0) + "d 跳空" + s.gap + "(" + f(s.gapWorst * 100, 1) + "%) 极值" + f(s.worstR, 1) + "/" + f(s.bestR, 1) + "R";
 }
-const base = { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: 0.00005, slip: 0.0005, regimeExit: false, start: "2014-01-02" };
-module.exports = { bt, summarize, base, row, f, PREP, RAW, LIMIT };
+const base = { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: COSTS.FEE, slip: COSTS.SLIP, regimeExit: false, start: "2014-01-02" };
+module.exports = { bt, summarize, base, row, f, PREP, RAW, LIMIT, S };
 
 if (require.main === module) {
   console.log("=== 1. Donchian 窗口 x 闸门（510300，2014-01~2026-09，名义上限40%）===");

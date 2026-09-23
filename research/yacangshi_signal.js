@@ -1,5 +1,6 @@
 ﻿// M1-W6: 压舱石信号卡 v1 — node research/yacangshi_signal.js
 const fs = require("fs"), path = require("path");
+const COSTS = require("./costs.js");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
 const k = real["sh510300_qfq"];
 const c = k.map(r => r.c);
@@ -7,8 +8,7 @@ const ma200 = c.map((_, i) => i < 199 ? null : c.slice(i-199, i+1).reduce((a,b)=
 const mom20 = c.map((v, i) => i < 20 ? null : v/c[i-20] - 1);
 const r = c.map((v, i) => i ? v/c[i-1] - 1 : 0);
 const vol20 = r.map((_, i) => i < 20 ? null : Math.sqrt(r.slice(Math.max(0,i-19), i+1).reduce((a,b)=>a+b*b,0)/Math.min(i,20)) * Math.sqrt(244));
-const tr = k.map((row, i) => i ? Math.max(row.h-row.l, Math.abs(row.h-c[i-1]), Math.abs(row.l-c[i-1])) : row.h-row.l);
-const atr = tr.map((_, i) => i < 14 ? null : tr.slice(i-13, i+1).reduce((a,b)=>a+b,0)/14);
+const atr = COSTS.wilderATR(k.map(r => r.h), k.map(r => r.l), c, 14);  // STEP7b：与bt/execution对齐Wilder（原SMA14）
 
 const i = c.length - 1;
 const gate = {

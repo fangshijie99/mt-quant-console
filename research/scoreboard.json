@@ -1,0 +1,57 @@
+{
+  "marks": {
+    "n": 717,
+    "hit_rate": 0.541,
+    "avg_conf": 0.55
+  },
+  "keynes": {
+    "n": 761,
+    "hit_rate": 0.485,
+    "avg_conf": 0.6
+  },
+  "taleb": {
+    "n": 80,
+    "hit_rate": 0.5,
+    "avg_conf": 0.6
+  },
+  "natenberg": {
+    "n": 368,
+    "hit_rate": 0.446,
+    "avg_conf": 0.55
+  },
+  "danbin": {
+    "n": 166,
+    "hit_rate": 0.705,
+    "avg_conf": 0.55
+  },
+  "livermore": {
+    "n": 167,
+    "hit_rate": 0.557,
+    "avg_conf": 0.65
+  },
+  "kullamagi": {
+    "n": 167,
+    "hit_rate": 0.557,
+    "avg_conf": 0.6
+  },
+  "al_brooks": {
+    "n": 139,
+    "hit_rate": 0.597,
+    "avg_conf": 0.6
+  },
+  "minervini": {
+    "n": 127,
+    "hit_rate": 0.622,
+    "avg_conf": 0.7
+  },
+  "kaufman": {
+    "n": 98,
+    "hit_rate": 0.643,
+    "avg_conf": 0.6
+  },
+  "chan": {
+    "n": 10,
+    "hit_rate": 0.6,
+    "avg_conf": 0.55
+  }
+}

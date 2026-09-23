@@ -199,7 +199,7 @@ const health = {
 const meta = {
   window: perf.window, generated_at: new Date().toISOString(),
   protocol_version: "1.1.0-console", data_source: "tx_fqkline_qfq",
-  mock_fields: ["calib", "gain", "ablation", "scoreboard", "chain_sample", "state_acceptance"],
+  mock_fields: ["calib", "gain", "ablation", "chain_sample", "state_acceptance"],
 };
 
 const bundle = {
@@ -208,7 +208,7 @@ const bundle = {
   state_acceptance: { _mock: true, note: "人工标注流程未启动" },
   meta, execution,
   curves, chain_sample: chain_sample_real,
-  days, ledger, scoreboard: placeholders.scoreboard,
+  days, ledger, scoreboard: (() => { try { const o = JSON.parse(fs.readFileSync(path.join(DIR, "scoreboard.json"), "utf8")); return o && Object.keys(o).length ? o : placeholders.scoreboard; } catch (e) { return placeholders.scoreboard; } })(),
   states: { dates: stateDates, states: stateVals },
   masters: mastersReal.length ? mastersReal : placeholders.masters,
   live_run, paper_day,

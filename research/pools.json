@@ -38,6 +38,7 @@
         "nav_last": 1316963.88,
         "total_return": 0.317,
         "eq_days": 3073,
+        "forward_source": "research/shadow_wenlang.json forward_*（每次重跑刷新，pools内不duplicate向前数字）",
         "note": "影子台账 · 不执行 · M2 供议会对照"
       }
     },

@@ -16,28 +16,34 @@ const atr = tr.map((_, i) => i < 14 ? null : tr.slice(i-13, i+1).reduce((a,b)=>a
 let cash = 1_000_000, qty = 0, entry = 0, stop = 0;
 let shadowEvents = 0;
 const eq = {};
+const FD = "2026-09-22";
+let fwdEvents = 0;
 for (let i = 260; i < c.length; i++) {
   if (qty > 0) {
     let px = null;
-    if (o[i] <= stop) px = o[i] * (1 - 0.0005);
-    else if (l[i] <= stop) px = stop * (1 - 0.0005);
-    else if (c[i] < ma200[i] || mom20[i] < -0.05) px = o[i] * (1 - 0.0005);
-    if (px != null) { cash += qty * px * (1 - 0.0005); qty = 0; shadowEvents++; }
+    if (o[i] <= stop) px = o[i] * (1 - FEE_S);
+    else if (l[i] <= stop) px = stop * (1 - FEE_S);
+    else if (c[i] < ma200[i] || mom20[i] < -0.05) px = o[i] * (1 - FEE_S);
+    if (px != null) { cash += qty * px * (1 - FEE_S); qty = 0; shadowEvents++; if (k[i].d >= FD) fwdEvents++; }
   } else {
     const gateOK = c[i] > ma200[i] && slope[i] === true && mom20[i] > 0;
     if (gateOK && i < c.length - 1) {
       const stopDist = Math.max(2 * atr[i], 0.04 * c[i]);
       const w = Math.min(0.40, 0.18 / Math.max(vol20[i], 0.05), 0.01 / (stopDist / c[i]));
       qty = Math.floor((w * cash) / (o[i+1] * (1 + FEE_B)) / 100) * 100;
-      if (qty >= 100) { cash -= qty * o[i+1] * (1 + FEE_B); entry = o[i+1]; stop = entry - stopDist; shadowEvents++; }
+      if (qty >= 100) { cash -= qty * o[i+1] * (1 + FEE_B); entry = o[i+1]; stop = entry - stopDist; shadowEvents++; if (k[i].d >= FD) fwdEvents++; }
       else qty = 0;
     }
   }
   eq[k[i].d] = cash + qty * c[i];
 }
 const eqs = Object.values(eq);
+const fkeys = Object.keys(eq).filter(d => d >= FD);
+const fvals = fkeys.map(d => eq[d]);
+let fpeak = -1e18, fmdd = 0;
+for (const v of fvals) { fpeak = Math.max(fpeak, v); fmdd = Math.min(fmdd, v / fpeak - 1); }
 const out = { strategy: "wenlang_v23_shadow", started: k[260].d, events: shadowEvents,
   nav_last: +eqs[eqs.length - 1].toFixed(2), total_return: +(eqs[eqs.length-1]/1e6 - 1).toFixed(4),
-  eq_days: eqs.length, note: "影子台账 · 不执行 · M2 供议会对照" };
+  eq_days: eqs.length, forward_started: FD, forward_days: fvals.length, forward_events: fwdEvents, forward_return: fvals.length ? +(fvals[fvals.length - 1] / fvals[0] - 1).toFixed(4) : 0, forward_mdd: +fmdd.toFixed(4), note: "影子台账 · 不执行 · M2 供议会对照" };
 fs.writeFileSync(path.join(__dirname, "shadow_wenlang.json"), JSON.stringify(out, null, 2));
 console.log("[shadow] events=" + shadowEvents + " return=" + (out.total_return*100).toFixed(2) + "% (12.3yr shadow)");

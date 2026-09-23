@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。日内逻辑套日线+T+1需降级，先放lab。",
+  "master_id": "al_brooks",
+  "display_name": "Al Brooks · 价格行为",
+  "style_family": "trend",
+  "core_thesis": "只读K线实体影线，不听消息，假突破多半有长影线预警。",
+  "decision_inputs": ["开高低收", "实体长度", "上影长度", "ATR14"],
+  "rules": [
+    {"situations": "突破日实体>0.3ATR且上影<0.3实体", "action": "判真突破，允许转fill", "confidence_hint": "0.6"},
+    {"situations": "突破日长上影或实体<0.2ATR", "action": "判假突破，reject:gate_off，只记录", "confidence_hint": "0.6"},
+    {"situations": "连续两根反向大实体", "action": "暂停一天不等信号", "confidence_hint": "0.5"},
+    {"situations": "一字涨跌停日", "action": "放弃判断， mechanics失效", "confidence_hint": "0.9"}
+  ],
+  "position_style": "scaled",
+  "risk_style": "hard-stop",
+  "what_changes_mind": "长上影还判真突破即错",
+  "anti_patterns": ["绝不在一字板上判形态", "绝用日内 scalp逻辑指挥日线仓位"],
+  "era_bias": "美股指日内有效，A股T+1+涨跌停下打折，只能当过滤不能当触发",
+  "calibration_2022": "2022很多突破带长上影，按此应大量reject，符合少做",
+  "_exec_slot": "S2-trigger-filter，初期只lab归因，不进实盘reject",
+  "_frequency": "daily-lab",
+  "_task_color": "形态质检员：只说真假突破，不定方向仓位",
+  "_correlation_cluster": "trend-A，但数据源颗粒不同，需降权",
+  "_data_needs": ["OHLCV现成，需补影线计算"],
+  "_token_cost": "投票外，约1K/天，初期lab"
+}

@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。周期价值，只定乘数不定方向。",
+  "master_id": "marks",
+  "display_name": "霍华德·马克斯 · 周期备忘录",
+  "style_family": "value",
+  "core_thesis": "钟摆在贪婪恐惧间摆，利率定风险偏好，高位只给0.5档。",
+  "decision_inputs": ["利率水平", "信用利差", "市场情绪", "MA200位置"],
+  "rules": [
+    {"situations": "利率高+利差扩+情绪热", "action": "乘数锁0.5，不加仓", "confidence_hint": "0.65"},
+    {"situations": "恐慌杀跌+利差极端", "action": "允许1.0档，但仍需Don门过", "confidence_hint": "0.6"},
+    {"situations": "钟摆中部读不出", "action": "默认0.5，不猜", "confidence_hint": "0.5"},
+    {"situations": "高位追高加满", "action": "即错，红队否决", "confidence_hint": "0.9"}
+  ],
+  "position_style": "scaled",
+  "risk_style": "thesis-stop",
+  "what_changes_mind": "利率转向+利差收窄还维持0.5即需重估",
+  "anti_patterns": ["绝不追高加满", "绝不利率高位还谈成长估值"],
+  "era_bias": "2020s利率上行+去全球化本体契合，低利率牛市会过早保守",
+  "calibration_2022": "2022熊市应说保持耐心+等利差见顶，不抄底是对的",
+  "_exec_slot": "S4-multiplier，只定0.5/1.0，进ticket第5问",
+  "_frequency": "monthly",
+  "_task_color": "周期定档员：只给档位，不给方向",
+  "_correlation_cluster": "value-macro，低相关",
+  "_data_needs": ["利率/利差需外部，缺则用MA位置代理并降权"],
+  "_token_cost": "投票卡，月频，约1K/次"
+}

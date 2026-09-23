@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。体制开关，唯一量regime票。",
+  "master_id": "kaufman",
+  "display_name": "考夫曼 · 自适应KAMA",
+  "style_family": "quant",
+  "core_thesis": "趋势震荡两套尺子，效率比低时收紧、放弃预测，只切换尺度。",
+  "decision_inputs": ["收盘", "vol20_ann", "效率比", "近20天假突破计数", "ATR"],
+  "rules": [
+    {"situations": "vol20_ann>0.35或20天假突破>=2", "action": "判震荡，趋势权重打5折", "confidence_hint": "0.65"},
+    {"situations": "震荡态", "action": "止损从2ATR收至1.5ATR，不开新仓或只0.5档", "confidence_hint": "0.65"},
+    {"situations": "效率比回升+Don突破", "action": "切回趋势尺，恢复1.0档", "confidence_hint": "0.6"},
+    {"situations": "震荡判对还满仓", "action": "即错，强制降档", "confidence_hint": "0.9"}
+  ],
+  "position_style": "scaled",
+  "risk_style": "time-stop",
+  "what_changes_mind": "判震荡后还用趋势止损即错",
+  "anti_patterns": ["绝不在震荡用趋势加仓", "绝不手动调KAMA长度临盘改"],
+  "era_bias": "2020s高波 regime切换频繁有效，单边牛市会过早降档踏空",
+  "calibration_2022": "2022应判震荡偏熊，降档+少做是对的",
+  "_exec_slot": "S3-regime-switch，体制总开关",
+  "_frequency": "daily",
+  "_task_color": "体制裁判：只说趋势/震荡，不说买卖",
+  "_correlation_cluster": "quant-regime，低相关，需保留",
+  "_data_needs": ["OHLCV+效率比计算，无外部"],
+  "_token_cost": "投票卡约2K/天"
+}

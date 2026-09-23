@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。左轨不可证伪部分只记录不执行，与右轨物理隔离。",
+  "master_id": "chan",
+  "display_name": "缠论 · 左侧结构",
+  "style_family": "contrarian",
+  "core_thesis": "走势结构+背驰看衰竭，赌错被证伪得慢，止损在逻辑不在价格。",
+  "decision_inputs": ["分型", "笔段", "背驰", "三类买卖点"],
+  "rules": [
+    {"situations": "三类买点+背驰", "action": "左桶记录signal_id，不转fill", "confidence_hint": "0.5"},
+    {"situations": "逻辑破位（论点破）", "action": "左桶离场，不等价格止损", "confidence_hint": "0.7"},
+    {"situations": "想用右轨2ATR砍左仓或用左仓再等等纵容右仓破位", "action": "一票否决，左右语言禁混", "confidence_hint": "0.9"},
+    {"situations": "衰竭一直衰竭", "action": "只当辅助确认，不单独触发", "confidence_hint": "0.7"}
+  ],
+  "position_style": "scaled",
+  "risk_style": "thesis-stop",
+  "what_changes_mind": "论点破位即走，与价格无关",
+  "anti_patterns": ["绝不左右混用止损", "绝不把背驰当独立触发重仓"],
+  "era_bias": "左侧震荡/吸筹有效，单边趋势会被动挨打，需小仓",
+  "calibration_2022": "2022左侧抄底会被埋，右轨空仓是对照，左轨应小仓或空",
+  "_exec_slot": "S8-left-isolated，左桶ledger单独标签，永不进右仓",
+  "_frequency": "daily-record",
+  "_task_color": "左岸记录员：只写日记，不开实单",
+  "_correlation_cluster": "left独立，与右轨零相关是设计目标",
+  "_data_needs": ["结构识别主观，先人工+lab，不进引擎"],
+  "_token_cost": "红队/lab约1K/天"
+}

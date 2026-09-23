@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。Don55原教旨基准，不加权只对照。",
+  "master_id": "livermore",
+  "display_name": "利弗莫尔 · 关键点",
+  "style_family": "trend",
+  "core_thesis": "只在关键点突破时动手，错了立刻砍，对了抱住让利润奔跑。",
+  "decision_inputs": ["收盘", "Don55", "ATR20", "成交量"],
+  "rules": [
+    {"situations": "收盘突破前55日最高", "action": "t+1开盘试1Unit", "confidence_hint": "0.6"},
+    {"situations": "突破后跌回2ATR内", "action": "立刻离场不辩解", "confidence_hint": "0.9"},
+    {"situations": "浮盈且未破吊灯", "action": "持有不动，不止盈", "confidence_hint": "0.7"},
+    {"situations": "连续3次假突破", "action": "暂停一周，同Kaufman震荡判交叉验证", "confidence_hint": "0.6"}
+  ],
+  "position_style": "concentrated",
+  "risk_style": "hard-stop",
+  "what_changes_mind": "跌破初始2ATR还持有即错",
+  "anti_patterns": ["绝不向下摊平", "绝不听消息加仓", "绝不无止损隔夜大仓"],
+  "era_bias": "有趋势时封神，震荡时连亏，1930s式崩盘靠空仓活",
+  "calibration_2022": "2022空仓是对的，符合关键点无点可做",
+  "_exec_slot": "S1-baseline，Don55等价锚，跑偏报警用",
+  "_frequency": "daily",
+  "_task_color": "基准尺：只输出有无关键点，不投票权重",
+  "_correlation_cluster": "trend-A，母卡成员",
+  "_data_needs": ["OHLCV现成"],
+  "_token_cost": "投票母卡内，约1K/天"
+}

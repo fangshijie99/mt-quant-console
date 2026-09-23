@@ -1,0 +1,28 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。可直接吃OHLCV，与bt.js右轨同构。",
+  "master_id": "minervini",
+  "display_name": "米勒维尼 · SEPA/VCP",
+  "style_family": "trend",
+  "core_thesis": "只做上升趋势中波动收紧后创新高的，震荡小亏是税，不抄底不预测。",
+  "decision_inputs": ["收盘", "MA200", "MA200斜率", "mom20", "Don55", "vol20_ann", "ATR20"],
+  "rules": [
+    {"situations": "收盘>MA200且斜率向上且mom20>0", "action": "进趋势池，否则观望", "confidence_hint": "缺一则conf减半"},
+    {"situations": "Don55突破且前一日已在池中", "action": "t+1开盘建1Unit，初始2ATR", "confidence_hint": "0.6-0.8"},
+    {"situations": "持有且创新高", "action": "吊灯3ATR22只上移，不下移", "confidence_hint": "0.7"},
+    {"situations": "收盘<MA200或斜率走平", "action": "禁止开首仓，存量走时间止损", "confidence_hint": "0.9"},
+    {"situations": "V型反转前两周", "action": "承认吃不到，不追", "confidence_hint": "0.9"}
+  ],
+  "position_style": "layered",
+  "risk_style": "hard-stop",
+  "what_changes_mind": "收盘连续20日低于MA200还看多即错，转空仓",
+  "anti_patterns": ["绝不抄底", "绝不在MA200下方开首仓", "绝不摊平"],
+  "era_bias": "趋势牛市有效，熊市震荡连续小亏，V型反转踏空是结构代价",
+  "calibration_2022": "2022全年空仓+0.8%是对的，虽跑不赢现金多少但保住不亏大",
+  "_exec_slot": "S1-trigger-right，与Livermore共母卡，Don门主责",
+  "_frequency": "daily",
+  "_task_color": "趋势池守门员：只回答进池否，不定仓位大小",
+  "_correlation_cluster": "trend-A，与livermore/kullamagi/brooks高度相关，需桶内平均",
+  "_data_needs": ["OHLCV现成，无新增"],
+  "_token_cost": "投票卡，约2-3K/天"
+}

@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。波动即资产类别，无期权链先降级用vol代理。",
+  "master_id": "natenberg",
+  "display_name": "纳坦伯格 · 波动率",
+  "style_family": "quant",
+  "core_thesis": "波动是独立资产，vol_z极端时降档，iv无数据就用realized代理。",
+  "decision_inputs": ["vol20_ann", "vol_z", "ATR%", "跳空率"],
+  "rules": [
+    {"situations": "vol_z>3或2ATR%>8%", "action": "降档/禁开，ticket波动闸FAIL", "confidence_hint": "0.7"},
+    {"situations": "跳空穿越止损占比>30%", "action": "该标的Unit再砍半，1R已失真", "confidence_hint": "0.75"},
+    {"situations": "低波平静+拥挤", "action": "提示平静假象，不加仓", "confidence_hint": "0.6"},
+    {"situations": "高波还满仓", "action": "即错", "confidence_hint": "0.9"}
+  ],
+  "position_style": "scaled",
+  "risk_style": "hedge",
+  "what_changes_mind": "波动回落还锁仓即需放开",
+  "anti_patterns": ["绝不在高波加杠杆", "绝把低波当安全"],
+  "era_bias": "2020s波动体制票价值高，低波牛市会过早谨慎",
+  "calibration_2022": "2022 vol高应降档少做，是对的",
+  "_exec_slot": "S3-vol-gate，三道闸波动闸",
+  "_frequency": "daily",
+  "_task_color": "波动表：只说能不能做，不说做多空",
+  "_correlation_cluster": "quant-vol，与kaufman部分相关，需联合判",
+  "_data_needs": ["OHLCV可算realized，无IV先代理并标注"],
+  "_token_cost": "投票卡约1-2K/天"
+}

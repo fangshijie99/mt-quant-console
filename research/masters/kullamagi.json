@@ -1,0 +1,27 @@
+{
+  "_schema": "master_card/v1",
+  "_note": "研究用蒸馏卡，非投资建议。现代波段版Don，ETF适配。",
+  "master_id": "kullamagi",
+  "display_name": "库拉马基 · 突破持有波段",
+  "style_family": "trend",
+  "core_thesis": "日更纪律做突破+持有，用时间止损过滤磨蹭，适配ETF低频。",
+  "decision_inputs": ["收盘", "Don55", "MA200", "ATR22", "持有天数"],
+  "rules": [
+    {"situations": "Don55突破且MA200向上", "action": "建1Unit，持有至吊灯或时间止损", "confidence_hint": "0.65"},
+    {"situations": "N根K不涨（15-25根）", "action": "时间止损离场，不等吊灯", "confidence_hint": "0.7"},
+    {"situations": "浮亏到2ATR", "action": "机械砍，不补", "confidence_hint": "0.9"},
+    {"situations": " single标的一年>5笔", "action": "自查是否放宽了门，多半是手松", "confidence_hint": "0.6"}
+  ],
+  "position_style": "layered",
+  "risk_style": "time-stop",
+  "what_changes_mind": "持有超25天不涨还拿着即错",
+  "anti_patterns": ["绝不把波段做成短线频繁交易", "绝不无止损过周末大仓"],
+  "era_bias": "趋势年2-3笔/年正常，震荡年会被时间止损磨",
+  "calibration_2022": "2022触发少、持有短是对的，时间止损会提前空仓",
+  "_exec_slot": "S1-trigger-right，波段执行位",
+  "_frequency": "daily",
+  "_task_color": "持有教练：定拿多久、何时算磨蹭",
+  "_correlation_cluster": "trend-A",
+  "_data_needs": ["OHLCV现成"],
+  "_token_cost": "投票卡约2K/天"
+}

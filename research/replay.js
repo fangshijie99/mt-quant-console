@@ -11,6 +11,7 @@ const ISOLATED = process.argv[3] === "isolated";
 let cash = 1_000_000;
 const cashBySym = {};
 const positions = {};
+const posFee = {};
 const closed = [];
 const assertErr = [];
 
@@ -24,6 +25,7 @@ for (const e of events) {
       if (ISOLATED) cash = cashBySym[e.symbol] ?? 1_000_000;
       const before = cash;
       cash -= notional + fee;
+      posFee[e.symbol] = (posFee[e.symbol] || 0) + fee;
       check("I1-cash", Math.abs((before - cash) - (notional + fee)) < 0.01, e.signal_id + " cash_delta mismatch");
       const p = positions[e.symbol];
       if (p) {
@@ -36,7 +38,9 @@ for (const e of events) {
       const p = positions[e.symbol];
       check("I4-nonneg", p && p.qty >= e.qty, e.signal_id + " sell " + e.qty + " > held " + (p ? p.qty : 0));
       if (!p) continue;
-      const pnl = (e.price - p.entry) * e.qty - fee;
+      const bf = (posFee[e.symbol] || 0) * (e.qty / p.qty);
+      posFee[e.symbol] = (posFee[e.symbol] || 0) - bf;
+      const pnl = (e.price - p.entry) * e.qty - fee - bf;
       cash += e.qty * e.price - fee;
       closed.push({ symbol: e.symbol, strategy: e.strategy, qty: e.qty, entry: p.entry, exit: e.price, pnl: +pnl.toFixed(2) });
       if (p.qty === e.qty) delete positions[e.symbol]; else p.qty -= e.qty;

@@ -128,8 +128,9 @@ const curves = {
   }
   const common = allDates.filter(d => eqBySym["510300"][d] != null && eqBySym["159915"][d] != null && eqBySym["510500"][d] != null && d >= "2014-06-03");
   curves.master_R12 = { dates: common, nav: common.map(d => +((eqBySym["510300"][d]+eqBySym["159915"][d]+eqBySym["510500"][d])/3/1e6).toFixed(6)) };
-  curves.master_R1 = { dates: allDates, nav: allDates.map(d => +(eqBySym["518880"][d]/1e6).toFixed(6)) };   // 黄金对照
-  curves.master_R72 = { dates: allDates, nav: allDates.map(d => +(eqBySym["511010"][d]/1e6).toFixed(6)) }; // 国债对照
+  const GOLD = real["sh518880_qfq"], BOND = real["sh511010_qfq"];
+  const bhFrom = (rows) => { const cc = rows.map(r => r.c), dd = rows.map(r => r.d); return { dates: dd.slice(260), nav: cc.slice(260).map(v => +(v / cc[260]).toFixed(6)) }; };
+  curves.master_R1 = bhFrom(GOLD); curves.master_R72 = bhFrom(BOND);   // B&H对照（与perf表同算法 slice(260)归一，toAxis垫轴）
   // U-3: ma_cross(10/30 金叉) + momentum20(动量>0) 真回测
   { const sma = (arr, n) => arr.map((_, i) => i < n-1 ? null : arr.slice(i-n+1, i+1).reduce((a,b)=>a+b,0)/n);
     const ma10 = sma(c, 10), ma30 = sma(c, 30);

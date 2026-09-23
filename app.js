@@ -11,10 +11,10 @@
    ========================================================================== */
 (function () {
   const B  = window.BUNDLE || {};
-  // D1: days ??????????? (???????)
+  // D1: days 异步到达后重绘当前视图（首屏 boot 时 days 必空，到了不重画就永远空）
   window.__onDaysLoaded = function () {
     B.days = window.BUNDLE.days || [];
-    try { if (typeof RENDER !== "undefined" && RENDER.work) RENDER.work(); } catch (e) {}
+    try { if (typeof go === "function" && typeof state !== "undefined" && state.view) go(state.view); } catch (e) {}
   };
   // ---- D2 数据源状态 (M1: 顶部横幅已删 → 改为「数据源」视图表格) ----
   window.__dataSourceState = function () {
@@ -551,7 +551,7 @@
       { key: "master_R12", label: "R12 净值", color: "var(--c1)", on: true,  width: 2.2 },
       { key: "buy_hold",   label: "买入持有", color: "var(--txt-mute)", on: true, width: 1.1 },
       { key: "vol_target", label: "vol_target", color: "var(--c2)", on: false },
-      { key: "master_R72", label: "R72 极限", color: "var(--c4)", on: false },
+      { key: "master_R72", label: "国债B&H", color: "var(--c4)", on: false },
     ];
     const enabled = new Set(seriesMap.filter(s => s.on).map(s => s.key));
 
@@ -921,7 +921,7 @@
       { key: "master_R12", label: "R12 主链路", color: "var(--c1)", on: true,  width: 2.2 },
       { key: "vol_target", label: "vol_target", color: "var(--c2)", on: true },
       { key: "buy_hold",   label: "买入持有",   color: "var(--txt-mute)", on: true, width: 1.2 },
-      { key: "master_R72", label: "R72 极限",   color: "var(--c5)", on: false },
+      { key: "master_R72", label: "国债B&H",   color: "var(--c5)", on: false },
       { key: "ma_cross",   label: "MA 交叉",    color: "var(--c6)", on: false },
       { key: "momentum20", label: "动量 20",    color: "var(--c3)", on: false },
     ];
@@ -981,7 +981,7 @@
       el("th", { class: "num" }, "Calmar"), el("th", { class: "num" }, "换手"))));
     const tb = el("tbody");
     const NAME = { buy_hold: "买入持有", ma_cross: "MA 交叉", momentum20: "动量 20",
-      vol_target: "vol_target", master_R1: "R1 单轮", master_R12: "R12 主链路", master_R72: "R72 极限" };
+      vol_target: "vol_target", master_R1: "黄金B&H", master_R12: "R12 主链路", master_R72: "国债B&H" };
     Object.entries(S).forEach(([k, v]) => {
       const tr = el("tr", { "data-state": null });
       if (k === "master_R12") tr.style.background = "var(--accent-dim)";

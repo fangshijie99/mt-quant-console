@@ -134,6 +134,10 @@ if (CV && dvAll) {
 // ---- STEP8d：逐日可诚实派生字段（真实来源，非编造）----
 //   position_w  ← 压舱石影子回放逐日持仓权重（yacangshi_backtest.series，真实策略仓位）
 //   risk_halt   ← exec_policy kill_switch（跌停口径单日>21R 或连续 20 日>12R）
+//   N15注记（2026-09-24，实测）：阈值按组合级跌停口径标定；此处喂的是压舱石单标的序列
+//   （3074天gapR峰值7.61R、零超12R天）→ risk_halt恒false，结构性哑火，UI恒显示"通过"。
+//   同阈值在J组合序列上8天真实触发（峰值20.66R、119天超12R）→ 阈值有效，不调。
+//   结论：此灯仅组合级有意义；要让它在单标的侧点亮，需另喂组合序列（未做，不属本注记范围）。
 //   decision_id / session_id / rounds / rounds_used / roster / consensus_track / chain
 //   ⚠ chain.phases 一律不给 dur —— 规则投票没有「相位耗时」，不编。
 try {

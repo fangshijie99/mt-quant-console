@@ -30,7 +30,7 @@ function computeSignal(k, state) {
   };
   const inPool = gate.above && gate.slope_up;
   const sigDow = new Date(k[i].d + "T12:00:00").getDay();
-  const stopDist = Math.max(2 * (gate.atr14 || 0), 0.04 * gate.close);
+  const stopDist = Math.max(2 * (gate.atr14 || 0), COSTS.DIST_FLOOR * gate.close);
   const pos = validPos((state && state.position) || null);
   let action, note, targetW, stopPrice, nextState = state, touched = false;
   if (pos) {

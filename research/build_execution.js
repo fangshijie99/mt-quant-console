@@ -74,14 +74,14 @@ for (const e of fills) {
     cashBySym[e.symbol] = cashBySym[e.symbol] ?? NAV;
     const c = cashBySym[e.symbol];
     const atr20 = m.atr20[di - 1];
-    const stopDist = Math.max(2 * atr20, 0.04 * e.price);
+    const stopDist = Math.max(2 * atr20, COSTS.DIST_FLOOR * e.price);
     const p = posBySym[e.symbol] || { qty: 0, entry: 0, entry_date: e.ts.slice(0, 10), entryIdx: di, stop: e.price - stopDist, stop_kind: "price", bucket: "right", side: "long", atr_at_entry: atr20, path: [], chan: [], dates: [] };
     p.qty += e.qty; p.entry = p.qty === e.qty ? e.price : (p.entry * (p.qty - e.qty) + e.price * e.qty) / p.qty;
     posBySym[e.symbol] = p;
   } else {
     const p = posBySym[e.symbol];
     if (!p || p.qty < e.qty) continue;
-    const riskDist = Math.max(2 * p.atr_at_entry, 0.04 * p.entry);
+    const riskDist = Math.max(2 * p.atr_at_entry, COSTS.DIST_FLOOR * p.entry);
     // C6 修复（2026-09-23）：R 与 bt.js 同口径（含双边佣金）。
     //   bt.js: pnl = qty*px*(1−fee) − qty*entry*(1+fee)，R = pnl / (qty*dist)。
     //   原式 (exit−entry)/riskDist 不含费用 → 比引擎乐观约 FEE×(entry+exit)/dist ≈ 0.0023R/笔
@@ -111,7 +111,7 @@ for (const [sym, p] of Object.entries(posBySym)) {
   const init_stop = p.entry - 2 * p.atr_at_entry;
   const stop_now = Math.max(init_stop, chandelier);
   const current = m.c[m.c.length - 1];
-  const riskDist = Math.max(2 * p.atr_at_entry, 0.04 * p.entry);
+  const riskDist = Math.max(2 * p.atr_at_entry, COSTS.DIST_FLOOR * p.entry);
   const cur_R = +(((current - p.entry)) / riskDist).toFixed(2);
   const open_R = Math.max(0, +(((current - stop_now)) / riskDist).toFixed(2));
   const dir = 1;
@@ -169,7 +169,7 @@ const wAtr = wM.atr20[wM.atr20.length - 1];
 const LIMIT_BAND = JSON.parse(fs.readFileSync(path.join(ROOT, "cache", "limit_band.json"), "utf8"));
 const wSymCode = wSym.replace(".SH", "").replace(".SZ", "");
 const wBand = LIMIT_BAND[wSymCode] || 0.10;
-const wDist = Math.max(2 * wAtr, 0.04 * wLast);
+const wDist = Math.max(2 * wAtr, COSTS.DIST_FLOOR * wLast);
 const qty_atr = Math.floor((R_UNIT / wDist) / 100) * 100;
 const qty_limit = Math.floor((R_UNIT / (wLast * wBand)) / 100) * 100;
 const qty_reco = Math.min(qty_atr, qty_limit);

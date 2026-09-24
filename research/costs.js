@@ -2,6 +2,7 @@
 // 研究用。bt.js base 经此处共用（pf/report 跟随）；build_perf/build_bundle/shadow/build_execution/yacangshi 引用此处，禁止各文件私设费率。
 // 值锚定 STRATEGY §8（往返约0.11%）：单边佣金 0.00005＋滑点 0.0005。
 const FEE = 0.00005, SLIP = 0.0005, CASH = 0.01, YEAR = 244;
+const DIST_FLOOR = 0.04;  // 止损距离下限(4%×价): max(2×ATR, DIST_FLOOR×价), 执行侧7处共用, §8引擎无此参数(纯2×ATR, 见分叉登记)
 function wilderATR(high, low, close, n) {
   const tr = [null];
   for (let i = 1; i < close.length; i++)
@@ -25,4 +26,4 @@ function locked(o, h, l, prev, lim) {
   const flat = (h - l) <= prev * 0.001;
   return { down: flat && o <= prev * (1 - lim + 0.002), up: flat && o >= prev * (1 + lim - 0.002) };
 }
-module.exports = { FEE, SLIP, CASH, YEAR, wilderATR, LIMIT, CUT_159915, T0, limitFor, locked };
+module.exports = { FEE, SLIP, CASH, YEAR, DIST_FLOOR, wilderATR, LIMIT, CUT_159915, T0, limitFor, locked };

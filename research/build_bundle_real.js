@@ -242,7 +242,7 @@ const ycW = yc ? (yc.position.target_w || 0) : (inPool ? 0.30 : 0);
 // orders：压舱石只在周五动作且需在池 → 有真实待执行单才产，否则空数组（不编单）
 const paperOrders = [];
 if (yc && ycInPool && yc.action === "BUY_NEXT_MONDAY_OPEN") {
-  const px = +yc.gate.close, dist = Math.max(2 * (yc.gate.atr14 || 0), 0.04 * px);
+  const px = +yc.gate.close, dist = Math.max(2 * (yc.gate.atr14 || 0), COSTS.DIST_FLOOR * px);
   const qty = Math.floor((NAV_PAPER * ycW / Math.max(px, 1e-9)) / 100) * 100;
   paperOrders.push({ side: "buy", symbol: "510300.SH", qty, limit_price: +px.toFixed(3),
                      note: "压舱石周五触发 → 下周一开盘；止损 " + (+(px - dist).toFixed(3)),

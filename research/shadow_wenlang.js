@@ -4,6 +4,7 @@ const fs = require("fs"), path = require("path");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
 const COSTS = require("./costs.js");
 const FEE_B = COSTS.FEE, FEE_S = COSTS.SLIP;
+const DIST_F = process.env.MTQ_DIST_FLOOR ? parseFloat(process.env.MTQ_DIST_FLOOR) : COSTS.DIST_FLOOR; // 敏感性扫描覆盖, 默认单源值
 const k = real["sh510300_qfq"];
 const c = k.map(r => r.c), o = k.map(r => r.o), h = k.map(r => r.h), l = k.map(r => r.l);
 const ma200 = c.map((_, i) => i < 199 ? null : c.slice(i-199, i+1).reduce((a,b)=>a+b,0)/200);
@@ -28,7 +29,7 @@ for (let i = 260; i < c.length; i++) {
   } else {
     const gateOK = c[i] > ma200[i] && slope[i] === true && mom20[i] > 0;
     if (gateOK && i < c.length - 1) {
-      const stopDist = Math.max(2 * atr[i], 0.04 * c[i]);
+      const stopDist = Math.max(2 * atr[i], DIST_F * c[i]);
       const w = Math.min(0.40, 0.18 / Math.max(vol20[i], 0.05), 0.01 / (stopDist / c[i]));
       qty = Math.floor((w * cash) / (o[i+1] * (1 + FEE_B)) / 100) * 100;
       if (qty >= 100) { cash -= qty * o[i+1] * (1 + FEE_B); entry = o[i+1]; stop = entry - stopDist; shadowEvents++; if (k[i].d >= FD) fwdEvents++; }

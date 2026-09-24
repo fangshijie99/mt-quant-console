@@ -4,6 +4,7 @@
 // 用法: node research/yacangshi_backtest.js
 const fs = require("fs"), path = require("path");
 const COSTS = require("./costs.js");
+const DIST_F = process.env.MTQ_DIST_FLOOR ? parseFloat(process.env.MTQ_DIST_FLOOR) : COSTS.DIST_FLOOR; // 敏感性扫描覆盖, 默认单源值
 const { summarize } = require("./bt.js");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
 const K = real["sh510300_qfq"];
@@ -41,7 +42,7 @@ for (let i = 260; i < C.length; i++) {
     }
   }
   if (!pos && isFri(d) && ma200[i] != null && slope[i] != null && C[i] > ma200[i] && slope[i] && i + 1 < C.length) {
-    const dist = Math.max(2 * atr14[i], 0.04 * C[i]);
+    const dist = Math.max(2 * atr14[i], DIST_F * C[i]);
     const w = Math.min(0.30, 0.18 / Math.max(vol20[i], 0.05));
     const entry = O[i + 1] * (1 + slip);
     let qty = Math.floor((cash * w / entry) / 100) * 100;

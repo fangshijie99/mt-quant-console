@@ -3,7 +3,9 @@
 const fs = require("fs"), path = require("path");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
 const COSTS = require("./costs.js");
-const FEE_B = COSTS.FEE, FEE_S = COSTS.SLIP;
+const FEE_B = COSTS.FEE, SLIP_S = COSTS.SLIP, FEE_S = COSTS.FEE;
+// R1修正(2026-09-24实证): 旧 FEE_S=COSTS.SLIP 把滑点冒充手续费(卖端佣金10倍)且买端漏滑点，
+// 净差约0.005pp/往返；现买佣金FEE_B/买滑点SLIP_S/卖滑点SLIP_S/卖佣金FEE_S与bt口径一致。
 const DIST_F = process.env.MTQ_DIST_FLOOR ? parseFloat(process.env.MTQ_DIST_FLOOR) : COSTS.DIST_FLOOR; // 敏感性扫描覆盖, 默认单源值
 const k = real["sh510300_qfq"];
 const c = k.map(r => r.c), o = k.map(r => r.o), h = k.map(r => r.h), l = k.map(r => r.l);
@@ -22,17 +24,19 @@ let fwdEvents = 0;
 for (let i = 260; i < c.length; i++) {
   if (qty > 0) {
     let px = null;
-    if (o[i] <= stop) px = o[i] * (1 - FEE_S);
-    else if (l[i] <= stop) px = stop * (1 - FEE_S);
-    else if (c[i] < ma200[i] || mom20[i] < -0.05) px = o[i] * (1 - FEE_S);
+    if (o[i] <= stop) px = o[i] * (1 - SLIP_S);
+    else if (l[i] <= stop) px = stop * (1 - SLIP_S);
+    // R1c修正: MA破位用收盘信号只能下根开盘成交(t+1, 与bt惯例一致); 旧代码用当日开盘=前视(偏置+9.5pp实测)
+    else if ((c[i] < ma200[i] || mom20[i] < -0.05) && i + 1 < c.length) px = o[i + 1] * (1 - SLIP_S);
     if (px != null) { cash += qty * px * (1 - FEE_S); qty = 0; shadowEvents++; if (k[i].d >= FD) fwdEvents++; }
   } else {
     const gateOK = c[i] > ma200[i] && slope[i] === true && mom20[i] > 0;
     if (gateOK && i < c.length - 1) {
       const stopDist = Math.max(2 * atr[i], DIST_F * c[i]);
-      const w = Math.min(0.40, 0.18 / Math.max(vol20[i], 0.05), 0.01 / (stopDist / c[i]));
-      qty = Math.floor((w * cash) / (o[i+1] * (1 + FEE_B)) / 100) * 100;
-      if (qty >= 100) { cash -= qty * o[i+1] * (1 + FEE_B); entry = o[i+1]; stop = entry - stopDist; shadowEvents++; if (k[i].d >= FD) fwdEvents++; }
+      const w = Math.min(0.40, 0.18 / Math.max(vol20[i] || 0.05, 0.05), 0.01 / (stopDist / c[i]));
+      const epx = o[i + 1] * (1 + SLIP_S);   // R1a修正: 买入价含滑点(旧漏0.05%), 与bt entry=o*(1+slip)同口径
+      qty = Math.floor((w * cash) / (epx * (1 + FEE_B)) / 100) * 100;
+      if (qty >= 100) { cash -= qty * epx * (1 + FEE_B); entry = epx; stop = entry - stopDist; shadowEvents++; if (k[i].d >= FD) fwdEvents++; }
       else qty = 0;
     }
   }

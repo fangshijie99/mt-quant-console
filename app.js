@@ -1849,6 +1849,10 @@
     sb.appendChild(el("span", { class: "bl" }, "连亏熔断")); sb.appendChild(el("span", { class: "bv" }, bk.losing_streak == null ? "—" : bk.losing_streak + " 连亏"));
     sb.appendChild(el("span", { class: "bg" }, bk.losing_streak == null ? "无数据" : "阈 5 · " + (bk.losing_streak >= 5 ? "触发" : "正常"))); brs.appendChild(sb);
     aCard.b.appendChild(brs);
+    { const pm = ex.paper_mode || {}; const on = !!pm.active;
+      const pr = el("div", { class: "brk", "data-st": on ? "trip" : "ok" });
+      pr.appendChild(el("span", { class: "bl" }, "回纸面")); pr.appendChild(el("span", { class: "bv" }, on ? ("执行中 · 连亏" + (pm.streak ?? "—")) : "未触发"));
+      pr.appendChild(el("span", { class: "bg" }, "阈连亏≥5 · " + (on ? "压单中" : "正常"))); aCard.b.appendChild(pr); }
     aCard.b.appendChild(el("div", { class: "bucket-split" },
       el("span", { class: "bs right" }, "右仓(趋势) " + (bu.right == null ? "—" : bu.right) + " 笔 · 在险 " + (bu.right_R == null ? "—" : bu.right_R) + "R"),
       el("span", { class: "bs left" }, "左仓(价值) " + (bu.left == null ? "—" : bu.left) + " 笔 · 在险 " + (bu.left_R == null ? "—" : bu.left_R) + "R"),

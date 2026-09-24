@@ -35,7 +35,7 @@ function stats(eq, dates) {
   const sd = Math.sqrt(rets.reduce((a,b)=>a+(b-mean)*(b-mean),0)/rets.length);
   const years = (new Date(dates[dates.length-1]) - new Date(dates[0])) / (365.25*86400000);
   const total = eq[eq.length-1]/eq[0]-1;
-  // N-1: ?? 3 ????? (732 ???)
+  // N-1: 滚动3年最差 (窗口732交易日约3年, 样本不足取半)
   let roll3y = null;
   const winN = Math.min(732, Math.floor(eq.length / 2));
   if (eq.length > winN + 1) {

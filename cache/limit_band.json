@@ -1,9 +1,9 @@
 {
-  "_note": "?????? (M1-A4): ??10% ???20% ???30%; ??ETF?????????5%",
+  "_note": "各标的涨跌停带宽现值(静态表, 无日期维度; 159915分段规则以costs.js limitFor为准)",
   "sh510300": 0.1,
   "sh510500": 0.1,
   "sh518880": 0.1,
   "sh511010": 0.1,
   "sz159915": 0.2,
-  "_usage": "worst_exec ?? / trades_to_fills ?? / build_execution ?? ????"
+  "_usage": "消费者: build_execution worst_exec sizing参考"
 }

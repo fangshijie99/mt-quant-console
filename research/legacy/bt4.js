@@ -1,6 +1,8 @@
-/* 第四轮：block bootstrap 置信区间 / 标的选择偏差 / 任意3年窗口 / 20笔块 / 尾部压力 */
-const B = require("./bt.js");
-const COSTS = require("./costs.js");
+/* ⚠ legacy：§8 实测档案的复现脚本（非生产链、无调用者）。移入 legacy/ 只为整理主目录，保留可复算性。
+   注：bt4 抽出的 pf.js 已被 report.js 复用，故 pf.js 留在 research/ 原位。
+   第四轮：block bootstrap 置信区间 / 标的选择偏差 / 任意3年窗口 / 20笔块 / 尾部压力 */
+const B = require("../bt.js");
+const COSTS = require("../costs.js");
 const { base, f, PREP, RAW, LIMIT } = B;
 function gateFn(g) {
   if (g === "ma200+slope") return (X, i) => X.ma200[i] != null && X.slope200[i] != null && X.c[i] > X.ma200[i] && X.slope200[i] > 0;

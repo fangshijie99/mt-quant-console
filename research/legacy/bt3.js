@@ -1,6 +1,7 @@
-/* 第三轮：组合层（共享账户）+ 跌停口径在险 + 风险/敞口旋钮扫描 + 去重叠显著性复检 */
-const B = require("./bt.js");
-const COSTS = require("./costs.js");
+/* ⚠ legacy：§8 实测档案的复现脚本（非生产链、无调用者）。移入 legacy/ 只为整理主目录，保留可复算性。
+   第三轮：组合层（共享账户）+ 跌停口径在险 + 风险/敞口旋钮扫描 + 去重叠显著性复检 */
+const B = require("../bt.js");
+const COSTS = require("../costs.js");
 const { base, summarize, f, PREP, RAW, LIMIT } = B;
 
 function gateFn(g) {

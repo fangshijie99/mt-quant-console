@@ -1,6 +1,7 @@
-/* 第二轮：闸门冗余度 / 前向收益区分度 / 跳空成本 / 危机窗口 / 基准对拍 / 折算矩阵 */
-const B = require("./bt.js");
-const COSTS = require("./costs.js");
+/* ⚠ legacy：§8 实测档案的复现脚本（非生产链、无调用者）。移入 legacy/ 只为整理主目录，保留可复算性。
+   第二轮：闸门冗余度 / 前向收益区分度 / 跳空成本 / 危机窗口 / 基准对拍 / 折算矩阵 */
+const B = require("../bt.js");
+const COSTS = require("../costs.js");
 const { bt, summarize, base, f, PREP, RAW, LIMIT, S } = B;
 const X = PREP["510300"];
 

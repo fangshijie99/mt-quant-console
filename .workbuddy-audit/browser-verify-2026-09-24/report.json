@@ -1,0 +1,336 @@
+{
+  "boot": {
+    "contractRed": false,
+    "pageTitle": "交易工作台",
+    "mainText": "⊞交易工作台Workspace查看日 2026-09-23 (今日)状态 熊市共识 —目标暴露 0%510300.SH2014-02-10 → 2026-09-23◀2026-09-23 · 熊市2026-09-22 · 熊市2026-09-21 · 熊市2026-09-18 · 熊市2026-09-17 · 熊市2026-09-16 · 熊市2026-09-15 · 熊市2026-09-14 ·",
+    "railItems": 9,
+    "tickerLen": 98,
+    "statusLen": 46,
+    "fonts": "loaded",
+    "innerW": 1600,
+    "innerH": 1000
+  },
+  "daysLen": 3114,
+  "daysMs": 1,
+  "views": {
+    "workspace": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "title": "交易工作台",
+      "wsChildren": 5,
+      "canvases": 3,
+      "ink": [
+        {
+          "i": 0,
+          "w": 1029,
+          "h": 253,
+          "ink": 3955
+        },
+        {
+          "i": 1,
+          "w": 1029,
+          "h": 80,
+          "ink": 748
+        },
+        {
+          "i": 2,
+          "w": 1029,
+          "h": 80,
+          "ink": 270
+        }
+      ],
+      "blotterTabs": "◀|▶|回到今日|R12 净值|买入持有|vol_target|国债B&H|≡ 在思维链路查看 2026-09-23",
+      "hero": "⊞交易工作台Workspace查看日 2026-09-23 (今日)状态 熊市共识 —目标暴露 0%",
+      "decScope": "D-20260923-council · 今日",
+      "bodyLen": 47246,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\01-workspace.png"
+    },
+    "execution": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "hero": "⚔执行台Execution净值 ¥1,000,0001R 预算 ¥10,000 (1%)事前在险 0R / 顶 3R名义敞口 0%",
+      "unitInputs": [
+        {
+          "label": "现价",
+          "value": "4.59"
+        },
+        {
+          "label": "ATR(20)",
+          "value": "0.0623"
+        },
+        {
+          "label": "每点价值",
+          "value": "1"
+        },
+        {
+          "label": "风险预算 R",
+          "value": "10000"
+        },
+        {
+          "label": "止损 N×ATR",
+          "value": "2"
+        },
+        {
+          "label": "涨跌幅%",
+          "value": "10"
+        }
+      ],
+      "unitOut": "ATR 手数80,200 份名义 ¥368,118跌停限手(10%)21,700 份◀ 约束更紧·按此降仓合规下单21,700 份最坏亏损 ¥9,960 (=1.00R)✓ 合规：单笔风险锁在预算内（跌停最坏可成交下仍 ≤1R）",
+      "unitFlag": "✓ 合规：单笔风险锁在预算内（跌停最坏可成交下仍 ≤1R）",
+      "unitNote": "跌停价 4.131 · ATR 手数 54,400 份在跌停下真实亏 ¥24,970（超 1R）→ 取小降到手数 21,700 份，最坏亏 ¥9,960。约束来自 跌停（本例）。",
+      "ticket": [
+        {
+          "k": "1",
+          "pass": "true",
+          "mark": "✓"
+        },
+        {
+          "k": "2",
+          "pass": "true",
+          "mark": "✓"
+        },
+        {
+          "k": "3",
+          "pass": "true",
+          "mark": "✓"
+        },
+        {
+          "k": "4",
+          "pass": "false",
+          "mark": "✕"
+        },
+        {
+          "k": "5",
+          "pass": "true",
+          "mark": "✓"
+        },
+        {
+          "k": "6",
+          "pass": "true",
+          "mark": "✓"
+        }
+      ],
+      "verdict": "NO-GO · 有闸门未过（多为触发/跌停限仓），禁止开仓，等确认或降仓",
+      "rBars": 166,
+      "emptyStates": [
+        "当前无未平仓持仓（isolated 口径回放尾部已全部平仓）→ 阶梯图与分标的表为空，不编示例仓。"
+      ],
+      "ink": [
+        {
+          "i": 0,
+          "w": 300,
+          "h": 150,
+          "ink": 0
+        }
+      ],
+      "bodyLen": 1492,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\02-execution.png"
+    },
+    "performance": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "hero": "◎净值与绩效Backtest窗口 2014-02-10 → 2026-09-23交易日 3074基准 买入持有 buy_hold数据源 tx_fqkline_qfq",
+      "stratRows": 7,
+      "heatCells": 195,
+      "ink": [
+        {
+          "i": 0,
+          "w": 884,
+          "h": 300,
+          "ink": 386
+        },
+        {
+          "i": 1,
+          "w": 884,
+          "h": 80,
+          "ink": 599
+        }
+      ],
+      "bodyLen": 1613,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\03-performance.png"
+    },
+    "datasrc": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "hero": "▣数据源DataSource",
+      "rows": [
+        "运行模式真实数据 · 5 个面板为示意",
+        "行情来源tx_fqkline_qfq",
+        "复权口径前复权 (qfq)，股息已进价格不另加 (T2b)",
+        "数据窗口2014-02-10 ~ 2026-09-23 · 3074 交易日",
+        "契约版本1.1.0-console",
+        "生成的时刻2026-09-24T01:07:51.859Z",
+        "示意面板calib, gain, ablation, chain_sample, state_acceptance",
+        "回测台账fills_backfill.jsonl · 332 事件 · 重放可复算",
+        "免责模拟运行 · 非投资建议"
+      ],
+      "tag": "REAL_WITH_MOCK",
+      "bodyLen": 460,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\04-datasrc.png"
+    },
+    "council": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "hero": "✳推演图谱Council决策日 2026-09-23发言者 14 位状态 熊市共识 —",
+      "rows14": 14,
+      "svgCount": 0,
+      "bodyLen": 1122,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\05-council.png"
+    },
+    "chain": {
+      "contractRed": false,
+      "hero": "≡思维链路Chain of Thought决策日 2026-09-23轮数 1相位 7 段视图 树",
+      "phases": 7,
+      "phaseSums": [
+        "议题与数据快照",
+        "14 位发言",
+        "支持 0 · 反驳 0 对",
+        "0 项压检",
+        "收敛至 —",
+        "2 闸通过",
+        "D-20260923-council"
+      ],
+      "wfSegs": [
+        "议题—",
+        "发言—",
+        "质疑—",
+        "红队—",
+        "计票—",
+        "风控—",
+        "归档—"
+      ],
+      "wfCap": "契约未提供相位耗时（规则投票没有「耗时」概念）→ 按等宽画，7 个相位 · 悬停看全名 · 点击定位时间线",
+      "recStrip": "决策日2026-09-23状态熊市共识—均置信0.50目标仓位0%轮数1 轮总耗时—风控2 闸通过D-20260923-council",
+      "zeroSec": 0,
+      "ink": [
+        {
+          "i": 0,
+          "w": 1340,
+          "h": 259,
+          "ink": 0
+        }
+      ],
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\06-chain.png",
+      "listHead": "#相位类型时长摘要",
+      "listRows": 7,
+      "listFirstRow": "P01议题与数据快照（2026-09-23 · bear）议题—议题与数据快照",
+      "shotList": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\06b-chain-list.png",
+      "tableHead": "日期状态共识非零发言相位总耗时风控",
+      "tableFirstRow": "2026-09-23熊市—0—通过",
+      "shotTable": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\06c-chain-table.png"
+    },
+    "ledger": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "hero": "≣交易台账Ledger记录 332 条关联 decision → signal → order",
+      "rows": 332,
+      "bodyLen": 25040,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\07-ledger.png"
+    },
+    "risk": {
+      "click": "clicked",
+      "newErrors": 0,
+      "contractRed": false,
+      "hero": "⚑风控与元数据Risk & Meta标注天数 —人工一致率 —平均驻留 — 日翻转次数 —",
+      "gateRows": [
+        "回撤闸PASScur_dd=-9% · 阈值 -15%",
+        "波动闸PASSvol20_ann=0.0916 · 年内分位0% · 阈值90%"
+      ],
+      "honesty": 1,
+      "bodyLen": 1573,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\08-risk.png"
+    },
+    "lab": {
+      "contractRed": false,
+      "hero": "⚗研究实验室Research Lab消融口径 leave-one-out校准分位 —（未产出）轮数网格 —（未产出）",
+      "heat": {
+        "template": "70px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px 27px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 27px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.89062px 4.875px 4.89062px 4.89062px 4.875px",
+        "children": 1365,
+        "colored": 1260,
+        "coloredText": [
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@",
+          "@"
+        ],
+        "firstSixBg": [
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)"
+        ]
+      },
+      "heatNotes": [
+        "真数据（days[].views）：窗口内 2/90 天有非中性表态（2026-06-22、2026-07-17），其余各日 14 位大师全 flat —— 委员会在此窗口近乎全程弃权。"
+      ],
+      "emptyStates": [
+        "消融数据未产出（ablation 属 meta.mock_fields，与议会是否上线无关），不编数"
+      ],
+      "ink": [
+        {
+          "i": 0,
+          "w": 668,
+          "h": 300,
+          "ink": 0
+        },
+        {
+          "i": 1,
+          "w": 668,
+          "h": 300,
+          "ink": 0
+        }
+      ],
+      "bodyLen": 383,
+      "shot": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\09-lab.png"
+    }
+  },
+  "badTokens": {
+    "workspace": [],
+    "execution": [],
+    "performance": [],
+    "datasrc": [],
+    "council": [],
+    "chain": [],
+    "ledger": [],
+    "risk": [],
+    "lab": []
+  },
+  "tallShots": {
+    "workspace": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\tall-workspace.png",
+    "execution": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\tall-execution.png",
+    "datasrc": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\tall-datasrc.png",
+    "chain": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\tall-chain.png",
+    "risk": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\tall-risk.png",
+    "lab": "C:\\Users\\outlo\\AppData\\Local\\Temp\\mtq-verify\\shots\\tall-lab.png"
+  },
+  "tallLabHeat": 1260,
+  "consoleAll": [],
+  "consoleErrors": [],
+  "consoleWarns": [],
+  "exceptions": [],
+  "logErrors": [
+    {
+      "level": "error",
+      "source": "network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:8788/favicon.ico"
+    }
+  ],
+  "netFailed": []
+}

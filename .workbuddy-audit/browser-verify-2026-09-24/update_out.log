@@ -1,0 +1,22 @@
+  [update] sh510300_qfq: +6 行 (至 2026-09-23)
+  [update] sz159915_qfq: +6 行 (至 2026-09-23)
+  [update] sh510500_qfq: +6 行 (至 2026-09-23)
+  [update] sh518880_qfq: +6 行 (至 2026-09-23)
+  [update] sh511010_qfq: +6 行 (至 2026-09-23)
+  [update] sh510300_raw: +6 行 (至 2026-09-23)
+  [update] sh000300_raw: +6 行 (至 2026-09-23)
+  [update] sh510500_raw: +6 行 (至 2026-09-23)
+  [done] 更新 8 序列, stale 0, 漂移疑似 14, 日历 3334 天
+  [assert] 2024-10-01~07 不在日历: PASS
+[daily] alerts: 无触发
+[daily] 2026-09-23 gate_above=false pool=false pos=0 exp=0.0% gapR=0 stopR=0 GO=false action=HOLD_CASH
+  [fills] backfill done: 332 events (166 buys)
+  [replay] REPLAY-OK: fills=332 closed=166 pnl=805015.07
+  [shadow] [shadow] events=62 return=31.70% (12.3yr shadow)
+  [pools] [pools] strategies=3 active=1
+  [paper] [paper] fills=60 appended=0 -> C:\Users\outlo\Desktop\mt-quant-console\output\paper_ledger.jsonl
+  [council] [score] gurus=11 marks:717/0.541 keynes:761/0.485 taleb:80/0.5 natenberg:368/0.446 danbin:166/0.705 livermore:167/0.557 kullamagi:167/0.557 al_brooks:139/0.597 minervini:127/0.622 kaufman:98/0.643 chan:10/0.6
+  [exec] [build_execution] ticket q4 pass=false (闸门: 当前 5 标的均在 MA200 下方 → 预期 false)
+  [perf]   master_R72   ret=50.9% cagr=3.4% sharpe=1.39 mdd=-5.1%
+  [bundle] [build_bundle_real] core=691KB + days_lazy=773KB (D4 瘦身)
+  [yacangshi] [signal] date=2026-09-23 in_pool=false action=HOLD_CASH target_w=0

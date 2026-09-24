@@ -1,4 +1,6 @@
-/* 组合引擎（从 bt4 抽出供 report 复用）：多标的共享资金、逐日双口径在险 */
+/* 组合引擎（从 bt4 抽出供 report 复用）：多标的共享资金、逐日双口径在险
+ * ⚠ 复用警告(2026-09-24实证): gate仅ma200+slope有效, 其他值静默无闸门; don仅55/20有意义(其他静默落hh20);
+ * regimeExit/bt式end参数此处忽略(静默); trades无entry/dist/qty/in/out字段(对账需重放)。与bt行为差异见上, 勿当drop-in。 */
 const { PREP } = require("./bt.js");
 const COSTS = require("./costs.js");
 function gateFn(g) {

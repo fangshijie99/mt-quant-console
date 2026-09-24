@@ -1,7 +1,7 @@
 // paper_track_J.js — 右轨J组合纸面步进器 v1 (510300/159915/518880, 共享100万, 折算关)
 // 设计: 无状态(每次从起点全量重放, 确定性) + 幂等(按稳定id去重追加), 与 paper_track.js (单标的) 互补.
 // 复用: pf.js 的 PREP/COSTS 语义; loop 逐行镜像 pf() (don55/ma200+slope/m2/K3/risk1%/cap40%/折算关/费率/现金1%/T0同日/locked/吊灯).
-// 预期与 pf(keys, base关) 逐笔一致 (n=95/E0.735R/CAGR4.61%/DD-8.5%).
+// 基准与 pf(keys, base关) 逐笔一致 (n=95/E0.735R/CAGR4.61%/DD-8.5%); 现跑生产degrade档 (n=95/E0.784R/CAGR4.67%/DD-7.0%, 2026-09-24启用)。
 // P-3联动声明(2026-09-24已启用): 本步进器跑生产degrade档(-6%×0.5/-8%×0.25, 与pf同逻辑);
 // j_gate_eval偏离门以同degrade的dump为基准, 两边同基一致。
 // Ledger: 与 paper_track.js 共用 output/paper_ledger.jsonl (strategy 区分: paper_J vs paper_righttrack).

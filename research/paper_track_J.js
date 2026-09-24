@@ -72,7 +72,7 @@ for (let i = 0; i < idx.length; i++) {
       if (t0(k) && !lkE.down) {
         const st2 = pos[k].stop; let ex2 = null, why2 = null;
         if (b.o <= st2) { ex2 = b.o; why2 = "gap"; } else if (b.l <= st2) { ex2 = st2; why2 = "stop"; }
-        if (ex2 != null) { const px2 = ex2 * (1 - cfg.slip), net2 = pos[k].qty * px2 * (1 - cfg.fee); cash += net2; trades.push({ k, d, r: (net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee)) / (pos[k].qty * pos[k].dist), pnl: net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee), why: why2 }); delete pos[k]; }
+        if (ex2 != null) { const px2 = ex2 * (1 - cfg.slip), net2 = pos[k].qty * px2 * (1 - cfg.fee); cash += net2; fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: "paper_J", symbol: k + (k === "159915" ? ".SZ" : ".SH"), side: "sell", qty: pos[k].qty, price: +px2.toFixed(6), fee: +(pos[k].qty * px2 * cfg.fee).toFixed(2), id: "PAPER-J-" + d + "-" + k + "-sell-" + pos[k].qty }); trades.push({ k, d, r: (net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee)) / (pos[k].qty * pos[k].dist), pnl: net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee), why: why2 }); delete pos[k]; }
       }
     }
   }

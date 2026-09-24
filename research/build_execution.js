@@ -7,7 +7,7 @@ const real = JSON.parse(fs.readFileSync(path.join(DIR, "real.json"), "utf8"));
 const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
   .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
 
-const NAV = 1_000_000, R_UNIT = 10_000, R_CAP = 3;
+const NAV = 1_000_000, R_UNIT = 10_000, R_CAP = 6; // 账户总敞口硬顶=6R: 对齐§10/L1双口径≤6R + data.js mock(:400) + §6.3实测口径; 显示层(app.js)自动跟随ex.r_cap, 零逻辑消费者
 const COSTS = require("./costs.js");
 const FEE = COSTS.FEE, SLIP = COSTS.SLIP;
 

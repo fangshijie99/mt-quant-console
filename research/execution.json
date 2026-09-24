@@ -6,7 +6,7 @@
   },
   "nav": 1000000,
   "r_unit": 10000,
-  "r_cap": 3,
+  "r_cap": 6,
   "atr_etf": 0.0623,
   "atr_idx": 62.7494,
   "positions": [],

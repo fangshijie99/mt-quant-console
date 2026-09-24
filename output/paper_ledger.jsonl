@@ -244,3 +244,7 @@
 {"ts":"2026-07-02T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"159915.SZ","side":"sell","qty":72800,"price":4.043928,"fee":14.72,"id":"PAPER-J-2026-07-02-159915-sell-72800"}
 {"ts":"2026-08-25T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"518880.SH","side":"buy","qty":62000,"price":9.611803,"fee":29.8,"id":"PAPER-J-2026-08-25-518880-buy-62000"}
 {"ts":"2026-08-31T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"518880.SH","side":"sell","qty":62000,"price":9.15542,"fee":28.38,"id":"PAPER-J-2026-08-31-518880-sell-62000"}
+{"ts":"2019-06-26T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"518880.SH","side":"sell","qty":158400,"price":3.074078,"fee":24.35,"id":"PAPER-J-2019-06-26-518880-sell-158400"}
+{"ts":"2023-09-15T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"518880.SH","side":"sell","qty":126200,"price":4.594397,"fee":28.99,"id":"PAPER-J-2023-09-15-518880-sell-126200"}
+{"ts":"2025-04-23T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"518880.SH","side":"sell","qty":79000,"price":7.555473,"fee":29.84,"id":"PAPER-J-2025-04-23-518880-sell-79000"}
+{"ts":"2026-01-30T15:05:00+08:00","type":"fill","strategy":"paper_J","symbol":"518880.SH","side":"sell","qty":47800,"price":11.096211,"fee":26.52,"id":"PAPER-J-2026-01-30-518880-sell-47800"}

@@ -1,0 +1,33 @@
+name: Test-Fetch
+# 连通性探针：验证 GitHub runner 能否直连 gu.qq.com 行情源（与 update.js 同 URL/同 Referer）。
+# 手动触发：Actions 页选 Test-Fetch → Run workflow。不写盘、不提交、只回显。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/test-fetch.yml"
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: probe gu.qq klines
+        run: |
+          node -e "
+          const https = require('https');
+          const u = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh510300,day,2026-09-01,2026-09-24,800,qfq';
+          https.get(u, { headers: { Referer: 'https://gu.qq.com/' } }, r => {
+            let b = '';
+            r.on('data', d => b += d);
+            r.on('end', () => {
+              let rows = 0;
+              try { rows = (((JSON.parse(b).data || {}).sh510300 || {}).qfqday || []).length; } catch (e) {}
+              console.log('PROBE status=' + r.statusCode + ' bytes=' + b.length + ' rows=' + rows);
+              if (r.statusCode !== 200 || !rows) process.exit(1);
+            });
+          }).on('error', e => { console.error('PROBE-FAIL ' + e.message); process.exit(1); });
+          "

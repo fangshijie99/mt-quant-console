@@ -241,7 +241,10 @@ const ycInPool = yc ? yc.in_pool : inPool;
 const ycW = yc ? (yc.position.target_w || 0) : (inPool ? 0.30 : 0);
 // orders：压舱石只在周五动作且需在池 → 有真实待执行单才产，否则空数组（不编单）
 const paperOrders = [];
-if (yc && ycInPool && yc.action === "BUY_NEXT_MONDAY_OPEN") {
+// B7 回纸面压单(2026-09-24): execution.paper_mode.active 时压住 BUY 单(宪法连亏阈), 空数组+日志, 不编单.
+const paperMode = !!(execution.paper_mode && execution.paper_mode.active);
+if (paperMode) console.log("[build] 回纸面中(连亏" + execution.paper_mode.streak + "≥5) → paperOrders 压单");
+if (yc && ycInPool && yc.action === "BUY_NEXT_MONDAY_OPEN" && !paperMode) {
   const px = +yc.gate.close, dist = Math.max(2 * (yc.gate.atr14 || 0), COSTS.DIST_FLOOR * px);
   const qty = Math.floor((NAV_PAPER * ycW / Math.max(px, 1e-9)) / 100) * 100;
   paperOrders.push({ side: "buy", symbol: "510300.SH", qty, limit_price: +px.toFixed(3),

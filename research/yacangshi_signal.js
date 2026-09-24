@@ -2,11 +2,18 @@
 // T3: 持仓态（影子 presumed）＋ SELL_NEXT_MONDAY_OPEN ＋ 砍 mom20（154突破日100%恒真，死规则，保留为诊断字段）。
 // 诚实边界：无券商无成交，持仓为影子推演（presumed），只给 SELL 判据用，不记 pnl（台账的事）。
 // 状态文件默认 research/yacangshi_state.json（测试可用 YACANGSHI_STATE 注入临时路径）；无影子仓且无跳变时不落盘。
+// R2注记(2026-09-24): SELL动作为 NEXT_MONDAY（与回放次日离场语义分叉，维持现状见下）；
+// entry记周五收盘信号参考价（下周一开盘价周五不可知），执行价以回放为准；state超30日历日视为陈旧丢弃（STALE_DAYS）。
 const fs = require("fs"), path = require("path");
 const COSTS = require("./costs.js");
 const STATE_PATH = process.env.YACANGSHI_STATE || path.join(__dirname, "yacangshi_state.json");
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE_PATH, "utf8")); } catch (e) { return { position: null }; } }
-function validPos(p) { return p && isFinite(p.entry) && isFinite(p.stop) && isFinite(p.target_w) ? p : null; }
+function validPos(p, curD) {
+  if (!(p && isFinite(p.entry) && isFinite(p.stop) && isFinite(p.target_w))) return null;
+  // R2c: state日期新鲜度校验 — entry_date距今超STALE_DAYS日历日视为断跑陈旧，丢弃（防陈旧stop照用）
+  if (curD && p.entry_date && (Date.parse(curD) - Date.parse(p.entry_date)) / 86400000 > 30) return null;
+  return p;
+}
 function indicators(k) {
   const c = k.map(r => r.c);
   const ma200 = c.map((_, i) => i < 199 ? null : c.slice(i - 199, i + 1).reduce((a, b) => a + b, 0) / 200);
@@ -31,7 +38,7 @@ function computeSignal(k, state) {
   const inPool = gate.above && gate.slope_up;
   const sigDow = new Date(k[i].d + "T12:00:00").getDay();
   const stopDist = Math.max(2 * (gate.atr14 || 0), COSTS.DIST_FLOOR * gate.close);
-  const pos = validPos((state && state.position) || null);
+  const pos = validPos((state && state.position) || null, k[i].d);
   let action, note, targetW, stopPrice, nextState = state, touched = false;
   if (pos) {
     const stopHit = c[i] <= pos.stop;
@@ -51,7 +58,7 @@ function computeSignal(k, state) {
     targetW = inPool ? +(Math.min(0.30, 0.18 / Math.max(gate.vol20_ann, 0.05))).toFixed(3) : 0;
     stopPrice = inPool ? +(gate.close - stopDist).toFixed(3) : null;
     if (inPool && sigDow === 5) {
-      action = "BUY_NEXT_MONDAY_OPEN"; note = "开影子仓（周五触发，presumed下周一开盘成交）";
+      action = "BUY_NEXT_MONDAY_OPEN"; note = "开影子仓（周五触发，presumed下周一开盘成交；entry记周五收盘信号参考价，执行价以回放为准）";
       nextState = { position: { entry: gate.close, atr_at_entry: gate.atr14, stop: stopPrice, entry_date: k[i].d, target_w: targetW, presumed: true } };
       touched = true;
     } else {

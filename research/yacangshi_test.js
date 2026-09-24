@@ -24,10 +24,10 @@ const s2 = mod.computeSignal(up2, s1.nextState);
 ok("S2-HOLD", s2.card.action === "HOLD_POSITION" && s2.touched === false);
 // S3: 下降尾 + 手工仓（未触止损）→ SELL（破MA200）
 const dn = bars(260, i => +(10 - i * 0.0154).toFixed(3));
-const s3 = mod.computeSignal(dn, { position: { entry: 6.05, atr_at_entry: 0.05, stop: 5.8, entry_date: "2024-01-01", target_w: 0.3, presumed: true } });
+const s3 = mod.computeSignal(dn, { position: { entry: 6.05, atr_at_entry: 0.05, stop: 5.8, entry_date: "2024-09-01", target_w: 0.3, presumed: true } });
 ok("S3-SELL-ma", s3.card.action === "SELL_NEXT_MONDAY_OPEN" && s3.nextState.last_exit.reason === "ma");
 // S4: 缺口穿止损 → SELL（触止损）
-const s4 = mod.computeSignal(dn, { position: { entry: 6.5, atr_at_entry: 0.05, stop: 6.6, entry_date: "2024-01-01", target_w: 0.3, presumed: true } });
+const s4 = mod.computeSignal(dn, { position: { entry: 6.5, atr_at_entry: 0.05, stop: 6.6, entry_date: "2024-09-01", target_w: 0.3, presumed: true } });
 ok("S4-SELL-stop", s4.card.action === "SELL_NEXT_MONDAY_OPEN" && /stop/.test(s4.nextState.last_exit.reason));
 // S5: 真实数据空仓 → HOLD_CASH（与已提交输出一致）
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
@@ -37,4 +37,7 @@ ok("S5-INVARIANT", s5.card.action === "HOLD_CASH" && s5.card.action === committe
 // S6: 脏持仓（手改坏）按空仓处理，不崩
 const s6 = mod.computeSignal(up, { position: { entry: "xx", stop: null, target_w: NaN } });
 ok("S6-CORRUPT", s6.card.action === "BUY_NEXT_MONDAY_OPEN" && s6.nextState.position && s6.nextState.position.presumed === true);
+// S7: 陈旧持仓（entry_date超30日历日）按空仓处理 → 周五在池重开BUY，不崩不沿用陈旧stop
+const s7 = mod.computeSignal(up, { position: { entry: 8.0, atr_at_entry: 0.05, stop: 7.0, entry_date: "2020-01-01", target_w: 0.3, presumed: true } });
+ok("S7-STALE", s7.card.action === "BUY_NEXT_MONDAY_OPEN" && s7.nextState.position && s7.nextState.position.entry_date !== "2020-01-01");
 console.log("ALL-PASS " + n);

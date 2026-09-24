@@ -5,13 +5,13 @@
 // 输出: stdout + JSON(--out, 默认TEMP, 不进repo)
 // 用法: node research/paper_track_J.js --out - --dump <TMP/dump.json>
 //       node research/j_gate_eval.js --ledger output/paper_ledger.jsonl --dump <TMP/dump.json> [--out PATH]
-const fs = require("fs"), path = require("path");
+const fs = require("fs"), os = require("os"), path = require("path");
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, "")] = process.argv[i + 1];
 const LEDGER = args.ledger || path.join(__dirname, "..", "output", "paper_ledger.jsonl");
 const DUMP = args.dump;
 const EXEC = args.exec || path.join(__dirname, "execution.json");
-const OUT = args.out || "C:\\Users\\outlo\\AppData\\Local\\Temp\\opencode\\j_gate_eval.json";
+const OUT = args.out || path.join(os.tmpdir(), "j_gate_eval.json");
 if (!DUMP) { console.error("need --dump <paper_track_J dump>"); process.exit(1); }
 const dump = JSON.parse(fs.readFileSync(DUMP, "utf8"));
 const engFills = dump.fills, engTrades = dump.trades;

@@ -2334,7 +2334,7 @@
       val: () => { const d = latestDay(); return d && ("最新 " + d.date + " = " + (d.consensus == null ? "—（无净共识数据）" : fmtC(d.consensus)) + "（" + (STATE_CN[d.state] || d.state) + "）"); } },
     { keys: ["p_up", "p↑", "看涨倾向", "上涨概率"], name: "看涨倾向 p_up",
       text: "单个大师认为“上涨”的概率（0~1，0.5=中性）。契约里 p_up ≈ 0.5 + 共识×0.3 + 噪声，天然围绕 0.5 波动、区分度不大——这也是推演图谱用“置信度”画条长、而非用 p_up 的原因。",
-      val: () => { const v = (latestDay()?.views || [])[0]; return v && ("示例 " + firstName(v.guru) + " = " + (+v.p_up).toFixed(2)); } },
+      val: () => { const v = (latestDay()?.views || [])[0]; return v && ("示例 " + firstName(v.guru) + " = " + (v.p_up == null ? "—" : (+v.p_up).toFixed(2))); } },
     { keys: ["权重", "贡献度", "贡献", "weight"], name: "权重 / 贡献度",
       text: "weight = 立场方向 × 置信度：看多为 +conf、看空为 −conf、中性为 0。某大师“对共识的贡献”= 其 |权重| 占当日所有 |权重| 之和的比例，代表它对最终共识的影响力。",
       val: () => null },

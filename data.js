@@ -397,7 +397,9 @@
   // =================================================================
   const NAV = 1_000_000;          // 名义净值（mock）
   const R_UNIT = NAV * 0.01;      // 1R = 1% 净值风险预算
-  const R_CAP = 6;                // 账户总敞口硬顶 = 6R（=6%）
+  const R_CAP = 8;                // mock 值：镜像真实接口。真实口径见 research/build_execution.js
+                                  //（硬顶=8R，依据 exec_policy.json 2026-09-23 重议结论；6R 是目标/缩量线）
+                                  // ⚠ 本文件 DEPRECATED，数字不构成权威 —— 勿引它当政策证据。
   // 价格波动代理 ATR：20 日收益率标准差 ×现价×1.6（把日σ放大为近似日波幅）
   function atrVol(a, i, n = 20) {
     let sum = 0, sum2 = 0, m = 0;

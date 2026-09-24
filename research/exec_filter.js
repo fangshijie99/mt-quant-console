@@ -42,7 +42,10 @@ function dualCaliber(positions, nav, rUnit) {
   const expPct = nom / nav;
   return { nominal: nom, expPct: +expPct.toFixed(4), gapR: +gapR.toFixed(2), stopR: +stopR.toFixed(2) };
 }
-// 硬顶：总名义<=60%，gapR<=6，stopR<=6，超了等比缩量，不改方向
+// 缩量线（**不是硬顶**）：总名义<=60%，gapR<=6，stopR<=6，超了等比缩量，不改方向
+// ⚠ 术语澄清（2026-09-24）：6R 是【目标/缩量线】（本文件 + pools.json 晋升门「超6R天数==0」）；
+//   8R 才是【硬顶】（强制空仓复核线，见 exec_policy.json 重议结论 + STRATEGY.md:298）。
+//   两者动作不同（缩量 vs 空仓），不是同一个阈值，勿混。
 function enforceCaps(positions, nav, rUnit, opt) {
   const o = Object.assign({ nomCap: 0.60, rCap: 6 }, opt || {});
   let cur = positions.map(p => Object.assign({}, p));

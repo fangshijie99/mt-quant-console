@@ -90,7 +90,7 @@ console.log("paper-J " + FROM + "~now n=" + trades.length + " E=" + E.toFixed(3)
   "% vol=" + (s.vol * 100).toFixed(1) + "% Sh=" + s.sharpe.toFixed(2) +
   " gapMax=" + s.gapMax.toFixed(1) + "R stopMax=" + s.stopMax.toFixed(1) + "R");
 if (trades.length) { const t0 = trades[0]; console.log("first: " + t0.k + " in-want? out=" + t0.d + " R=" + t0.r.toFixed(2) + " why=" + t0.why); }
-if (DUMP) fs.writeFileSync(DUMP, JSON.stringify(trades));
+if (DUMP) fs.writeFileSync(DUMP, JSON.stringify({ trades, fills }));
 if (OUT !== "-") {
   let have = {};
   try { for (const l of fs.readFileSync(OUT, "utf8").split("\n")) { if (!l.trim()) continue; try { have[JSON.parse(l).id] = 1; } catch (e) {} } } catch (e) {}

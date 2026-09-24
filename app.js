@@ -1314,6 +1314,7 @@
     let csDay = dayList[0] || {};
     let cs = Object.assign({}, csDay.chain || B.chain_sample || {});
     for (const kk of ["consensus", "consensus_track"]) if (cs[kk] == null && csDay[kk] != null) cs[kk] = csDay[kk];
+    const mrd0 = csDay.minority_report; if (cs.minority_report == null && mrd0 != null && mrd0.guru && mrd0.conf != null) cs.minority_report = mrd0;
     let mode = "tree";
     let treePhases = [];
 
@@ -1610,6 +1611,7 @@
       cs = Object.assign({}, d.chain || {});
       if (cs.consensus == null && d.consensus != null) cs.consensus = d.consensus;
       if (cs.consensus_track == null && d.consensus_track != null) cs.consensus_track = d.consensus_track;
+      const mrd = d.minority_report; if (cs.minority_report == null && mrd != null && mrd.guru && mrd.conf != null) cs.minority_report = mrd;
       setHeroMeta(hero, [["决策日", cs.date || d.date], ["轮数", cs.rounds == null ? "—" : cs.rounds], ["相位", (cs.phases || []).length + " 段"], ["视图", { tree: "树", list: "列表", table: "表格" }[mode]]]);
       renderRecordStrip();
       renderWaterfall();
@@ -2501,9 +2503,11 @@
   }
   function posParts(q) {
     const pd = B.paper_day; if (!pd) return null;
+    const dy = (B.days || []).find(d => d.date === pd.date) || {};
+    const rh = pd.risk_halt ?? dy.risk_halt;
     const lg = B.ledger || []; const filled = lg.filter(r => r.status === "filled").length, rej = lg.filter(r => r.status === "rejected").length;
     const parts = [{ t: "h", v: "最新决策卡 · " + pd.date },
-      { t: "kv", rows: [["目标仓位", pd.position?.target_w == null ? "—" : Math.round(+pd.position.target_w * 100) + "%"], ["共识", pd.consensus == null ? "—" : fmtC(pd.consensus)], ["市场状态", STATE_CN[pd.state] || pd.state || "—"], ["风险 halt", pd.risk_halt == null ? "—" : pd.risk_halt ? "是" : "否"]] }];
+      { t: "kv", rows: [["目标仓位", pd.position?.target_w == null ? "—" : Math.round(+pd.position.target_w * 100) + "%"], ["共识", dy.consensus == null ? "—" : fmtC(dy.consensus)], ["市场状态", STATE_CN[dy.state] || dy.state || "—"], ["风险 halt", rh == null ? "—" : rh ? "是" : "否"]] }];
     if (pd.orders && pd.orders.length) {
       parts.push({ t: "p", v: "挂单 " + pd.orders.length + " 笔：" });
       pd.orders.forEach(o => parts.push({ t: "card", title: (o.side === "buy" ? "买入 " : o.side === "sell" ? "卖出 " : o.side + " ") + o.symbol, tag: "× " + o.qty + " @ " + o.limit_price, detail: o.note || "", src: "paper_day.orders" }));

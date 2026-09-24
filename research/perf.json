@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-09-23",
-    "trading_days": 3074,
+    "end": "2026-09-24",
+    "trading_days": 3075,
     "window_note": "12.6yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,9 +16,9 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 2.1224,
-      "cagr": 0.0944,
-      "sharpe": 0.476,
+      "ret": 2.0714,
+      "cagr": 0.093,
+      "sharpe": 0.471,
       "mdd": -0.5297,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -31,7 +31,7 @@
     "ma_cross": {
       "ret": 1.4546,
       "cagr": 0.0738,
-      "sharpe": 0.478,
+      "sharpe": 0.477,
       "mdd": -0.3998,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -43,7 +43,7 @@
     },
     "momentum20": {
       "ret": 1.6262,
-      "cagr": 0.0796,
+      "cagr": 0.0795,
       "sharpe": 0.524,
       "mdd": -0.3397,
       "calmar": 0.23,
@@ -55,9 +55,9 @@
       "turnover": 12.84
     },
     "vol_target": {
-      "ret": 1.7849,
-      "cagr": 0.0846,
-      "sharpe": 0.556,
+      "ret": 1.7394,
+      "cagr": 0.0832,
+      "sharpe": 0.548,
       "mdd": -0.4423,
       "calmar": 0.19,
       "rolling_3y_worst": {
@@ -78,7 +78,7 @@
         "start": "2015-05-27",
         "end": "2018-05-28"
       },
-      "turnover": 2.28,
+      "turnover": 2.27,
       "_map": "右轨三标的等权(压舱石卫星替身)"
     },
     "master_R1": {

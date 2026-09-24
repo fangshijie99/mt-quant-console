@@ -29,20 +29,20 @@
     "hit_rate": 0.557,
     "avg_conf": 0.65
   },
-  "kullamagi": {
-    "n": 167,
-    "hit_rate": 0.557,
-    "avg_conf": 0.6
-  },
   "al_brooks": {
-    "n": 139,
-    "hit_rate": 0.597,
+    "n": 110,
+    "hit_rate": 0.582,
     "avg_conf": 0.6
   },
   "minervini": {
     "n": 127,
     "hit_rate": 0.622,
     "avg_conf": 0.7
+  },
+  "kullamagi": {
+    "n": 127,
+    "hit_rate": 0.622,
+    "avg_conf": 0.6
   },
   "kaufman": {
     "n": 98,

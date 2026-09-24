@@ -60,6 +60,11 @@ function bt(key, cfg) {
   const start = X.d.findIndex(d => d >= (cfg.start || "2014-01-02"));
   const ei = cfg.end ? X.d.findIndex(d => d > cfg.end) : -1;
   const stop0 = ei < 0 ? X.n : ei;
+  // P-3 机械降档(默认关): cfg.degrade={tiers:[{dd:-0.06,mult:0.5},{dd:-0.08,mult:0.25}],recoverDays:20}
+  // 口径=本账户净值回撤(单标的宇宙; 组合宇宙见pf.js)。latch取最深档; 连续recoverDays天无新增触发→tier清零
+  // 并以当前净值为新peak(防flap: 全程峰值不rebase会在恢复次日立刻重触发)。dg=null时数学恒等(零diff)。
+  const dg = cfg.degrade || null;
+  let dgPeak = -1e18, dgTier = 0, dgClean = 0, dgPrevV = null;
   for (let i = Math.max(start, 260); i < stop0; i++) {
     if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
     const closePos = (exitAt, why) => {
@@ -88,16 +93,27 @@ function bt(key, cfg) {
       }
     }
     const j = i - 1;
+    let tierMult = 1;
+    if (dg && dgPrevV != null) {
+      if (dgPrevV > dgPeak) dgPeak = dgPrevV;
+      const hit = dg.tiers.filter(t => dgPrevV / dgPeak - 1 <= t.dd).length;
+      // 注意: 恢复/rebase 只在已latch(tier>0)时计数 —— tier==0 时 peak 永不 rebase(全程峰值),
+      // 否则横盘缓跌会把 peak 一路拖低, 深坑相对新 peak 变浅, tier 永不点火(2026-09-24 实测抓到此 Bug)。
+      if (hit > 0) { dgTier = Math.max(dgTier, hit); dgClean = 0; }
+      else if (dgTier > 0 && ++dgClean >= (dg.recoverDays || 20)) { dgTier = 0; dgPeak = dgPrevV; dgClean = 0; }
+      tierMult = dgTier === 0 ? 1 : dg.tiers[dgTier - 1].mult;
+    }
     const t0sym = COSTS.T0.indexOf(key) >= 0;
     const limD = COSTS.limitFor(key, X.d[i]);
     const lkE = COSTS.locked(X.o[i], X.h[i], X.l[i], X.c[i - 1], limD);
     if (!pos && !lkE.up && hh[j] != null && X.atr20[j] != null && X.c[j] >= hh[j] && gate(X, j)) {
       const eqv = cash, dist = cfg.m * X.atr20[j];
+      const teqv = eqv * tierMult;                           // P-3: 降档只缩新开仓资金, dist/R口径不动
       const z = cfg.zisuan === true ? "always" : cfg.zisuan;
       let sd = dist;                                     // sizing 用的风险距离
       if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, limD * X.o[i]);
-      let qty = Math.floor((eqv * cfg.risk / sd) / 100) * 100;
-      qty = Math.min(qty, Math.floor((eqv * cfg.cap / X.o[i]) / 100) * 100);
+      let qty = Math.floor((teqv * cfg.risk / sd) / 100) * 100;
+      qty = Math.min(qty, Math.floor((teqv * cfg.cap / X.o[i]) / 100) * 100);
       const entry = X.o[i] * (1 + slip), cost = qty * entry * (1 + fee);
       if (qty >= 100 && cost <= cash) {
         cash -= cost;
@@ -109,7 +125,9 @@ function bt(key, cfg) {
       }
     }
     const v = cash + (pos ? pos.qty * X.c[i] : 0);
-    eq.push({ d: X.d[i], v, exp: pos ? pos.qty * X.c[i] / v : 0 });
+    const ev = { d: X.d[i], v, exp: pos ? pos.qty * X.c[i] / v : 0 };
+    if (dg) ev.tier = dgTier;
+    eq.push(ev); dgPrevV = v;
   }
   return { trades, eq };
 }

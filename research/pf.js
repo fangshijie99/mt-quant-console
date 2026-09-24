@@ -11,6 +11,11 @@ function pf(keys, cfg) {
   const maps = keys.map(k => new Map(PREP[k].rows.map(r => [r.d, r])));
   const dpos = keys.map(k => new Map(PREP[k].d.map((d, i) => [d, i])));
   let cash = 1e6; const pos = {}; const trades = [], eq = [];
+  // P-3 机械降档(默认关): cfg.degrade={tiers:[{dd:-0.06,mult:0.5},{dd:-0.08,mult:0.25}],recoverDays:20}
+  // 口径=组合净值回撤(shared-1M)。latch取最深; 连续recoverDays天无新增触发→tier清零并rebase peak(防flap)。
+  // dg=null时数学恒等(零diff)。单标的宇宙见bt.js。
+  const dg = cfg.degrade || null;
+  let dgPeak = -1e18, dgTier = 0, dgClean = 0, dgPrevV = null;
   for (let i = 0; i < idx.length; i++) {
     const d = idx[i];
     if (d < (cfg.start || "2014-06-03")) continue;
@@ -32,6 +37,15 @@ function pf(keys, cfg) {
         if (X.atr22[jc] != null) p.stop = Math.max(p.stop, p.hi - cfg.K * X.atr22[jc]);
       }
     }
+    let tierMult = 1;
+    if (dg && dgPrevV != null) {
+      if (dgPrevV > dgPeak) dgPeak = dgPrevV;
+      const hit = dg.tiers.filter(t => dgPrevV / dgPeak - 1 <= t.dd).length;
+      // 恢复/rebase 只在已latch(tier>0)时计数(否则缓跌拖低peak致tier永哑火, 见bt.js同位注释)。
+      if (hit > 0) { dgTier = Math.max(dgTier, hit); dgClean = 0; }
+      else if (dgTier > 0 && ++dgClean >= (dg.recoverDays || 20)) { dgTier = 0; dgPeak = dgPrevV; dgClean = 0; }
+      tierMult = dgTier === 0 ? 1 : dg.tiers[dgTier - 1].mult;
+    }
     for (let m = 0; m < keys.length; m++) {
       const k = keys[m], X = PREP[k], b = bars[m]; if (!b || pos[k]) continue;
       const j = dpos[m].get(d) - 1; if (j < 260) continue;
@@ -39,12 +53,13 @@ function pf(keys, cfg) {
       const hh = cfg.don === 55 ? X.hh55 : X.hh20;
       if (hh[j] == null || X.atr20[j] == null || X.c[j] < hh[j] || !G(X, j) || lkE.up) continue;
       const eqv = cash + Object.keys(pos).reduce((a, kk) => { const bb = maps[keys.indexOf(kk)].get(d); return a + pos[kk].qty * (bb ? bb.c : pos[kk].entry); }, 0);
+      const teqv = eqv * tierMult;                           // P-3: 降档只缩新开仓资金, dist/R口径不动
       const dist = cfg.m * X.atr20[j];
       const z = cfg.zisuan === true ? "always" : cfg.zisuan;
       let sd = dist;
       if (z === "always" || (z === "cond" && dist / X.c[j] >= (cfg.condTh || 0.08))) sd = Math.max(sd, COSTS.limitFor(k, d) * b.o);
-      let qty = Math.floor((eqv * cfg.risk / sd) / 100) * 100;
-      qty = Math.min(qty, Math.floor((eqv * cfg.cap / b.o) / 100) * 100);
+      let qty = Math.floor((teqv * cfg.risk / sd) / 100) * 100;
+      qty = Math.min(qty, Math.floor((teqv * cfg.cap / b.o) / 100) * 100);
       const entry = b.o * (1 + cfg.slip), cost = qty * entry * (1 + cfg.fee);
       if (qty >= 100 && cost <= cash) {
         cash -= cost; pos[k] = { qty, entry, dist, stop: entry - dist, hi: X.c[j + 1] };
@@ -61,6 +76,8 @@ function pf(keys, cfg) {
       mv += p.qty * px; gapR += p.qty * px * COSTS.limitFor(kk, d) / 1e6 * 100; stopR += Math.max(0, p.qty * (px - p.stop)) / 1e6 * 100;
     }
     eq.push({ d, v: cash + mv, exp: mv / (cash + mv), gapR, stopR });
+    if (dg) eq[eq.length - 1].tier = dgTier;
+    dgPrevV = cash + mv;
   }
   return { trades, eq };
 }

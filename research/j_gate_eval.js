@@ -31,6 +31,19 @@ for (const [id, e] of engById) {
 }
 for (const id of ledById.keys()) if (!engById.has(id)) extra++;
 const devRate = (miss + extra + mismatch) / Math.max(1, engFills.length);
+// E(R)直连: ledger卖单按(标的,时间序)与引擎trades 1:1配对取R(每trade恒对应一次整仓卖出); 数量不对等则parity失败
+const symOf = s => s.replace(/\.SH$|\.SZ$/, "");
+const engBySym = {}, ledSellBySym = {};
+for (const t of engTrades) (engBySym[t.k] = engBySym[t.k] || []).push(t);
+for (const f of ledFills.filter(f => f.side === "sell")) (ledSellBySym[symOf(f.symbol)] = ledSellBySym[symOf(f.symbol)] || []).push(f);
+let parityOK = true; const fwdR = [];
+for (const sym in engBySym) {
+  const et = engBySym[sym].sort((a, b) => a.d < b.d ? -1 : 1);
+  const ls = (ledSellBySym[sym] || []).sort((a, b) => a.ts < b.ts ? -1 : 1);
+  if (et.length !== ls.length) { parityOK = false; continue; }
+  for (let i = 0; i < et.length; i++) if (ls[i].ts.slice(0, 10) > dataEnd) fwdR.push(et[i].r);
+}
+const fwdE = fwdR.length ? fwdR.reduce((a, b) => a + b, 0) / fwdR.length : null;
 // 前瞻¥pnl(FIFO按标的配对, 全额平仓假设: ledger卖单恒为整仓)
 const fwdBySym = {};
 for (const f of fwd) (fwdBySym[f.symbol] = fwdBySym[f.symbol] || []).push(f);
@@ -57,17 +70,18 @@ const weekTrip = (bk.week_move ?? 0) <= (bk.week_limit ?? -0.06);
 const noBreaker = !dayTrip && !weekTrip;
 // 流程符合率(id唯一 + 数量一致)
 const ids = ledFills.map(f => f.id);
-const compliant = ids.length === new Set(ids).size && ledFills.length === engFills.length;
+const compliant = ids.length === new Set(ids).size && ledFills.length === engFills.length && parityOK;
 const gates = [
   { k: "前瞻≥6个月(≥122交易日)", v: fwdDays + "天", pass: fwdDays >= 122 },
-  { k: "E>0(前瞻已实现¥>0)", v: fwdRounds + "轮/¥" + fwdPnl.toFixed(0), pass: fwdRounds > 0 && fwdPnl > 0, note: "R口径E待dist接入, v1用¥代理" },
+  { k: "E>0(前瞻R直连)", v: fwdR.length + "轮/E=" + (fwdE == null ? "—" : fwdE.toFixed(3) + "R") + "/¥" + fwdPnl.toFixed(0), pass: fwdR.length > 0 && fwdE > 0, note: "卖单按(标的,时间序)join引擎trades取R" },
   { k: "跟踪偏离≤3%", v: (devRate * 100).toFixed(2) + "%(miss" + miss + "/extra" + extra + "/mm" + mismatch + ")", pass: devRate <= 0.03 },
   { k: "无熔断", v: "day" + bk.day_move + "/week" + bk.week_move + "/连亏" + bk.losing_streak, pass: noBreaker },
   { k: "流程符合率100%", v: "id唯一+" + ledFills.length + "==" + engFills.length, pass: compliant },
 ];
 const engE = engTrades.reduce((a, t) => a + t.r, 0) / Math.max(1, engTrades.length);
 const out = { data_end: dataEnd, backfill_fills: back.length, forward_fills: fwd.length, forward_days: fwdDays,
-  forward_rounds: fwdRounds, forward_pnl_yuan: +fwdPnl.toFixed(2), engine_E_R: +engE.toFixed(3),
+  forward_rounds: fwdRounds, forward_pnl_yuan: +fwdPnl.toFixed(2), forward_E_R: fwdE == null ? null : +fwdE.toFixed(3),
+  parity_ok: parityOK, engine_E_R: +engE.toFixed(3),
   dev_rate: +devRate.toFixed(4), gates, all_pass: gates.every(g => g.pass) };
 console.log("[j-gate] data_end=" + dataEnd + " backfill=" + back.length + " forward=" + fwd.length + "(" + fwdDays + "天)" +
   " fwdRounds=" + fwdRounds + " pnl=¥" + fwdPnl.toFixed(0) + " dev=" + (devRate * 100).toFixed(2) + "%" +

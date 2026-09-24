@@ -1,8 +1,9 @@
 // council_vote.js — STEP8a选票引擎：14卡规则谓词（纯函数）＋全历史回放 → research/votes.jsonl
 // 诚实边界：谓词傻大白，只吃OHLCV派生（复用bt.js PREP）；flat=不下注（沿用mock的nonzero过滤语义）；
 // 校准跑出啥就是啥，禁拟合； الثلاث trend簇（minervini/livermore/kullamagi/brooks）预期高度相关，不装独立。
-// 消费清单(2026-09-24实证, masters/*.json decision_inputs对照): 真消费=收盘/MA200/斜率/Don55/mom20/ER/244日高/高低/滞后收盘;
-// 装饰性(卡面有、引擎不用)=vol20_ann/ATR系/成交量/实体/上影/宏观/财报/分型等；硬编码flat=dalio/bogle/steenbarger;
+// 消费清单(2026-09-24实证+重建, masters/*.json decision_inputs对照): 真消费=收盘/MA200/斜率/Don55/mom20/ER/244日高/高低开/滞后收盘/实体影线/ATR20代理;
+// minervini+KULLAMAGI/BROOKS已按卡面规则补齐(mom20门/MA向上/实体影线0.3ATR, ATR用atr20代理); 装饰性(卡面有、引擎不用)=vol20_ann/成交量/宏观/财报/分型等;
+// 硬编码flat=dalio/bogle/steenbarger(T3测试锁定, 不动);
 // livermore/kullamagi谓词全同(伪独立); quorum<2/权重硬编码/无分裂阈值(见dayConsensus)。合力输出仅展示+影子，不驱动仓位。
 const fs = require("fs"), path = require("path");
 const B = require("./bt.js");
@@ -26,10 +27,10 @@ const above = i => X.ma200[i] != null && X.c[i] > X.ma200[i];
 const slopeUp = i => X.ma200[i] != null && X.slope200[i] != null && X.slope200[i] > 0;
 const breakout = i => X.hh55[i] != null && X.c[i] >= X.hh55[i];
 const CARDS = [
-  { id: "minervini", vote: i => (above(i) && slopeUp(i) && breakout(i)) ? L("long", 0.70, "breakout+gate") : FLAT("pool-off") },
+  { id: "minervini", vote: i => (above(i) && slopeUp(i) && X.mom20[i] != null && X.mom20[i] > 0 && breakout(i)) ? L("long", 0.70, "breakout+gate+mom") : FLAT("pool-off") },
   { id: "livermore", vote: i => breakout(i) ? L("long", 0.65, "key-point") : FLAT("no-point") },
-  { id: "kullamagi", vote: i => breakout(i) ? L("long", 0.60, "breakout-hold") : FLAT("no-break") },
-  { id: "al_brooks", vote: i => { if (!breakout(i)) return FLAT("no-break"); const r = X.h[i], l = X.l[i], loc = (r > l) ? (X.c[i] - l) / (r - l) : 0; return loc > 0.6 ? L("long", 0.60, "breakout+location") : FLAT("upper-shadow"); } },
+  { id: "kullamagi", vote: i => (breakout(i) && slopeUp(i)) ? L("long", 0.60, "breakout+ma-up") : FLAT("no-break") },
+  { id: "al_brooks", vote: i => { if (!breakout(i)) return FLAT("no-break"); const r = X.h[i], l = X.l[i], a = X.atr20[i] || 0; const entity = Math.abs(X.c[i] - X.o[i]), upper = r - Math.max(X.c[i], X.o[i]); return (entity > 0.3 * a && upper < 0.3 * Math.max(entity, 1e-9)) ? L("long", 0.60, "breakout+body") : FLAT("upper-shadow"); } },
   { id: "kaufman", vote: i => { if (C.er[i] == null || C.er[i] <= 0.3) return FLAT("choppy"); return (above(i) && slopeUp(i) && breakout(i)) ? L("long", 0.60, "efficient-trend") : FLAT("no-setup"); } },
   { id: "marks", vote: i => { if (X.ma200[i] == null) return FLAT("no-ma"); const ext = X.c[i] / X.ma200[i] - 1; if (ext > 0.30) return FLAT("refuse-chase"); const dd = X.c[i] / C.hi[i] - 1; return dd < -0.20 ? L("long", 0.55, "fear-value") : FLAT("mid-pendulum"); } },
   { id: "dalio", vote: () => FLAT("macro-sets-caps") },

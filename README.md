@@ -36,15 +36,15 @@ mt-quant-console/
 
 `.ws` 网格：左栏占两行（上=图、下=账本），右栏决策列纵向合并。**决策列宽 / 图-账本行高可拖拽**（`.gut` 分隔栏，尺寸持久化）；窄屏（<1180px）自动收单列、隐藏分隔栏。**只画 bundle 支持的真图**，不伪造 K 线或盘口深度：
 
-- **决策日 / 市场状态游标（`.scrub`）**：主屏不再钉死"今天"。用 `◀ / ▶`、日期下拉、或键盘 `j/k`、或**直接点击图表**沿 90 个真实决策日巡航；被选中的决策日以一条**常驻 accent 竖线**标在三条 strip 上，决策列整块随之重绘（表头 chip 在"· 今日 / · 查看"间切换，历史日改展示该日 `decision_id`/轮数/参与数/共识→暴露，而非今日委托）。**这不是把市场改成某种状态**，而是诚实浏览每一天**真实标注**的 regime/共识/仓位。
+- **决策日 / 市场状态游标（`.scrub`）**：主屏不再钉死"今天"。用 `◀ / ▶`、日期下拉、或键盘 `j/k`、或**直接点击图表**沿全部 3114 个决策日巡航；被选中的决策日以一条**常驻 accent 竖线**标在三条 strip 上，决策列整块随之重绘（表头 chip 在"· 今日 / · 查看"间切换，历史日改展示该日 `decision_id`/轮数/参与数/共识→暴露 —— 这些字段**当前未产出**，故历史日实际显示 `—`，而非今日委托）。**这不是把市场改成某种状态**，而是诚实浏览每一天**真实标注**的 regime（共识/仓位仅尾部有值）。
 - **价格区（area-chart）**
   - R12 净值折线（`curves.master_R12`）+ 可切换基准/消融曲线（buy_hold / vol_target / R72 …）。
-  - **regime 背景带**：`states.states`（与净值同一 504 日 x 轴）按四态渲成纵向色带，用**固定** regime 色（`--bull/bear/range/crisis`），低透明度铺在网格下。
+  - **regime 背景带**：`states.states`（与净值同一 x 轴）按四态渲成纵向色带，用**固定** regime 色（`--bull/bear/range/crisis`），低透明度铺在网格下。
   - **成交标记**：`ledger` 中已成交委托按其日期落在净值线上的买(▲)/卖(▼)三角，色随方向开关；**点击标记**即把游标移到该成交决策日。
-  - **回撤带 underwater** + **目标仓位带**：各自一条独立小 strip（`.uw`）；仓位带只覆盖近 90 决策日（契约里 `position_w` 仅这 90 天有值，其余留空）。
+  - **回撤带 underwater** + **目标仓位带**：各自一条独立小 strip（`.uw`）；仓位带读 `position_w`，**该字段当前 0/3114 全覆盖（未产出）**，故仓位带实际为空 —— 不编数。
   - **三 strip 十字联动**：净值/回撤/仓位共用同一 x 轴，鼠标悬停任一 strip → 三条同时画虚线十字 + 一份对齐 tooltip（日期、各曲线净值、回撤 %、若为决策日则含目标仓位与共识、当日状态）。
-  - 图例右侧叠 **provenance 徽标**（来自 `paper_day.freshness` / `live_run.data_source`），把"哪些字段是 real / proxy"直接标在图上。
-- **决策列（area-decision）**：目标暴露大字 + **共识仪表**（-1..+1 指针）+ state/HALT chip；**委托小票**（`paper_day.orders`，数量/限价/名义额/执行日，仅"今日"显示）；**三道风险闸**（PASS/FAIL，固定好/危色）；**共识贡献 Top**（该日 `nonzero_views_top8` 按 |weight| 排序，点击开大师抽屉）；**数据新鲜度**（`paper_day.freshness` + 溯源徽标）；底部"≡ 在思维链路查看此日"一键跳转回放。
+  - 图例右侧叠 **provenance 徽标**（读 `meta.data_source`；`live_run` 与 `paper_day` 均**无** `data_source` / `freshness`），把"哪些字段是 real / proxy"直接标在图上。
+- **决策列（area-decision）**：目标暴露大字 + **共识仪表**（-1..+1 指针）+ state/HALT chip；**委托小票**（读 `paper_day.orders`，**当前未产出** → 仅在有值时显示）；**三道风险闸**（PASS/FAIL，固定好/危色）；**共识贡献 Top**（读 `nonzero_views_top8` 按 |weight| 排序，**当前未产出** → 显示诚实空态；点击开大师抽屉）；**数据新鲜度**（读 `paper_day.freshness`，**当前未产出**）；底部"≡ 在思维链路查看此日"一键跳转回放。
 - **账本（area-blotter）**：底部标签切换 **挂单 / 成交 / 持仓**；持仓页如实标注为"目标暴露（state→position 映射结果），非逐标的持仓"，**点持仓表某行 = 把游标移到该决策日**。
 
 ## 推演助手（本地 AI 对话框）
@@ -72,9 +72,9 @@ mt-quant-console/
 
 ## 诚实性（宣称 = 实测）
 
-- 界面不 fabricate 关系：推演图谱**每条都直接由当日 `views` 真实字段画出**（每位大师一行、条向本方延伸，方向/颜色= `stance` 立场、长度∝ `conf` 置信、名字后小字= `scoreboard` 命中率；顶部梁= 多/空合计 |`weight`| 占比、⚖ 合力行= 真实 `consensus` 读数，**净条明显短于成员条即委员会分歧的诚实可视化**）；思维链**决策日选择器真实切换该日 `chain`**（收敛脊线 = 真实 `consensus_track`、相位瀑布宽 = 真实 `phase.dur` 占比）；工作台成交标记/仓位带均来自 `ledger` / `days` 实字段。
-- **市场态非固定牛市**：工作台决策日游标只能在 `days` 里 90 个**真实、已标注 regime** 的日间浏览（牛/熊/震荡/危机都实测可达），焦点线/决策列/元信息随之切换——是"回看不同市况下的真实推演"，不是"选定一个想要的大牛市"。运行/展示不生成契约外数据。
-- `lineChart` 现支持 `bands`（regime 背景）与 `markers`（成交三角）与固定 y 域；仍只画契约数值，不加装饰性随机。唯一明确标注的占位是研究实验室的随机热力（已下线改诚实空，M2 votes 前不编数，界面上已注明）。
+- 界面不 fabricate 关系：推演图谱**每条都直接由当日 `views` 真实字段画出**（每位大师一行、条向本方延伸，方向/颜色= `stance` 立场、长度∝ `conf` 置信、名字后小字= `scoreboard` 命中率；⚖ 合力行= 真实 `consensus` 读数）。**顶部多空梁需 `weight`，而 `views` 实产仅 `{guru_id,stance,conf,rule}` → 当前不画梁（避免伪 0%/0%）**；思维链**决策日选择器真实切换该日 `chain`，但 `days` 当前不载 `chain`/`consensus_track` → 收敛脊线与相位瀑布为空态**；工作台成交标记来自 `ledger` 实字段。
+- **市场态非固定牛市**：工作台决策日游标可在 `days` 里全部 3114 个**真实、已标注 regime** 的日间浏览（牛/熊/震荡/危机都实测可达），焦点线/决策列/元信息随之切换——是"回看不同市况下的真实推演"，不是"选定一个想要的大牛市"。运行/展示不生成契约外数据。
+- `lineChart` 现支持 `bands`（regime 背景）与 `markers`（成交三角）与固定 y 域；仍只画契约数值，不加装饰性随机。研究实验室的分歧热力图已改为**真数据渲染**（`days[].views`，14 大师 × 90 日；窗口内仅 2 天有非中性表态，稀疏本身就是事实）。
 - `data.js` 为封存 mock（D2 后不再自动加载），真包路径见上（接真数据一节）。
 - **AI 助手不 fabricate**：本地意图路由 + 术语表 + BUNDLE 数据复述，所有数值实时取自契约字段并带 `ⓘ 来源` 引用；每条答案尾部 `ⓘ 依据 · N 项字段` 可折叠链**只列真读过的字段路径与真值**（不伪造耗时/重试/链路步数，区别于同类产品的装饰性"处理过程"条）；无后端、无联网、无大模型，答不上来直说"数据里没有"而非编造。接入真实 `bundle_real.js` 后即复述实测值。
 - **宣称 vs 实测面板（主动坦白边界）**：风控视图与助手共用**同一份 `honestyRows()`**（单一数据源，不重复、不编造），逐行把界面"易误读说法"对到当前真实字段状态：`✓ 已实测 / ~ 代理数据 / ! 有告警 / × 契约未提供`（如"估值已入模"→ 实测 `proxy:price`、"每位大师 Sharpe"→ 契约只有命中率、"绩效=实盘"→ 否，固定种子仿真）。等级色走**固定** `--real/--proxy/--txt-mute`，涨跌开关不改写系统边界判断。
@@ -85,19 +85,39 @@ mt-quant-console/
 
 ```
 window.BUNDLE = {
-  perf, health, ablation, gain, calib, state_acceptance, meta,
-  curves: { buy_hold, ma_cross, momentum20, vol_target, master_R1, master_R12, master_R72 }, // 各 {dates, nav}，同一 504 日轴
-  chain_sample,        // = days.at(-1).chain
-  days: [ {            // 近 90 决策日，每日内含真实 run_day 契约字段：
-    decision_id, session_id, date, state, consensus, avg_conf, position_w,
-    rounds, rounds_used, risk_halt, roster,
-    views,             // 当日各大师立场 {guru_id,guru,stance,conf,p_up,weight,reason}
-    nonzero_views_top8,consensus_track, minority_report,
-    chain,             // 该日完整 R12 链 {phases,speeches,redteam_flags,risk_gates,...}
+  _contract_version, perf, health, ablation, gain, calib, state_acceptance, meta, execution,
+  alerts,              // 人工推送通道：output/alerts.jsonl（daily_report.js 落盘）
+                       // 触发条件：跌停口径>21R / 止损口径>8R / 连续 20 日>12R；状态条亮灯 + 风控视图「告警通道」分区
+  curves: { buy_hold, ma_cross, momentum20, vol_target, master_R1, master_R12, master_R72 },
+                       // 各 {dates, nav}，共用同一 x 轴（当前 3334 根，2013-01-04 起全历史）
+  chain_sample,        // { _prov, risk_gates }；**不是** days.at(-1).chain（days 不载 chain）
+  days: [ {            // 当前 3114 个决策日。**实产 17 个字段**（全部有真实来源，无编造）：
+    date, state,       //   全覆盖（3114/3114）
+    position_w,        //   3074/3114 —— 压舱石影子回放的逐日目标权重（真实策略仓位）
+    risk_halt,         //   3074/3114 —— exec_policy kill_switch（跌停口径单日>21R 或连续 20 日>12R）
+    // ---- 聚合层：覆盖【全样本】（标量，代价约 +140KB）----
+    consensus,         //   825/3114 —— 净共识（≥2 张非 flat 票时才有值）
+    consensus_shadow,  //   825/3114 —— 一律 true：合力函数从未交易，全部是影子读数
+    consensus_track,   //   825/3114 —— 逐卡累加的加权净共识
+    minority_report,   //   645/3114 —— 反向高置信少数派（最近一天 2025-09-01）
+    // ---- 明细层：仅近 90 日（体积所限）----
+    views,             //   仅近 90 日；每项 {guru_id, guru, stance, conf, rule, weight, p_up}
+                       //     weight = 立场方向×conf（定义式）；p_up = 0.5±conf/2（明示映射，**非**大师自报概率）
+    avg_conf,          //   仅近 90 日；views 的置信均值
+    decision_id, session_id, rounds, rounds_used, roster, chain,
+                       //   仅近 90 日；rounds = rounds_used = 1（真相：规则投票是**单轮**）
+                       //   chain = {decision_id, session_id, date, state, rounds_used, phases,
+                       //            speeches, redteam_flags, risk_gates, + 当日摘要}
+                       //   ⚠ chain.phases **一律不给 dur** —— 规则投票没有「相位耗时」概念，不编
+    nonzero_views_top8,//   仅 2 日（窗口内仅 2 天有非 flat 表态；按 conf 排序）
   } ],
+                       //   ⚠ 层级不一致（有意）：历史日可能「有 consensus 但无 views」（聚合覆盖全样本、明细限 90 日）。
+                       //      界面已如实处理 —— 显示「该日无逐位明细（views 仅载近 90 日）」，而不是「多 0 / 空 0 / 中 0」。
   ledger, scoreboard, masters,
-  states: { dates, states },   // 与 curves 同一 504 日轴 → 供 regime 背景带
-  live_run, paper_day,         // paper_day 含 orders / freshness / regime_whitelist
+  states: { dates, states },   // 与 curves 同一 x 轴 → 供 regime 背景带
+  live_run: { run_at, index_symbol, index_close, data_freshness_days },
+  paper_day: { date, strategy, gate, in_pool, action, position, disclaimer },
+                       //   ⚠ 设计曾声明含 orders / freshness / regime_whitelist，当前均未产出
 }
 ```
 
@@ -145,10 +165,10 @@ window.BUNDLE = {
 | 视图 | 组 | 内容 | 关键 bundle 字段 |
 |---|---|---|---|
 | **交易工作台** | 交易 | 行情+决策一体：**决策日游标（90 个真实日任意步进/直选，市场态非固定牛市）**+净值+regime 背景带+成交标记+三 strip 十字联动+回撤/仓位带 · 共识仪表/小票/三闸/贡献榜/新鲜度 · 挂单/成交/持仓分栏 · 可拖分隔条 | `curves, states, days, ledger, paper_day, live_run, perf` |
-| **执行台** | 交易 | **把决策变成合规的单**（策略脊线落地层）：① 事前风险预算仪表盘（账户在险合计 R / 6R 硬顶 + 名义敞口 + 日/周/连亏三枚熔断灯 + 左/右仓桶拆分）② **Unit 仓位计算器**（现价/ATR/每点价值/风险预算/N×ATR 可编辑实时重算手数，并叠 **A 股最坏可成交价折算**：跌停下取小降仓）③ 持仓风险生命周期 + **吊灯止损阶梯 canvas**（入场/初始 2ATR/吊灯 −3ATR/当前止损，chip 或表行切换，逻辑止损仓自动隐吊灯线）④ **R 记账 · 20 笔样本块**（胜率×盈亏比×块期望×最大连亏 + 逐笔 R 柱，亏小密/赚大疏的凸性分布）⑤ **盘前 6 问 GO/NO-GO 票据**（任一闸门未过即禁开，含触发/跌停限仓 fail）。⚠ `execution` 块为策略层 **seeded mock**（ATR=价格波动代理），非交易所 ATR/实盘风控回传 | `execution`（新增），`curves, days` |
+| **执行台** | 交易 | **把决策变成合规的单**（策略脊线落地层）：① 事前风险预算仪表盘（账户在险合计 R / 6R 硬顶 + 名义敞口 + 日/周/连亏三枚熔断灯 + 左/右仓桶拆分）② **Unit 仓位计算器**（现价/ATR/每点价值/风险预算/N×ATR 可编辑实时重算手数，并叠 **A 股最坏可成交价折算**：跌停下取小降仓）③ 持仓风险生命周期 + **吊灯止损阶梯 canvas**（入场/初始 2ATR/吊灯 −3ATR/当前止损，chip 或表行切换，逻辑止损仓自动隐吊灯线）④ **R 记账 · 20 笔样本块**（胜率×盈亏比×块期望×最大连亏 + 逐笔 R 柱，亏小密/赚大疏的凸性分布）⑤ **盘前 6 问 GO/NO-GO 票据**（任一闸门未过即禁开，含触发/跌停限仓 fail）。⚠ `execution` 块为**引擎回放实测**（ATR = 真实 Wilder ATR(20)、sizing 来自 fills 回填台账，见 `execution._prov`），非交易所直连/实盘风控回传；六问中第 3、5 问为构造恒真 | `execution`（新增），`curves, days` |
 | **净值与绩效** | 交易 | 离线回测视角：4 KPI（累计/**超额 vs 买入持有**/Sharpe/Calmar，脚注 CAGR·回撤·换手）+ 多策略净值曲线 + underwater + 全策略绩效对照表 + 大师战绩榜 + 月度热力 | `perf, curves, scoreboard` |
-| **推演图谱** | 研究 | **多空天平（纯 HTML/CSS diverging ballot）**：每位大师一行、共用一条中轴线，条向本方延伸（看多→右 · 看空→左 · 中性无条），方向/颜色=`stance` 立场（随涨跌开关翻转）、条长∝`conf` 置信（全同尺度可直接比长短）、名字后小字=`scoreboard` 命中率、行尾给 立场·置信·看涨倾向 p↑；顶部 `.cf-beam`= 多/空合计 \|weight\| 占比；⚖ 合力行按同尺度画真实 `consensus`（净条短于成员条=信念相互抵消）；行按带符号权重 高→低 排成看多在上/看空在下的阶梯；**悬停聚焦单行并淡出其余 · 单击/回车开大师抽屉**；决策日可选 | `days[].views, nonzero_views_top8, scoreboard` |
-| **思维链路** | 研究 | **收敛脊线 + 相位瀑布 + 三视图**：大尺寸 `convergenceChart`（真实 `consensus_track`：0 基线、按最终符号着色的面积、逐轮点、R1→R12 起终点值与末 3 轮摆幅）+ 下方相位耗时瀑布（15 段宽=`phase.dur` 占比、按 kind 固定色、点击定位时间线）+ 决策记录 chip 条（含 `decision_id`/风控/总耗时）。轨迹树/列表/表格三视图 + 抽屉 + 回放；`tl-phase` 头常驻类型小徽标 + 摘要，质疑相位含立场阵容 chip；少数派独立卡（反向高置信）。相位着色 议题/发言=蓝 · 质疑=紫 · 红队=红 · 风控=橙 · 归档=绿（固定语义色） | `days[].chain, days` |
+| **推演图谱** | 研究 | **多空天平（纯 HTML/CSS diverging ballot）**：每位大师一行、共用一条中轴线，条向本方延伸（看多→右 · 看空→左 · 中性无条），方向/颜色=`stance` 立场（随涨跌开关翻转）、条长∝`conf` 置信（全同尺度可直接比长短）、名字后小字=`scoreboard` 命中率；⚖ 合力行按同尺度画真实 `consensus`。**`views` 实产仅 `{guru_id,stance,conf,rule}` → 无 `weight` 故顶部多空梁不画、无 `p_up` 故不显示 p↑、行序按 conf**；**`nonzero_views_top8` 未产出**；**悬停聚焦单行并淡出其余 · 单击/回车开大师抽屉**；决策日可选 | `days[].views, nonzero_views_top8（仅 2 日）, scoreboard` |
+| **思维链路** | 研究 | **收敛脊线 + 相位瀑布 + 三视图**：大尺寸 `convergenceChart`（真实 `consensus_track`：0 基线、按最终符号着色的面积、逐轮点、R1→R12 起终点值与末 3 轮摆幅）+ 下方相位耗时瀑布（15 段宽=`phase.dur` 占比、按 kind 固定色、点击定位时间线）+ 决策记录 chip 条（含 `decision_id`/风控/总耗时）。轨迹树/列表/表格三视图 + 抽屉 + 回放；`tl-phase` 头常驻类型小徽标 + 摘要，质疑相位含立场阵容 chip；少数派独立卡（反向高置信）。相位着色 议题/发言=蓝 · 质疑=紫 · 红队=红 · 风控=橙 · 归档=绿（固定语义色）。**`days[].chain` 已产出（近 90 日）；`chain.phases` 无 `dur` → 瀑布按等宽画并注明** | `days[].chain, days` |
 | **研究实验室** | 研究 | 离一求多消融 + 轮数信息增益 + 校准曲线 + 分歧热力（占位标注） | `ablation, gain, calib, days, masters` |
 | **交易台账** | 运行 | 段式关联 ID（decision→signal→order），过滤/搜索/CSV 导出/溯源列 | `ledger` |
 | **风控与元数据** | 运行 | 三道闸 + 五轴健康 + **宣称 vs 实测边界面板（`honestyRows()`）** + 状态→仓位映射 + 四态时间轴 + 验收指标 | `chain_sample.risk_gates, health, meta, state_acceptance, states` |
@@ -177,9 +197,9 @@ window.BUNDLE = {
 ## 边界与免责
 
 - 纯前端外壳，展示的是**多大师蒸馏推演的模拟 / 研究系统**，`data.js` 封存不用；**不构成任何投资建议**。
-- 所有可视元素均来自 `window.BUNDLE` 契约字段；唯一带占位说明的是实验室"分歧热力图"。接入真实 `bundle_real.js` 后即反映实测。
+- 所有可视元素均来自 `window.BUNDLE` 契约字段；占位为 `meta.mock_fields` 所列 5 项（`calib / gain / ablation / chain_sample / state_acceptance`）。研究实验室的**分歧热力图已改为真数据渲染**（`days[].views` 全部可用窗口，14 大师 × 90 日）。接入真实 `bundle_real.js` 后即反映实测。
 - 本目录（`~/Desktop/mt-quant-console/`）是**独立设计模板**，不读写、不修改 mt-quant 仓库自身的 `web/` 文件。
-- **执行台**（`#execution`）读的是 `BUNDLE.execution` —— 策略落地层真引擎输出（Wilder ATR＋fills回填台账）。 sizing 为 seeded 派生 mock；ATR 用真实高低价，无交易所直连，不冒充实盘回传。
+- **执行台**（`#execution`）读的是 `BUNDLE.execution` —— 策略落地层真引擎输出（Wilder ATR＋fills 回填台账）。ATR 与 sizing 均为引擎实测（见 `execution._prov`），无交易所直连，不冒充实盘回传。
 
 
 ---
@@ -189,11 +209,16 @@ window.BUNDLE = {
 ### 每日链 Windows 任务 MTQ-Daily-Update（17:15，已验）
 
 ```
-update.js（增量7序列→real.json＋日历＋漂移报告＋daily/fills/replay/shadow/pools钩子）
-→ research/trades_to_fills.js（166笔→332事件，幂等）→ replay.js isolated（5不变量）
+update.js（增量7序列→real.json＋日历＋漂移报告）
+→ daily_report.js（require）
+→ trades_to_fills.js（166笔→332事件，幂等）→ replay.js fills_backfill.jsonl isolated（5不变量）
+→ shadow_wenlang.js → build_pools.js → paper_track.js → council_vote.js && council_score.js
 → build_execution.js（Wilder ATR/Unit/双口径/六问，独立户）→ build_perf.js（7策略，年化244统一）
-→ build_bundle_real.js（core约684KB＋days_lazy约248KB）→ yacangshi_signal.js（压舱石信号卡→output/）
+→ build_bundle_real.js（core约685KB＋days_lazy约745KB）→ yacangshi_signal.js（压舱石信号卡→output/）
 ```
+
+> **以上全部由 `update.js` 内的 `execSync` 串起**（2026-09-23 起「构建段」已接进调度）。
+> 此前 `build_execution.js` / `build_perf.js` / `build_bundle_real.js` / `yacangshi_signal.js` **全仓无任何调用者**，屏幕数据靠手工补跑 —— 时间戳铁证：调度链产物 17:15，而 `bundle_*.js`/`perf.json`/`execution.json` 全在 18:28。忘跑会导致「屏幕停在上次手工构建、而 real.json/fills/议会已推进」的**整块漂移**。
 
 ### 验收（本机实测）
 1. 缺包/错版/空轴只走红条拒渲染（REAL_WITH_MOCK/FAIL 见 `#datasrc`），禁回落 `data.js`
@@ -207,5 +232,5 @@ update.js（增量7序列→real.json＋日历＋漂移报告＋daily/fills/repl
 
 ### 已知事项
 - 屏R12独立户1.37% vs 正文共享户4.61%（P0-10已闭T1选B，双列之前以屏独立户为准）
-- 议会 votes/scoreboard 空，等M2；lab 随机演示已下线改诚实空
+- 议会已上线：`scoreboard.json` 11 位大师、`votes.jsonl` 全历史；lab 随机演示已下线改诚实空
 - 费用/raw/ATR三统未做（STEP7b，需动§8数，另案）

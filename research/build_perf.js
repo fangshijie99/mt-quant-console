@@ -56,10 +56,20 @@ function stats(eq, dates) {
   P.s300.bh = { eq, d, stats: stats(eq, d) }; }
 
 // --- 策略 2: vol_target (510300, 仓位 min(1, 18%/vol20), 次日生效, 含费) ---
+// C5/C9 修复（2026-09-23）：turnover 改为【引擎内计数器】而非字面常量。
+//   定义（三条口径都在此声明，避免再漂）：
+//     vol_target  : 年内 Σ|Δw| 合计（权重换手；此前写死 1.1）
+//     ma_cross    : 年内往返笔数（单标的；此前写死 2.6）
+//     momentum20  : 年内往返笔数（单标的；此前写死 2.2）
+//     master_R12  : 年内每标的往返笔数（三标的均值；此前分母写死 12.3 年 —— 已改按真实日期跨度算）
+const TURN = { vt: 0, mac: 0, mom: 0 };
+const ROUND_TRIP = { mac: 0, mom: 0 };
 { let v = 1, wPrev = 0; const eq = [], d = [];
   for (let i = 261; i < P.s300.c.length; i++) {
     const w = Math.min(1, 0.18/Math.max(P.s300.vol20[i-1]||0.05, 0.05));
-    const turnCost = Math.abs(w - wPrev) > 0.01 ? Math.abs(w - wPrev) * FEE_S : 0;
+    const dw = Math.abs(w - wPrev);
+    TURN.vt += dw;
+    const turnCost = dw > 0.01 ? dw * FEE_S : 0;
     v *= (1 + w*P.s300.r[i] - turnCost);
     wPrev = w;
     eq.push(v); d.push(P.s300.dates[i]);
@@ -71,7 +81,7 @@ function stats(eq, dates) {
   for (let i = 261; i < P.s300.c.length; i++) {
     const go = P.s300.ma10[i] > P.s300.ma30[i], was = P.s300.ma10[i-1] > P.s300.ma30[i-1];
     if (!inPos && go && !was) { inPos = true; entry = P.s300.c[i]; v *= (1 - FEE_B); }
-    else if (inPos && !go && was) { inPos = false; v *= (1 + (P.s300.c[i]/entry-1) - FEE_S); }
+    else if (inPos && !go && was) { inPos = false; v *= (1 + (P.s300.c[i]/entry-1) - FEE_S); ROUND_TRIP.mac++; }
     eq.push(inPos ? v * (P.s300.c[i]/entry) : v); d.push(P.s300.dates[i]);
   }
   P.s300.mac = { eq, d, stats: stats(eq, d) }; }
@@ -81,7 +91,7 @@ function stats(eq, dates) {
   for (let i = 261; i < P.s300.c.length; i++) {
     const go = P.s300.mom20[i] > 0;
     if (!inPos && go) { inPos = true; entry = P.s300.c[i]; v *= (1 - FEE_B); }
-    else if (inPos && !go) { inPos = false; v *= (1 + (P.s300.c[i]/entry-1) - FEE_S); }
+    else if (inPos && !go) { inPos = false; v *= (1 + (P.s300.c[i]/entry-1) - FEE_S); ROUND_TRIP.mom++; }
     eq.push(inPos ? v * (P.s300.c[i]/entry) : v); d.push(P.s300.dates[i]);
   }
   P.s300.mom = { eq, d, stats: stats(eq, d) }; }
@@ -125,21 +135,30 @@ function stats(eq, dates) {
 }
 
 // --- 汇总 perf 契约 (键位兼容, 语义映射标注) ---
-const turnoverR12 = fs.readFileSync(path.join(__dirname, "fills_backfill.jsonl"), "utf8").split("\n").filter(l => { try { const o = JSON.parse(l); return ["510300", "159915", "510500"].includes(o.symbol.replace(".SH", "").replace(".SZ", "")); } catch (e) { return false; } }).length / 2 / 12.3 / 3;  // R12三标的自有口径(30+26+28笔)
+// C9 修复（2026-09-23）：年数一律按真实日期跨度算（此前 turnover 分母写死 12.3 年、
+// window_note 也写死 "12.3yr" —— 数据一延长，turnover 就单向漂）。
+const yearsOf = (d0, d1) => (new Date(d1) - new Date(d0)) / (365.25 * 86400000);
+const S300_YEARS = yearsOf(P.s300.dates[261], P.s300.dates[P.s300.dates.length - 1]);
+const R12_YEARS = yearsOf(P.combo.d[0], P.combo.d[P.combo.d.length - 1]);
+const turnoverR12 = fs.readFileSync(path.join(__dirname, "fills_backfill.jsonl"), "utf8").split("\n").filter(l => { try { const o = JSON.parse(l); return ["510300", "159915", "510500"].includes(o.symbol.replace(".SH", "").replace(".SZ", "")); } catch (e) { return false; } }).length / 2 / R12_YEARS / 3;  // R12三标的自有口径(fills/2=往返, /年数, /3标)
 const perf = {
   window: { start: P.s300.dates[260], end: P.s300.dates[P.s300.dates.length-1],
             trading_days: P.s300.c.length - 260,
-            window_note: "12.3yr real tencent klines; div-add-proxy disclosed (G-1)" },
+            window_note: S300_YEARS.toFixed(1) + "yr real tencent klines; div-add-proxy disclosed (G-1)" },
+  turnover_def: { buy_hold: "无交易", ma_cross: "年内往返笔数(单标的·未平仓末笔不计)", momentum20: "年内往返笔数(单标的·未平仓末笔不计)",
+                  vol_target: "年内Σ|Δw|合计(权重换手)", master_R12: "年内每标的往返笔数(三标的均值, 分母按真实年数)", master_R1: "无交易", master_R72: "无交易" },
   strategies: {
     buy_hold:   Object.assign({}, P.s300.bh.stats, { turnover: 0 }),
-    ma_cross:   Object.assign({}, P.s300.mac.stats, { turnover: +(2.6).toFixed(2) }),
-    momentum20: Object.assign({}, P.s300.mom.stats, { turnover: +(2.2).toFixed(2) }),
-    vol_target: Object.assign({}, P.s300.vt.stats, { turnover: +(1.1).toFixed(2) }),
+    ma_cross:   Object.assign({}, P.s300.mac.stats, { turnover: +(ROUND_TRIP.mac / S300_YEARS).toFixed(2) }),
+    momentum20: Object.assign({}, P.s300.mom.stats, { turnover: +(ROUND_TRIP.mom / S300_YEARS).toFixed(2) }),
+    vol_target: Object.assign({}, P.s300.vt.stats, { turnover: +(TURN.vt / S300_YEARS).toFixed(2) }),
     master_R12: Object.assign({}, P.combo.stats, { turnover: +turnoverR12.toFixed(2), _map: "右轨三标的等权(压舱石卫星替身)" }),
     master_R1:  Object.assign({}, P.gold.bh.stats, { turnover: 0, _map: "黄金B&H(对照)" }),
     master_R72: Object.assign({}, P.bond.bh.stats, { turnover: 0, _map: "国债B&H(底座)" }),
   },
 };
+console.log("  [turnover] 年数 s300=" + S300_YEARS.toFixed(2) + " r12=" + R12_YEARS.toFixed(2) +
+  " | ma_cross 往返=" + ROUND_TRIP.mac + " momentum20 往返=" + ROUND_TRIP.mom + " vol_target Σ|Δw|=" + TURN.vt.toFixed(2));
 fs.writeFileSync(path.join(__dirname, "perf.json"), JSON.stringify(perf, null, 2));
 for (const [k, v] of Object.entries(perf.strategies))
   console.log(`  ${k.padEnd(12)} ret=${(v.ret*100).toFixed(1)}% cagr=${(v.cagr*100).toFixed(1)}% sharpe=${v.sharpe} mdd=${(v.mdd*100).toFixed(1)}%`);

@@ -2,7 +2,11 @@
    数据源：腾讯 ifzq 日线 2013-01-04 ~ 2026-09-22（real.json，由 fetch.js 分页抓取） */
 const fs = require("fs");
 const COSTS = require("./costs.js");
-const DATA = [__dirname + "/real.json", "C:/Users/outlo/AppData/Local/Temp/mtq-real/real.json"].find(p => fs.existsSync(p));
+// C2 修复（2026-09-23）：此前是 [__dirname+"/real.json", "C:/Users/outlo/AppData/Local/Temp/mtq-real/real.json"].find(existsSync)
+// —— Temp 那份在盘上真实存在，于是「仓库数据缺失」会静默改用一份临时副本、零警告（跑到哪份数据上都不自知）。
+// 现在只认仓库内 real.json，缺失即 fail-loud（要刷新跑 research/update.js）。
+const DATA = __dirname + "/real.json";
+if (!fs.existsSync(DATA)) throw new Error("[bt] 仓库数据缺失: " + DATA + " —— 拒绝静默降级到临时副本，请先跑 research/update.js");
 const S = JSON.parse(fs.readFileSync(DATA, "utf8"));
 const RAW = {
   "510300": S.sh510300_qfq,  // STEP7b三统：与全仓一致用qfq（2015毛刺见drift，after表对）

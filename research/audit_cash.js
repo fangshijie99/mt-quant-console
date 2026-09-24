@@ -1,9 +1,11 @@
 ﻿// M1-W1.2 现金守恒断言 v1 — 独立重放对撞 bt.js 记账
 // 规则: Don55 突破 + MA200 向上 + 2xATR 止损 + 吊灯(简化: 未触发即持有) + 1% 风险 + 40% 顶
-// 费用: 单边 0.055% (佣金0.005%+滑点0.05%); 现金年息 1.0%
+// 费用: 单源锚 costs.js（C4 修复 2026-09-23）—— 此前硬编码 0.00055 / 0.0005 / 244，与 costs.js 脱钩（单源违反）。
+//       买入口径 = 佣金 FEE + 单边滑点 SLIP；卖出口径 = 滑点 SLIP（本脚本的简化重放口径，与原式逐位一致）。
 const fs = require("fs"), path = require("path");
+const COSTS = require("./costs.js");
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
-const FEE = 0.00055, CASH = 0.01;
+const FEE_IN = COSTS.FEE + COSTS.SLIP, SLIP = COSTS.SLIP, CASH = COSTS.CASH, YEAR = COSTS.YEAR;
 
 function atrW(c, h, l, n) {
   const tr = [null];
@@ -23,21 +25,21 @@ function audit(sym) {
   let cash = 1_000_000, pos = null, viol = 0, trades = 0, minCash = cash;
   const eq = [];
   for (let i = 260; i < c.length; i++) {
-    if (i % 1 === 0) cash *= (1 + CASH/244);
+    if (i % 1 === 0) cash *= (1 + CASH/YEAR);
     if (pos) {
       let px = null;
-      if (o[i] <= pos.stop) px = o[i]*(1-0.0005);
-      else if (l[i] <= pos.stop) px = pos.stop*(1-0.0005);
-      else if (up[i] === false) px = o[i]*(1-0.0005);
-      if (px != null) { cash += pos.qty*px*(1-0.0005); pos = null; trades++; }
+      if (o[i] <= pos.stop) px = o[i]*(1-SLIP);
+      else if (l[i] <= pos.stop) px = pos.stop*(1-SLIP);
+      else if (up[i] === false) px = o[i]*(1-SLIP);
+      if (px != null) { cash += pos.qty*px*(1-SLIP); pos = null; trades++; }
     }
     if (!pos && i >= 260 && up[i-1] === true && c[i-1] >= Math.max(...c.slice(i-55, i-1)) && a20[i-1] != null) {
       const dist = 2*a20[i-1];
       const stopDistPct = dist/c[i-1];
       const budget = Math.min(0.40, 0.01/stopDistPct) * cash;
-      const qty = Math.floor(budget/(c[i-1]*(1+0.00055))/100)*100;
+      const qty = Math.floor(budget/(c[i-1]*(1+FEE_IN))/100)*100;
       if (qty >= 100) {
-        const cost = qty*c[i-1]*(1+0.00055);
+        const cost = qty*c[i-1]*(1+FEE_IN);
         const before = cash;
         cash -= cost;
         if (Math.abs((before-cash)-cost) > 0.01) viol++;

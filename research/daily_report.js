@@ -45,5 +45,22 @@ fs.mkdirSync(path.join(ROOT, "output"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "output", "daily_dual.json"), JSON.stringify(report, null, 2));
 histPast.push({ date: report.date, above: gate.above, in_pool: inPool, positions_n: positions.length, gapR: dual.gapR, stopR: dual.stopR, expPct: dual.expPct, ticket_go: ticket.go, action: report.action });
 fs.writeFileSync(histPath, histPast.map(h => JSON.stringify(h)).join("\n") + "\n");
+
+// ---- 人工推送通道 ----
+// 此前 kill/promotion 只靠人读 console 打印（无持久化、无醒目标记）。这里把触发条件落成
+// output/alerts.jsonl —— 本地终端唯一的「推送」形态：持久告警行，前端状态条据此亮灯。
+try {
+  const alertPath = path.join(ROOT, "output", "alerts.jsonl");
+  let prev = [];
+  try { prev = fs.readFileSync(alertPath, "utf8").split("\n").filter(l => l.trim()).map(l => JSON.parse(l)); } catch (e) { prev = []; }
+  const fired = [];
+  if (breach.gap_gt21) fired.push({ kind: "gap_gt21", detail: "跌停口径 " + dual.gapR + "R > 21R" });
+  if (breach.stop_gt8) fired.push({ kind: "stop_gt8", detail: "止损口径 " + dual.stopR + "R > 8R" });
+  if (!breach.warming && breach.trail20_gap12 >= 20) fired.push({ kind: "trail20_gap12", detail: "连续 20 日跌停口径 >12R" });
+  const fresh = fired.filter(f => !prev.some(p => p.date === report.date && p.kind === f.kind));
+  if (fresh.length) fs.appendFileSync(alertPath, fresh.map(f => JSON.stringify(Object.assign({ date: report.date }, f))).join("\n") + "\n");
+  console.log("[daily] alerts: " + (fired.length ? fired.map(f => f.kind).join(",") + "（已落 output/alerts.jsonl）" : "无触发"));
+} catch (e) { console.log("[daily] alerts skip: " + String(e.message).slice(0, 60)); }
+
 console.log("[daily] " + report.date + " gate_above=" + gate.above + " pool=" + inPool + " pos=" + positions.length + " exp=" + (dual.expPct * 100).toFixed(1) + "% gapR=" + dual.gapR + " stopR=" + dual.stopR + " GO=" + ticket.go + " action=" + report.action);
 module.exports = { report };

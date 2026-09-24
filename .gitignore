@@ -17,5 +17,17 @@ node_modules/
 research/yacangshi_state.json
 research/votes.jsonl
 
+# 追加式台账/告警 —— 有意【纳入版本管理】，不要在这里加 output/ 级忽略规则：
+#   output/paper_ledger.jsonl  前瞻纸面成交（幂等追加，重跑 0 增量）
+#   output/alerts.jsonl        告警历史（daily_report.js 触发才追加）
+#   output/daily_history.jsonl 每日双口径快照
+# 理由：三者都是「当时行情下的既成事实」，事后无法再生（数据一走就复算不出同一条）。
+#       与 research/votes.jsonl 这类运行态不同——那类是进程状态，这三份是审计凭证。
+# （2026-09-24 复核：alerts.jsonl 在 .gitignore 中无匹配规则，归属确认为 tracked。）
+
 # session lanes (who is touching what, never commit)
 .active-session.json
+
+# 审计/验证临时目录 —— 非源码。含真浏览器截图（~3MB）与 CDP 脚本，
+# 证据价值高但体积大，有意不纳入版本管理（2026-09-24 决定）。
+.workbuddy-audit/

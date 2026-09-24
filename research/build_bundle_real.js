@@ -51,9 +51,9 @@ const ledger = fills.map(e => ({
 
 // ---- scoreboard/masters/calib/gain/ablation: 影子模式未上线 → mock 降级 + 水印 ----
 const W = s => Object.assign({ _mock: true, _note: "示意数据 · 待议会上线 (Q4 已拍板保留)" }, s);
-const mockSrc = fs.readFileSync(path.join(DIR, "..", "data.js"), "utf8");
-// 从 mock data.js 提取原样数据块 (eval 安全子集: 只取 JSON-ish 常量, 不执行 PRNG — 简化: 手工引用)
-// 为避免执行 mock PRNG, 三面板在 bundle_real 中输出占位结构
+// C7 修复（2026-09-23）：删除 `const mockSrc = fs.readFileSync(path.join(DIR,"..","data.js"))` ——
+// 死读：该变量全文件再无引用，却让每次构建白读一份封存 mock，并给人「bundle 里掺了 mock 源」的错觉。
+// 三面板在 bundle_real 中输出占位结构（不执行 mock PRNG）：
 const placeholders = {
   calib: { _mock: true, buckets: [], note: "待议会上线 (M2)" },
   gain: { _mock: true, curve: [], note: "待议会上线 (M2)" },
@@ -70,21 +70,147 @@ const mastersReal = (() => {
   } catch (e) { return []; }
 })();
 
-// STEP8b＋8c：近90天views进包（个体四键）＋影子共识（≥2票置信加权，无position_w/权重/p_up——合力函数未交易，不编仓位）
+// ---- STEP8 共用前置：一次 require + 一次全样本回放 ----
+// （此前 require("./council_vote.js") 出现 3 次、dayViews 被调 3 次：4000 + 90 + 90）
+let CV = null, dvAll = null, dv90 = null;
+const mastersById = {};
+mastersReal.forEach(m => { mastersById[m.id] = m.name; });
 try {
-  const CV = require("./council_vote.js");
-  const dv = CV.dayViews(90);
-  const mastersById = {};
-  mastersReal.forEach(m => { mastersById[m.id] = m.name; });
-  days.forEach(d => {
-    const vs = dv.get(d.date);
+  CV = require("./council_vote.js");
+  dvAll = CV.dayViews(4000);                 // 全样本（Map，插入序）
+  dv90 = new Map([...dvAll].slice(-90));     // 明细层：近 90 日
+} catch (e) { console.log("[build] council 不可用 → views/chain 保持空态: " + String(e.message).slice(0, 60)); }
+
+// ---- STEP8b：近 90 日 views 进包（个体四键 + 派生 weight/p_up/avg_conf/nonzero_views_top8）----
+if (dv90) days.forEach(d => {
+    const vs = dv90.get(d.date);
     if (!vs) return;
-    d.views = vs.map(v => ({ guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, reason: v.rule }));
+    d.views = vs.map(v => {
+      const dir = v.stance === "long" ? 1 : v.stance === "short" ? -1 : 0;
+      return { guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, reason: v.rule,
+               weight: +(dir * v.conf).toFixed(3),                 // 定义式：立场方向 × 置信度（README 术语表已有该定义）
+               p_up: +(0.5 + dir * v.conf * 0.5).toFixed(3) };      // 明示映射 0.5±conf/2；大师不自报概率，非自报值
+    });
+    // 可诚实产出的派生字段（纯计算，不编造）：
+    //   avg_conf = 当日 views 置信均值（原 states 里恒 null → 从不落地）
+    //   nonzero_views_top8 = 非 flat 表态按 conf 排序前 8（无 weight 字段，故按 conf 排，不冒称 |weight|）
+    d.avg_conf = +(vs.reduce((s, v) => s + v.conf, 0) / vs.length).toFixed(3);
+    const nz = vs.filter(v => v.stance !== "flat").sort((a, b) => b.conf - a.conf).slice(0, 8);
+    // 与 views[] 逐字同构（含 weight/p_up）—— 此前只给 4 键，导致前端 (+v.p_up).toFixed(2) 渲染出 NaN
+    if (nz.length) d.nonzero_views_top8 = nz.map(v => {
+      const dir = v.stance === "long" ? 1 : v.stance === "short" ? -1 : 0;
+      return { guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, rule: v.rule,
+               weight: +(dir * v.conf).toFixed(3), p_up: +(0.5 + dir * v.conf * 0.5).toFixed(3) };
+    });
+});
+
+// ---- STEP8c：聚合字段覆盖【全样本】（明细 views 限 90 天，聚合标量覆盖全样本）----
+// 若不这样拆，consensus / minority_report / consensus_track 只能在「议会近乎全程弃权」的
+// 近 90 天里找 → 永远为空。全样本实有 825 天可产共识、645 天可产少数派（代价 +约 90KB）。
+// consensus_shadow 一律 true —— 合力函数从未交易，全部是影子读数，非交易依据。
+if (CV && dvAll) {
+  const byDate = new Map(days.map(d => [d.date, d]));
+  for (const [date, vs] of dvAll) {
+    const d = byDate.get(date);
+    if (!d) continue;
     const t = CV.dayConsensus(vs);
-    if (t.consensus != null) { d.consensus = t.consensus; d.consensus_shadow = true; }
+    if (t.consensus != null) {
+      d.consensus = t.consensus;
+      d.consensus_shadow = true;
+      const track = []; let sw = 0, sa = 0;
+      for (const v of vs) {
+        const dir = v.stance === "long" ? 1 : v.stance === "short" ? -1 : 0;
+        if (!dir) continue;
+        sw += v.conf; sa += dir * v.conf; track.push(+(sa / sw).toFixed(3));
+      }
+      if (track.length) d.consensus_track = track;
+    }
     if (t.minority) d.minority_report = { guru_id: t.minority.guru_id, guru: mastersById[t.minority.guru_id] || t.minority.guru_id, stance: t.minority.stance, conf: t.minority.conf, reason: t.minority.reason };
+  }
+}
+
+// ---- STEP8d：逐日可诚实派生字段（真实来源，非编造）----
+//   position_w  ← 压舱石影子回放逐日持仓权重（yacangshi_backtest.series，真实策略仓位）
+//   risk_halt   ← exec_policy kill_switch（跌停口径单日>21R 或连续 20 日>12R）
+//   decision_id / session_id / rounds / rounds_used / roster / consensus_track / chain
+//   ⚠ chain.phases 一律不给 dur —— 规则投票没有「相位耗时」，不编。
+try {
+  const YB = require("./yacangshi_backtest.js");
+  const ser = YB.series || [];
+  const byDate = new Map(ser.map(s => [s.d, s]));
+  const haltByDate = new Map(); const win = [];
+  for (const s of ser) {
+    win.push(s.gapR > 12); if (win.length > 20) win.shift();
+    haltByDate.set(s.d, (s.gapR > 21) || (win.length === 20 && win.every(Boolean)));
+  }
+  days.forEach(d => {
+    const s = byDate.get(d.date);
+    if (!s) return;
+    d.position_w = s.w;
+    d.risk_halt = haltByDate.get(d.date) === true;
   });
-} catch (e) { /* 无选票则保持空态，不降级构建 */ }
+} catch (e) { console.log("[build] 压舱石回放不可用 → position_w/risk_halt 保持空态: " + String(e.message).slice(0, 60)); }
+
+// ---- STEP8e：chain / ID（仅对有 views 的日 = 近 90 日）----
+if (dv90) {
+  const cumMax = []; { let m = -Infinity; for (const v of c) { m = Math.max(m, v); cumMax.push(m); } }
+  days.forEach((d, di) => {
+    const vs = dv90.get(d.date);
+    if (!vs) return;
+    const id = "D-" + d.date.replace(/-/g, "") + "-council";
+    d.decision_id = id;
+    d.session_id = "S-" + d.date.replace(/-/g, "");
+    d.rounds = 1; d.rounds_used = 1;               // 真相：规则投票是单轮
+    d.roster = vs.map(v => v.guru_id);
+    // 注：consensus / consensus_track / minority_report 已由 STEP8c 覆盖全样本，此处不再重复计算
+    // 注：speeches 必须带 weight/p_up ——「质疑」相位按 |weight| 画发言条、「发言」相位显示 p↑，
+    //     缺字段会渲染成 NaN（真浏览器实测 2026-09-23：链路的 14 位发言曾显示「p↑ NaN」）。
+    //     派生式与 STEP8b 的 views 完全一致（0.5±dir·conf/2、dir·conf）。
+    const speeches = vs.map(v => {
+      const dir = v.stance === "long" ? 1 : v.stance === "short" ? -1 : 0;
+      return { guru_id: v.guru_id, guru: mastersById[v.guru_id] || v.guru_id, stance: v.stance, conf: v.conf, reason: v.rule,
+               weight: +(dir * v.conf).toFixed(3), p_up: +(0.5 + dir * v.conf * 0.5).toFixed(3) };
+    });
+    const nz = speeches.filter(s => s.stance !== "flat");
+    const nL = nz.filter(s => s.stance === "long").length, nS = nz.length - nL;
+    // 逐日风控闸（与 chain_sample 同口径：回撤闸 / 波动闸），数据来自 510300 序列
+    const ki = 220 + di;
+    const dd = ki < c.length && cumMax[ki] ? c[ki] / cumMax[ki] - 1 : null;
+    const v20 = vol20[ki];
+    let vpct = null;
+    if (v20 != null) { const w0 = Math.max(0, ki - 243); const arr = vol20.slice(w0, ki + 1).filter(x => x != null); vpct = arr.length ? arr.filter(x => x <= v20).length / arr.length : null; }
+    const risk_gates = [
+      { name: "回撤闸", pass: dd == null ? false : dd > -0.15, detail: "cur_dd=" + (dd == null ? "—" : (dd * 100).toFixed(0) + "%") + " · 阈值 -15%" },
+      { name: "波动闸", pass: vpct == null ? false : vpct < 0.90, detail: "vol20_ann=" + (v20 == null ? "—" : v20.toFixed(4)) + " · 年内分位" + (vpct == null ? "—" : (vpct * 100).toFixed(0) + "%") + " · 阈值90%" },
+    ];
+    const flags = [];
+    if (v20 != null && v20 > 0.35) flags.push("高波动（vol20_ann=" + v20.toFixed(3) + " > 0.35）");
+    if (dd != null && dd < -0.20) flags.push("深度回撤（" + (dd * 100).toFixed(0) + "% < -20%）");
+    if (mom20[ki] != null && mom20[ki] < -0.10) flags.push("下行动量（mom20=" + (mom20[ki] * 100).toFixed(1) + "%）");
+    const chain = {
+      decision_id: id, session_id: d.session_id,
+      date: d.date, state: d.state, rounds: 1, rounds_used: 1,
+      phases: [                                   // dur 一律不给（无真实耗时）
+        { kind: "open",      title: "议题与数据快照（" + d.date + " · " + (d.state || "range") + "）" },
+        { kind: "speech",    title: speeches.length + " 张卡逐条表态（单轮）" },
+        { kind: "challenge", title: "立场冲突：" + nL + " 多 vs " + nS + " 空" },
+        { kind: "redteam",   title: "红队压检（尾部风险）" },
+        { kind: "vote",      title: "加权汇总" },
+        { kind: "risk",      title: "风控闸" },
+        { kind: "record",    title: "归档" },
+      ],
+      speeches, redteam_flags: flags, risk_gates,
+    };
+    // 内嵌当日摘要：UI 的 `cs = d.chain` 会从这里读 date/state/consensus/… （只带非空值）
+    if (d.consensus != null) { chain.consensus = d.consensus; if (d.consensus_shadow) chain.consensus_shadow = true; }
+    if (d.avg_conf != null) chain.avg_conf = d.avg_conf;
+    if (d.position_w != null) chain.position_w = d.position_w;
+    if (d.risk_halt != null) chain.risk_halt = d.risk_halt;
+    if (d.minority_report) chain.minority_report = d.minority_report;
+    d.chain = chain;
+  });
+}
+
 // ---- live_run: 真实运行时刻 (来自 update_report.json) ----
 let live_run = { run_at: null, note: "update.js 尚未运行" };
 try {
@@ -100,11 +226,37 @@ const gate = { close: +last.toFixed(3), ma200: +maLast.toFixed(3),
                above: last > maLast, slope_up: ma200[ma200.length-1] > ma200[ma200.length-21],
                mom20: +mom20[mom20.length-1].toFixed(4) };
 const inPool = gate.above && gate.slope_up;  // T3：mom20移出触发（154突破日100%恒真，死规则），诊断字段保留
+
+// 3 个声明字段的真实来源（与 ② 同思路：能派生的派生，不编）
+let yc = null;
+try { yc = require("./yacangshi_signal.js").computeSignal(k, { position: null }).card; } catch (e) { yc = null; console.log("[build] yacangshi_signal 不可用 → paper_day.orders 退化为空: " + String(e.message).slice(0, 60)); }
+const NAV_PAPER = 1_000_000;
+const ycInPool = yc ? yc.in_pool : inPool;
+const ycW = yc ? (yc.position.target_w || 0) : (inPool ? 0.30 : 0);
+// orders：压舱石只在周五动作且需在池 → 有真实待执行单才产，否则空数组（不编单）
+const paperOrders = [];
+if (yc && ycInPool && yc.action === "BUY_NEXT_MONDAY_OPEN") {
+  const px = +yc.gate.close, dist = Math.max(2 * (yc.gate.atr14 || 0), 0.04 * px);
+  const qty = Math.floor((NAV_PAPER * ycW / Math.max(px, 1e-9)) / 100) * 100;
+  paperOrders.push({ side: "buy", symbol: "510300.SH", qty, limit_price: +px.toFixed(3),
+                     note: "压舱石周五触发 → 下周一开盘；止损 " + (+(px - dist).toFixed(3)),
+                     exec_date: "下一交易日开盘" });
+}
+// freshness：各数据源的真实标注（不编来源；估值/基本面从未入模 → 如实标 proxy:price）
+const paperFreshness = [
+  { key: "price",        source: "real:tencent_qfq", age_days: 0 },
+  { key: "index",        source: "real:tencent_qfq", age_days: 0 },
+  { key: "valuation",    source: "proxy:price",      age_days: 0 },
+  { key: "fundamentals", source: "proxy:price",      age_days: 0 },
+];
+// regime_whitelist：允许动作的 regime —— 由池条件（close>MA200 且斜率向上）决定，即 bull
+const regimeWhitelist = ["bull"];
 const paper_day = {
   date: k[k.length - 1].d, strategy: "yacangshi_v1",
   gate, in_pool: inPool,
   action: inPool ? "BUY_NEXT_OPEN" : "HOLD_CASH",
   position: { target_w: inPool ? 0.30 : 0.0, note: inPool ? "30% 卫星上限 × 波动率缩放" : "观望期 (压舱石条款)" },
+  orders: paperOrders, freshness: paperFreshness, regime_whitelist: regimeWhitelist,
   disclaimer: "模拟信号 · 非投资建议",
 };
 
@@ -204,24 +356,53 @@ const stateVals = (() => { const sm = new Map(days.map(d => [d.date, d.state]));
 const calDays = (real["sh510300_qfq"] || []).length;
 const health = {
   data_feed: { status: "ok", detail: "腾讯 fqkline · 序列 " + Object.keys(real).length + " · 日历 " + calDays + " 天" },
-  deliberation: { status: "pending", detail: "影子模式未上线 (M2) — 无推演数据" },
+  deliberation: (() => {
+    const ch = days.filter(d => d.chain).length;
+    const cs = days.filter(d => d.consensus != null).length;
+    return {
+      status: ch ? "warn" : "pending",
+      detail: ch
+        ? "链 " + ch + " 天（明细层，近 90 日）· 聚合层 consensus 覆盖 " + cs + " 天；但为单轮规则投票、非多轮审议，phases 无 dur"
+        : "无推演数据",
+    };
+  })(),
   risk_events: { status: "ok", detail: "回测期熔断触发见 §8.4; 实时监控 P5" },
   drawdown: { status: "ok", detail: "当前组合空仓 (回测尾部平仓), 无在险敞口" },
   ledger_assoc: { status: "ok", detail: fills.length + " fills 全部有 signal_id 反查 (backfill 生成)" },
 };
 
+// ---- alerts：人工推送通道产物（output/alerts.jsonl，由 daily_report.js 落盘）----
+const alerts = (() => {
+  try {
+    return fs.readFileSync(path.join(DIR, "..", "output", "alerts.jsonl"), "utf8")
+      .split("\n").filter(l => l.trim()).map(l => JSON.parse(l)).slice(-20);
+  } catch (e) { return []; }
+})();
+
 // ---- meta ----
+// 自报字段清单：前端契约门据此校验「声明 vs 实产」，防止字段再次静默塌陷
+// （这正是 days 曾从 14 字段塌到 5 字段、而契约门与测试都没拦住的根因）
+const daysFieldCoverage = (() => {
+  const keys = new Set();
+  days.forEach(d => Object.keys(d).forEach(k => keys.add(k)));
+  const out = {};
+  [...keys].sort().forEach(k => { out[k] = days.filter(d => d[k] !== undefined).length; });
+  return out;
+})();
 const meta = {
   window: perf.window, generated_at: new Date().toISOString(),
   protocol_version: "1.1.0-console", data_source: "tx_fqkline_qfq",
   mock_fields: ["calib", "gain", "ablation", "chain_sample", "state_acceptance"],
+  days_total: days.length,
+  days_fields: daysFieldCoverage,                 // { 字段名: 覆盖天数 }
+  paper_day_fields: Object.keys(paper_day).sort(),
 };
 
 const bundle = {
   _contract_version: "console-v1",
   perf, health, ablation: placeholders.ablation, gain: placeholders.gain, calib: placeholders.calib,
   state_acceptance: { _mock: true, note: "人工标注流程未启动" },
-  meta, execution,
+  meta, execution, alerts,
   curves, chain_sample: chain_sample_real,
   days, ledger, scoreboard: (() => { try { const o = JSON.parse(fs.readFileSync(path.join(DIR, "scoreboard.json"), "utf8")); return o && Object.keys(o).length ? o : placeholders.scoreboard; } catch (e) { return placeholders.scoreboard; } })(),
   states: { dates: stateDates, states: stateVals },

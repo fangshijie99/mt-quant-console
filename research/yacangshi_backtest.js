@@ -20,6 +20,10 @@ const NAV = 1000000;
 let cash = NAV;
 let peakV = -1e18, peakD = "", maxDD = 0, troughD = "";
 const trades = [], eq = [];
+// 逐日真实序列（供 bundle 的 position_w / risk_halt；纯派生，非编造）
+const series = [];
+const RUNIT = 10000;      // 与 build_execution.js 同口径：NAV 1e6 × 1%
+const LIMIT_510300 = 0.10; // 510300 跌停带宽
 let pos = null;
 for (let i = 260; i < C.length; i++) {
   if (cash > 0) cash *= (1 + 0.01 / 244);
@@ -44,16 +48,23 @@ for (let i = 260; i < C.length; i++) {
     const cost = qty * entry * (1 + fee);
     if (qty >= 100 && cost <= cash) {
       cash -= cost;
-      pos = { qty, entry, dist, stop: entry - dist, di: K[i + 1].d, i0: i + 1 };
+      pos = { qty, entry, dist, stop: entry - dist, di: K[i + 1].d, i0: i + 1, w };
     }
   }
   const v = cash + (pos ? pos.qty * C[i] : 0);
   eq.push({ d, v });
+  // 逐日目标权重 + 双口径在险（真实持仓派生）
+  const gapR = pos ? (pos.qty * C[i] * LIMIT_510300) / RUNIT : 0;
+  const stopR = pos ? Math.max(0, pos.qty * (C[i] - pos.stop)) / RUNIT : 0;
+  series.push({ d, w: pos ? pos.w : 0, gapR: +gapR.toFixed(2), stopR: +stopR.toFixed(2) });
   if (v > peakV) { peakV = v; peakD = d; }
   if (v / peakV - 1 < maxDD) { maxDD = v / peakV - 1; troughD = d; }
 }
 const s = summarize({ trades, eq });
 const f = (x, n) => (x == null || isNaN(x) ? "-" : (+x).toFixed(n == null ? 2 : n));
-console.log("yacangshi510300 n=" + s.n + " E=" + f(s.mean, 3) + "R CAGR=" + (s.cagr * 100).toFixed(2) + "% DD=" + (s.mdd * 100).toFixed(1) + "%(" + peakD + "->" + troughD + ") vol=" + (s.vol * 100).toFixed(1) + "% Sh=" + f(s.sharpe, 2) + " | win=" + (s.win * 100).toFixed(0) + "% payoff=" + f(s.payoff, 2) + " worst=" + f(s.worstR, 2) + "R best=" + f(s.bestR, 2) + "R hold=" + f(s.hold, 0) + "d");
-if (trades.length) { const t0 = trades[0]; console.log("first: in=" + t0.in + " entry=" + t0.entry + " qty=" + t0.qty + " stop=" + (t0.entry - t0.dist).toFixed(3) + " out=" + t0.out + " exit=" + f(t0.exit, 3) + " why=" + t0.why + " R=" + f(t0.r, 2)); }
-module.exports = { isFri };
+// 仅在作为主脚本运行时打印；被 build_bundle_real require 时保持安静（不污染构建日志）
+if (require.main === module) {
+  console.log("yacangshi510300 n=" + s.n + " E=" + f(s.mean, 3) + "R CAGR=" + (s.cagr * 100).toFixed(2) + "% DD=" + (s.mdd * 100).toFixed(1) + "%(" + peakD + "->" + troughD + ") vol=" + (s.vol * 100).toFixed(1) + "% Sh=" + f(s.sharpe, 2) + " | win=" + (s.win * 100).toFixed(0) + "% payoff=" + f(s.payoff, 2) + " worst=" + f(s.worstR, 2) + "R best=" + f(s.bestR, 2) + "R hold=" + f(s.hold, 0) + "d");
+  if (trades.length) { const t0 = trades[0]; console.log("first: in=" + t0.in + " entry=" + t0.entry + " qty=" + t0.qty + " stop=" + (t0.entry - t0.dist).toFixed(3) + " out=" + t0.out + " exit=" + f(t0.exit, 3) + " why=" + t0.why + " R=" + f(t0.r, 2)); }
+}
+module.exports = { isFri, series, eq, trades };

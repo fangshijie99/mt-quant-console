@@ -14,6 +14,10 @@
   // D1: days 异步到达后重绘当前视图（首屏 boot 时 days 必空，到了不重画就永远空）
   window.__onDaysLoaded = function () {
     B.days = window.BUNDLE.days || [];
+    // ⚠ days 是懒加载的：boot 时它必然为空，所以「days 内容校验」必须放在这里，
+    //   不能放进 boot 门（否则每次启动都红屏，且与 745KB 懒加载包的到达时机竞态）。
+    const derr = daysError();
+    if (derr) { paintContractFail(derr); return; }
     try { if (typeof go === "function" && typeof state !== "undefined" && state.view) go(state.view); } catch (e) {}
   };
   // ---- D2 数据源状态 (M1: 顶部横幅已删 → 改为「数据源」视图表格) ----
@@ -73,7 +77,7 @@
     return el("span", { class: "chip " + (s || "range") }, el("i", { class: "dot" }), STATE_CN[s] || s);
   }
   function provBadge(text) {
-    const kind = (text || "").startsWith("real")  ? "real"
+    const kind = ((text || "").startsWith("real") || (text || "").startsWith("tx_")) ? "real"
               : (text || "").startsWith("cache")  ? "cache"
               : (text || "").startsWith("stale")  ? "stale"
               : "proxy";
@@ -124,12 +128,20 @@
     const reg = item("workspace", null, "状态"); reg.appendChild(stateChip(lv.state || last.state || "range"));
     bar.appendChild(reg);
     bar.appendChild(sep());
-    bar.appendChild(item("chain", null, "共识", (+ (last.consensus ?? 0)).toFixed(3)));
+    bar.appendChild(item("chain", null, "共识", last.consensus == null ? "—" : (+last.consensus).toFixed(3)));
     bar.appendChild(sep());
-    bar.appendChild(item("risk", last.risk_halt ? "bad" : "ok", "风控", last.risk_halt ? "HALT" : "通过"));
+    bar.appendChild(last.risk_halt == null
+      ? item("risk", null, "风控", "—")
+      : item("risk", last.risk_halt ? "bad" : "ok", "风控", last.risk_halt ? "HALT" : "通过"));
+    // 人工推送通道：output/alerts.jsonl → bundle.alerts（由 daily_report.js 落盘）
+    const al = B.alerts || [];
+    if (al.length) {
+      bar.appendChild(sep());
+      bar.appendChild(item("alert", "bad", "告警", al.length + " 条 · 最近 " + String(al[al.length - 1].date || "").slice(5)));
+    }
     bar.appendChild(el("span", { class: "grow" }));
     const rt = el("span", { class: "rt" });
-    rt.appendChild(provBadge(lv.data_source || "sim:mock"));
+    rt.appendChild(provBadge(B.meta?.data_source || lv.data_source || "unknown"));
     if (lv.run_at) rt.appendChild(document.createTextNode(" · " + String(lv.run_at).slice(11, 16) + "Z"));
     bar.appendChild(rt);
   }
@@ -626,7 +638,7 @@
       const pos = new Array(count).fill(null);
       dayList.forEach(d => { if (dateIdx[d.date] != null) pos[dateIdx[d.date]] = (+d.position_w) * 100; });
       areaStrip(posCv, pos, "accent", { count, dates, ymin: 0, ymax: 100, decimals: 0, focus: focusIdx, crosshair: hoverIdx });
-      if (!pos.some(v => v != null && !isNaN(v))) posWrap.appendChild(el("div", { class: "empty" }, "暂无仓位数据（议会未上线，不编数）"));
+      if (!pos.some(v => v != null && !isNaN(v))) posWrap.appendChild(el("div", { class: "empty" }, "暂无仓位数据（该日无净共识，不编数）"));
     }
 
     // shared crosshair: one handler drives all three strips + aligned tooltip
@@ -691,7 +703,7 @@
       // gauge + target exposure
       const gauge = el("div", { class: "gauge" });
       gauge.appendChild(el("div", { class: "mid" }));
-      gauge.appendChild(el("div", { class: "pin", style: "left:" + (cons == null ? 50 : Math.max(1, Math.min(99, (cons + 1) / 2 * 100))) + "%" + (cons == null ? ";display:none" : ""), title: cons == null ? "无共识数据（议会未上线）" : "共识" }));
+      gauge.appendChild(el("div", { class: "pin", style: "left:" + (cons == null ? 50 : Math.max(1, Math.min(99, (cons + 1) / 2 * 100))) + "%" + (cons == null ? ";display:none" : ""), title: cons == null ? "无共识数据（该日未产出净共识）" : "共识" }));
       gauge.appendChild(el("div", { class: "sc" }, el("span", {}, "-1"), el("span", {}, "空"), el("span", {}, "+1 多")));
       const decHead = el("div", {},
         el("div", { class: "label", style: "display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:.04em;color:var(--txt-mute)" },
@@ -718,7 +730,7 @@
         rec.appendChild(el("div", { class: "muted", style: "font-size:var(--fs-xs)" }, "历史决策日 · 委托/新鲜度为今日快照，此处展示该日记录"));
         rec.appendChild(el("div", { style: "margin-top:8px" },
           field("轮数", (day.rounds_used || day.rounds) == null ? "—" : (day.rounds_used || day.rounds) + " 轮"),
-          field("共识→暴露", day.consensus == null || day.position_w == null ? "—（议会未上线）" : (+day.consensus).toFixed(3) + " → " + ((+day.position_w) * 100).toFixed(0) + "%"),
+          field("共识→暴露", day.consensus == null || day.position_w == null ? "—（无净共识数据）" : (+day.consensus).toFixed(3) + " → " + ((+day.position_w) * 100).toFixed(0) + "%"),
           field("参与大师", day.roster == null ? "—" : day.roster.length + " 位"),
           field("decision_id", day.decision_id || "—")));
         dec.bd.appendChild(rec);
@@ -835,7 +847,7 @@
           tr.appendChild(el("td", { class: "num" }, d.consensus == null ? "—" : (+d.consensus).toFixed(3)));
           tr.appendChild(el("td", { class: "num" }, d.avg_conf == null ? "—" : (+d.avg_conf).toFixed(2)));
           tr.appendChild(el("td", { class: "num" }, d.position_w == null ? "—" : ((+d.position_w) * 100).toFixed(0) + "%"));
-          tr.appendChild(el("td", {}, el("span", { class: "chip " + (d.risk_halt ? "fail" : "pass") }, d.risk_halt ? "HALT" : "通过")));
+          tr.appendChild(el("td", {}, d.risk_halt == null ? el("span", { class: "muted" }, "—") : el("span", { class: "chip " + (d.risk_halt ? "fail" : "pass") }, d.risk_halt ? "HALT" : "通过")));
           const pick = () => { if (dateIdx[d.date] != null) setFocus(dateIdx[d.date]); };
           tr.addEventListener("click", pick);
           tr.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); pick(); } });
@@ -899,7 +911,7 @@
       ["窗口", (B.perf?.window?.start || "—") + " → " + (B.perf?.window?.end || "—")],
       ["交易日", (B.perf?.window?.trading_days || "?") + ""],
       ["基准", "买入持有 buy_hold"],
-      ["数据源", B.live_run?.data_source || "—"],
+      ["数据源", B.meta?.data_source || B.live_run?.data_source || "—"],
     ]);
 
     const s1 = section(sec, "回测关键指标", "R12 主链路 · 同数据同费用同撮合 · 离线窗口");
@@ -1000,6 +1012,14 @@
     t.appendChild(tb); sc.b.appendChild(t);
     sc.b.appendChild(el("div", { class: "muted", style: "padding:10px var(--s5)" },
       "超额 = R12 累计 − 买入持有累计；消融口径见研究实验室，逐策略净值可在上方图例叠加对照。"));
+    {
+      const curveStart = k => { const a = B.curves?.[k]?.nav || [], d = B.curves?.[k]?.dates || []; const i = a.findIndex(x => x != null); return i >= 0 ? d[i] : null; };
+      const w0 = B.perf?.window?.start || "";
+      const late = Object.keys(S).map(k => [k, curveStart(k)]).filter(([, d]) => d && w0 && d > w0);
+      if (late.length) sc.b.appendChild(el("div", { class: "muted", style: "padding:0 var(--s5) 10px" },
+        "⚠ 样本期不一致：表头窗口取自 buy_hold（" + w0 + " 起）；" + late.map(([k, d]) => (NAME[k] || k) + " 实起 " + d).join("、") +
+        " —— 同表横向比较请注意各策略样本长度不同。"));
+    }
     s3.appendChild(sc.c);
 
     const s4 = section(sec, "月度收益热力图", "R12 月环比 · 色相跟随涨跌方向开关");
@@ -1042,6 +1062,38 @@
         }
         grid.appendChild(cell);
       }
+    });
+    return grid;
+  }
+
+  /* 大师分歧热力图：14 大师 × days[].views 全部可用窗口（真数据）。
+     注意：当前窗口内绝大多数日子 14 位大师全 flat —— 稀疏本身就是事实，如实画出、不补。 */
+  function divergenceHeatmap() {
+    const days = (B.days || []).filter(d => d.views && d.views.length);
+    if (!days.length) return el("div", { class: "empty" }, "契约 days[].views 为空 —— 不画格、不编数");
+    const last = days[days.length - 1].views;
+    const ids = last.map(v => v.guru_id);
+    const label = {}; last.forEach(v => label[v.guru_id] = (v.guru || v.guru_id).split(" · ")[0]);
+    const byDay = days.map(d => { const m = {}; d.views.forEach(v => m[v.guru_id] = v); return m; });
+    const up = cssColor("var(--up)"), down = cssColor("var(--down)");
+    const grid = el("div", { class: "mheat", style: "grid-template-columns:70px repeat(" + days.length + ",1fr);gap:1px" });
+    // 表头：仅在「有非中性表态」的列标日期（本窗口仅 2 天，不会互相挤压）
+    grid.appendChild(el("div", { class: "h" }, ""));
+    days.forEach(d => grid.appendChild(el("div", { class: "h", style: "overflow:visible;white-space:nowrap;font-size:9px" },
+      d.views.some(v => v.stance !== "flat") ? d.date.slice(5) : "")));
+    ids.forEach(id => {
+      grid.appendChild(el("div", { class: "y", title: label[id] }, label[id]));
+      days.forEach((d, i) => {
+        const v = byDay[i][id];
+        const c = el("div", { class: "c", style: "padding:0;height:11px;border-radius:1px" });
+        if (v) {
+          if (v.stance === "long" || v.stance === "short") {
+            c.style.background = toRgba(v.stance === "long" ? up : down, 0.30 + Math.min(1, Math.abs(+v.conf)) * 0.60);
+          }
+          c.title = d.date + " · " + label[id] + " · " + v.stance + " · conf " + (+v.conf).toFixed(2) + " · " + (v.reason ?? v.rule ?? "—");
+        }
+        grid.appendChild(c);
+      });
     });
     return grid;
   }
@@ -1096,9 +1148,15 @@
       const hasW = views.some(v => v.weight != null);
       const contribOf = v => (!hasW || v.stance === "flat") ? null : Math.abs(v.weight || 0) / totAbs;
       tally.innerHTML = "";
-      tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${up}` }, "多 " + nL)));
-      tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${down}` }, "空 " + nS)));
-      tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${flatCol}` }, "中 " + nF)));
+      if (!views.length) {
+        // 聚合值（consensus）覆盖全样本，但逐位明细 views 仅载近 90 日 → 历史日有共识、无明细。
+        // 不能显示「多 0 / 空 0 / 中 0」（会被读成「无人发言」），要如实说明。
+        tally.appendChild(el("span", { class: "tg" }, el("span", { class: "muted" }, "该日无逐位明细（views 仅载近 90 日）")));
+      } else {
+        tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${up}` }, "多 " + nL)));
+        tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${down}` }, "空 " + nS)));
+        tally.appendChild(el("span", { class: "tg" }, el("b", { style: `color:${flatCol}` }, "中 " + nF)));
+      }
       tally.appendChild(el("span", { class: "tg" }, "共识" + (day.consensus_shadow ? "·影子 " : " "), hasCons ? el("b", { style: `color:${cons >= 0 ? up : down}` }, (cons >= 0 ? "+" : "") + cons.toFixed(3)) : el("b", {}, "—")));
       host.innerHTML = "";
 
@@ -1113,14 +1171,19 @@
         return c;
       }
 
-      // ---- top tug-of-war beam: 多/空合计|权重|占比 ----
-      const tot = (wL + wS) || 1;
+      // ---- top tug-of-war beam: 多/空合计|权重|占比（契约无 weight 时不画，不编 0%）----
       const lean = el("div", { class: "cf-lean" });
       const beam = el("div", { class: "cf-beam" });
-      beam.appendChild(el("i", { class: "long", style: `width:${(wL / tot * 100).toFixed(1)}%` }));
-      beam.appendChild(el("i", { class: "short", style: `width:${(wS / tot * 100).toFixed(1)}%` }));
-      beam.appendChild(el("span", { class: "tag l", style: `color:${up}` }, "多方 " + Math.round(wL / tot * 100) + "%"));
-      beam.appendChild(el("span", { class: "tag r", style: `color:${down}` }, Math.round(wS / tot * 100) + "% 空方"));
+      if (!hasW) {
+        beam.appendChild(el("span", { class: "tag", style: "color:var(--txt-mute)" },
+          "契约 views 无 weight 字段（仅 guru_id/stance/conf/rule）→ 不画多空梁，避免伪 0%／0%"));
+      } else {
+        const tot = (wL + wS) || 1;
+        beam.appendChild(el("i", { class: "long", style: `width:${(wL / tot * 100).toFixed(1)}%` }));
+        beam.appendChild(el("i", { class: "short", style: `width:${(wS / tot * 100).toFixed(1)}%` }));
+        beam.appendChild(el("span", { class: "tag l", style: `color:${up}` }, "多方 " + Math.round(wL / tot * 100) + "%"));
+        beam.appendChild(el("span", { class: "tag r", style: `color:${down}` }, Math.round(wS / tot * 100) + "% 空方"));
+      }
       lean.appendChild(beam);
       host.appendChild(lean);
 
@@ -1255,13 +1318,16 @@
     const stanceTxt = st => STANCE_CN[st] || st;
     const KIND = { open: "议题", speech: "发言", challenge: "质疑", response: "回应",
       redteam: "红队", vote: "计票", risk: "风控", record: "归档" };
+    // 相位耗时：契约若未给 dur（规则投票没有「耗时」概念）→ 显示「—」，瀑布按等宽画并注明
+    const hasDur = () => (cs.phases || []).some(p => p.dur != null);
+    const durTxt = p => (p && p.dur != null) ? (+p.dur).toFixed(2) + "s" : "—";
     function stanceSplit() {
       const nf = (cs.speeches || []).filter(s => s.stance !== "flat");
       const L = nf.filter(s => s.stance === "long").length, S = nf.length - L;
       return { L, S, support: (L * (L - 1)) / 2 + (S * (S - 1)) / 2, oppose: L * S, nf: nf.length };
     }
 
-    const s1 = section(sec, "收敛脊线 · 相位瀑布", "共识沿 R1→R12 是否收敛 · 下方段宽 = 各相位模拟耗时占比 · 点某段可定位到时间线");
+    const s1 = section(sec, "收敛脊线 · 相位瀑布", "共识沿 14 卡逐条累加是否收敛 · 段宽 = 相位耗时占比（契约无耗时时按等宽画）· 点某段可定位到时间线");
     const c1 = card(null, null, "flush");
     const convWrap = el("div", { class: "conv-wrap" });
     const ccv = el("canvas"); convWrap.appendChild(ccv);
@@ -1309,7 +1375,7 @@
           const r = el("div", { class: "speech", "data-stance": s.stance });
           r.appendChild(el("div", { class: "who" }, s.guru.split(" · ")[0]));
           r.appendChild(el("div", { class: "stance" }, el("b", {}, stanceTxt(s.stance)), " · ", s.reason));
-          r.appendChild(el("div", { class: "conf" }, "p↑ " + (+s.p_up).toFixed(2) + " · conf " + (+s.conf).toFixed(2)));
+          r.appendChild(el("div", { class: "conf" }, "p↑ " + (s.p_up == null ? "—" : (+s.p_up).toFixed(2)) + " · conf " + (+s.conf).toFixed(2)));
           b.appendChild(r);
         });
       } else if (p.kind === "redteam") {
@@ -1352,7 +1418,7 @@
         response: `共识读数 ${cs.consensus == null ? "—" : (+cs.consensus).toFixed(3)}`,
         redteam: (cs.redteam_flags || []).length + " 项压检",
         vote: `收敛至 ${cs.consensus == null ? "—" : (+cs.consensus).toFixed(3)}`,
-        risk: (cs.risk_gates || []).some(g => !g.pass) ? "存在 FAIL 闸" : "三闸通过",
+        risk: (() => { const g = cs.risk_gates || []; if (!g.length) return "—"; const f = g.filter(x => !x.pass).length; return f ? f + " 闸 FAIL" : g.length + " 闸通过"; })(),
         record: cs.decision_id || "—",
       })[p.kind] || p.title;
     }
@@ -1363,13 +1429,13 @@
       const maxDur = Math.max(1, ...(cs.phases || []).map(p => p.dur || 0));
       (cs.phases || []).forEach((p, i) => {
         const phase = el("div", { class: "tl-phase on", "data-kind": p.kind });
-        const wf = el("span", { class: "wf-bar" }, el("i", { style: "width:" + Math.max(6, ((p.dur || 0) / maxDur) * 100) + "%" }));
+        const wf = el("span", { class: "wf-bar" }, el("i", { style: "width:" + (hasDur() ? Math.max(6, ((p.dur || 0) / maxDur) * 100) : 100) + "%" }));
         phase.appendChild(el("div", { class: "head" },
           el("span", { class: "idx" }, "P" + String(i + 1).padStart(2, "0")),
           el("span", { class: "kt", "data-kind": p.kind }, KIND[p.kind] || p.kind),
           el("span", { class: "ttl" }, p.title),
           el("span", { class: "sum" }, phaseSummary(p)),
-          el("span", { class: "dur" }, (p.dur || 0).toFixed(2) + "s", wf)));
+          el("span", { class: "dur" }, durTxt(p), wf)));
         const body = el("div", { class: "body" });
         body.appendChild(phaseBody(p));
         phase.appendChild(body);
@@ -1393,11 +1459,11 @@
         tr.appendChild(el("td", { class: "mono" }, "P" + String(i + 1).padStart(2, "0")));
         tr.appendChild(el("td", {}, p.title));
         tr.appendChild(el("td", {}, el("span", { class: "kindtag" }, KIND[p.kind] || p.kind)));
-        tr.appendChild(el("td", { class: "num" }, (p.dur || 0).toFixed(2) + "s"));
+        tr.appendChild(el("td", { class: "num" }, durTxt(p)));
         tr.appendChild(el("td", { class: "muted" }, phaseSummary(p)));
         const open = () => openDrawer(p.title, cs.date + " · 第 " + (i + 1) + " / " + (cs.phases || []).length + " 相位", body => {
           const kv = el("div", { class: "dw-kv" });
-          [["相位类型", KIND[p.kind] || p.kind], ["模拟耗时", (p.dur || 0).toFixed(2) + "s"],
+          [["相位类型", KIND[p.kind] || p.kind], ["相位耗时", durTxt(p)],
             ["决策日", cs.date], ["decision_id", cs.decision_id || "—"]].forEach(([k, v]) =>
             kv.appendChild(el("span", { class: "k" }, k), el("span", { class: "v" }, String(v))));
           body.appendChild(kv);
@@ -1422,20 +1488,21 @@
       dayList.forEach(d => {
         const ch = d.chain || {};
         const total = (ch.phases || []).reduce((s, p) => s + (p.dur || 0), 0);
+        const hd = (ch.phases || []).some(p => p.dur != null);   // 无耗时 → 「—」，不把缺省和写成 0.0s
         const nf = (d.views || []).filter(v => v.stance !== "flat").length;
         const tr = el("tr", { class: "click", tabindex: "0" });
         tr.appendChild(el("td", { class: "mono" }, d.date));
         tr.appendChild(el("td", {}, stateChip(d.state)));
         tr.appendChild(el("td", { class: "num" }, d.consensus == null ? "—" : (+d.consensus).toFixed(3)));
         tr.appendChild(el("td", { class: "num" }, nf));
-        tr.appendChild(el("td", { class: "num" }, total.toFixed(1) + "s"));
-        tr.appendChild(el("td", {}, el("span", { class: "chip " + (d.risk_halt ? "crisis" : "info") }, d.risk_halt ? "HALT" : "通过")));
+        tr.appendChild(el("td", { class: "num" }, hd ? total.toFixed(1) + "s" : "—"));
+        tr.appendChild(el("td", {}, d.risk_halt == null ? el("span", { class: "muted" }, "—") : el("span", { class: "chip " + (d.risk_halt ? "crisis" : "info") }, d.risk_halt ? "HALT" : "通过")));
         const open = () => openDrawer(d.date, (ch.decision_id || "") + " · 会话 " + (ch.session_id || ""), body => {
           const kv = el("div", { class: "dw-kv" });
           [["市场状态", STATE_CN[d.state] || d.state],
             ["加权共识", d.consensus == null ? "—" : (+d.consensus).toFixed(3)], ["平均置信", d.avg_conf == null ? "—" : (+d.avg_conf).toFixed(2)],
             ["目标仓位", d.position_w == null ? "—" : (+d.position_w * 100).toFixed(0) + "%"], ["轮数", d.rounds_used == null ? "—" : d.rounds_used + " 轮"],
-            ["相位总耗时", total.toFixed(1) + "s"], ["风控", d.risk_halt ? "HALT" : "通过"]].forEach(([k, v]) =>
+            ["相位总耗时", hd ? total.toFixed(1) + "s" : "—"], ["风控", d.risk_halt == null ? "—" : d.risk_halt ? "HALT" : "通过"]].forEach(([k, v]) =>
             kv.appendChild(el("span", { class: "k" }, k), el("span", { class: "v" }, String(v))));
           body.appendChild(kv);
           if (d.minority_report) {
@@ -1500,11 +1567,13 @@
       recStrip.innerHTML = "";
       const ph = cs.phases || [];
       const total = ph.reduce((s, p) => s + (p.dur || 0), 0);
+      // 相位耗时全缺（规则投票没有「耗时」）→ 总耗时不是 0.0s，是「—」（不得把缺省和当成实测和）
+      const hd = hasDur();
       const gateFail = (cs.risk_gates || []).filter(g => !g.pass).length;
       [["决策日", cs.date], ["状态", STATE_CN[cs.state] || cs.state],
         ["共识", cs.consensus == null ? "—" : (+cs.consensus).toFixed(3)], ["均置信", cs.avg_conf == null ? "—" : (+cs.avg_conf).toFixed(2)],
         ["目标仓位", cs.position_w == null ? "—" : Math.round((+cs.position_w) * 100) + "%"], ["轮数", cs.rounds_used == null ? "—" : cs.rounds_used + " 轮"],
-        ["总耗时", total.toFixed(1) + "s"], ["风控", cs.risk_halt ? "HALT" : (gateFail ? gateFail + " 闸未过" : "三闸通过")]]
+        ["总耗时", hd ? total.toFixed(1) + "s" : "—"], ["风控", cs.risk_halt ? "HALT" : (gateFail ? gateFail + " 闸未过" : ((cs.risk_gates || []).length ? cs.risk_gates.length + " 闸通过" : "—"))]]
         .forEach(([k, v]) => recStrip.appendChild(el("span", { class: "rec" }, el("span", { class: "k" }, k), el("b", { class: "v" }, String(v)))));
       if (cs.decision_id) recStrip.appendChild(el("span", { class: "rec mono" }, cs.decision_id));
     }
@@ -1512,14 +1581,15 @@
     function renderWaterfall() {
       wfHost.innerHTML = "";
       const ph = cs.phases || [];
+      const hd = hasDur();
       const total = ph.reduce((s, p) => s + (p.dur || 0), 0) || 1;
       const bar = el("div", { class: "wf" });
       ph.forEach((p, i) => {
         const seg = el("button", { class: "wf-seg", "data-kind": p.kind,
-          style: "flex:" + ((p.dur || 0) / total).toFixed(4) + " 1 0px",
-          title: (KIND[p.kind] || p.kind) + " · " + p.title + " · " + (p.dur || 0).toFixed(2) + "s" });
+          style: "flex:" + (hd ? ((p.dur || 0) / total).toFixed(4) : "1") + " 1 0px",
+          title: (KIND[p.kind] || p.kind) + " · " + p.title + " · " + (hd ? (+p.dur).toFixed(2) + "s" : "无耗时数据") });
         seg.appendChild(el("span", { class: "wf-k" }, KIND[p.kind] || p.kind));
-        seg.appendChild(el("span", { class: "wf-d" }, (p.dur || 0).toFixed(1) + "s"));
+        seg.appendChild(el("span", { class: "wf-d" }, hd ? (+p.dur).toFixed(1) + "s" : "—"));
         seg.onclick = () => {
           if (mode !== "tree") setMode("tree");
           const n = $$(".tl-phase")[i];
@@ -1528,13 +1598,15 @@
         bar.appendChild(seg);
       });
       wfHost.appendChild(bar);
-      wfHost.appendChild(el("div", { class: "wf-cap" }, "段宽 = 该相位模拟耗时占比 · 悬停看全名 · 点击定位时间线 · 共 " + ph.length + " 相位 / " + total.toFixed(1) + "s"));
+      wfHost.appendChild(el("div", { class: "wf-cap" }, hd
+        ? ("段宽 = 该相位模拟耗时占比 · 悬停看全名 · 点击定位时间线 · 共 " + ph.length + " 相位 / " + total.toFixed(1) + "s")
+        : ("契约未提供相位耗时（规则投票没有「耗时」概念）→ 按等宽画，" + ph.length + " 个相位 · 悬停看全名 · 点击定位时间线")));
     }
 
     function resolve(date) {
       const d = dayList.find(x => x.date === date) || dayList[0];
       cs = d.chain || {};
-      setHeroMeta(hero, [["决策日", cs.date || d.date], ["轮数", cs.rounds || 12], ["相位", (cs.phases || []).length + " 段"], ["视图", { tree: "树", list: "列表", table: "表格" }[mode]]]);
+      setHeroMeta(hero, [["决策日", cs.date || d.date], ["轮数", cs.rounds == null ? "—" : cs.rounds], ["相位", (cs.phases || []).length + " 段"], ["视图", { tree: "树", list: "列表", table: "表格" }[mode]]]);
       renderRecordStrip();
       renderWaterfall();
       renderMinority();
@@ -1634,6 +1706,20 @@
       k.appendChild(el("div", { class: "reason" }, g.detail));
       gg.appendChild(k);
     });
+
+    // ---- 告警通道（人工推送）：output/alerts.jsonl → bundle.alerts ----
+    const al = B.alerts || [];
+    const sAl = section(sec, "告警通道", al.length
+      ? ("最近 " + al.length + " 条触发 · 来源 output/alerts.jsonl（daily_report.js 落盘，状态条亮灯）")
+      : "无触发");
+    const alCard = card(null, null, "");
+    if (al.length) {
+      al.slice().reverse().forEach(a => alCard.b.appendChild(el("div", { class: "muted" },
+        String(a.date || "") + " · " + String(a.kind || "") + " · " + String(a.detail || ""))));
+    } else {
+      alCard.b.appendChild(el("div", { class: "empty" }, "无告警：跌停口径未超 21R、止损口径未超 8R、无连续 20 日 >12R"));
+    }
+    sAl.appendChild(alCard.c);
     s1.appendChild(gg);
 
     const s2 = section(sec, "系统健康 · 五轴体检", "数据链路 / 推演 / 风控 / 回撤 / 台账关联");
@@ -1704,14 +1790,28 @@
   const rTxt  = x => (x > 0 ? "+" : "") + (+x).toFixed(2) + "R";
   RENDER.execution = function (sec, hero) {
   RENDER.datasrc = function (sec, hero) {
+    // ⚠ 旧版 return 了一个 HTML 字符串 —— 但渲染框架 `(RENDER[v.id]||noop)(body, meta)` 忽略返回值、
+    //   要求渲染函数自己往容器里 append，所以本视图一直是【全空】的（且提示文案是乱码 ????）。
+    //   而契约门红屏时恰恰提示「查看数据源诊断」—— 指向一个空视图。
     const st = window.__dataSourceState ? window.__dataSourceState() : { mode: "UNKNOWN", rows: [] };
     const cls = st.mode === "FAIL" ? "bad" : st.mode === "REAL" ? "ok" : "warn";
-    let html = '<div class="dw-note" style="margin-bottom:12px">????: window.BUNDLE ? ?? 17:15 ????? MTQ-Daily-Update ?? ? ???? <code>_prov/_src</code></div>';
-    html += '<table class="ledger"><tbody>';
-    for (const row of st.rows) html += '<tr><td style="color:var(--ink-3);width:110px">' + row[0] + '</td><td>' + row[1] + '</td></tr>';
-    html += '</tbody></table>';
-    html += '<p class="dw-note" style="margin-top:12px">????: <span class="tag ' + cls + '">' + st.mode + '</span> ? ??: perf ??=??, meta.mock_fields ??=???, ??=???</p>';
-    return html;
+    const s = section(sec, "数据源诊断", "包加载状态 · 契约门判定依据");
+    const c = card(null, null, "");
+    c.b.appendChild(el("div", { class: "dw-note", style: "margin-bottom:12px" },
+      "本页读 window.BUNDLE（core 同步加载 + days 懒加载）。若判定为 FAIL，查 17:15 的 MTQ-Daily-Update 链，以及 _prov / _src 溯源字段。"));
+    const t = el("table", { class: "ledger" }), tb = el("tbody");
+    (st.rows || []).forEach(row => {
+      const tr = el("tr", {});
+      tr.appendChild(el("td", { style: "color:var(--ink-3);width:110px" }, String(row[0])));
+      tr.appendChild(el("td", {}, String(row[1])));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); c.b.appendChild(t);
+    const p = el("p", { class: "dw-note", style: "margin-top:12px" }, "判定：");
+    p.appendChild(el("span", { class: "tag " + cls }, st.mode));
+    p.appendChild(document.createTextNode(" · 依据：perf 是否存在、meta.mock_fields 是否为空、契约版本是否匹配。"));
+    c.b.appendChild(p);
+    s.appendChild(c.c);
   };
 
     const ex = B.execution || {};
@@ -1745,13 +1845,13 @@
     }
     brs.appendChild(brk("日熔断", bk.day_move, bk.day_limit, (bk.day_move || 0) <= (bk.day_limit || -0.02)));
     brs.appendChild(brk("周熔断", bk.week_move, bk.week_limit, (bk.week_move || 0) <= (bk.week_limit || -0.06)));
-    const sb = el("div", { class: "brk", "data-st": (bk.losing_streak >= 5 ? "trip" : "ok") });
-    sb.appendChild(el("span", { class: "bl" }, "连亏熔断")); sb.appendChild(el("span", { class: "bv" }, (bk.losing_streak ?? 0) + " 连亏"));
-    sb.appendChild(el("span", { class: "bg" }, "阈 5 · " + (bk.losing_streak >= 5 ? "触发" : "正常"))); brs.appendChild(sb);
+    const sb = el("div", { class: "brk", "data-st": (bk.losing_streak == null ? "ok" : bk.losing_streak >= 5 ? "trip" : "ok") });
+    sb.appendChild(el("span", { class: "bl" }, "连亏熔断")); sb.appendChild(el("span", { class: "bv" }, bk.losing_streak == null ? "—" : bk.losing_streak + " 连亏"));
+    sb.appendChild(el("span", { class: "bg" }, bk.losing_streak == null ? "无数据" : "阈 5 · " + (bk.losing_streak >= 5 ? "触发" : "正常"))); brs.appendChild(sb);
     aCard.b.appendChild(brs);
     aCard.b.appendChild(el("div", { class: "bucket-split" },
-      el("span", { class: "bs right" }, "右仓(趋势) " + (bu.right ?? 0) + " 笔 · 在险 " + bu.right_R + "R"),
-      el("span", { class: "bs left" }, "左仓(价值) " + (bu.left ?? 0) + " 笔 · 在险 " + bu.left_R + "R"),
+      el("span", { class: "bs right" }, "右仓(趋势) " + (bu.right == null ? "—" : bu.right) + " 笔 · 在险 " + (bu.right_R == null ? "—" : bu.right_R) + "R"),
+      el("span", { class: "bs left" }, "左仓(价值) " + (bu.left == null ? "—" : bu.left) + " 笔 · 在险 " + (bu.left_R == null ? "—" : bu.left_R) + "R"),
       el("span", { class: "bs note" }, "两套止损语言，禁止混用")));
     sA.appendChild(aCard.c);
 
@@ -1760,7 +1860,7 @@
     const bCard = card(null, null, "");
     const calc = el("div", { class: "unit-calc" });
     const inputs = {};
-    [["现价", we.current ?? 3.579, 3], ["ATR(20)", ex.atr_etf ?? 0.045, 4], ["每点价值", 1, 2], ["风险预算 R", ex.r_unit ?? 10000, 0], ["止损 N×ATR", 2, 1], ["涨跌幅%", 10, 1]].forEach(([k, v, d], idx) => {
+    [["现价", we.current ?? "", 3], ["ATR(20)", ex.atr_etf ?? "", 4], ["每点价值", 1, 2], ["风险预算 R", ex.r_unit ?? "", 0], ["止损 N×ATR", 2, 1], ["涨跌幅%", 10, 1]].forEach(([k, v, d], idx) => {
       const f = el("label", { class: "uc-f" }); f.appendChild(el("span", {}, k));
       const inp = el("input", { class: "uc-i", type: "number", value: v, step: "any", inputmode: "decimal", "data-d": d });
       inputs[k] = inp; f.appendChild(inp); calc.appendChild(f);
@@ -1770,6 +1870,11 @@
     function recompute() {
       const price = +inputs["现价"].value, atr = +inputs["ATR(20)"].value, ptv = +inputs["每点价值"].value,
         budget = +inputs["风险预算 R"].value, nm = +inputs["止损 N×ATR"].value, bandPct = (+inputs["涨跌幅%"].value || 10) / 100;
+      if (!(price > 0) || !(atr > 0) || !(budget > 0)) {
+        uOut.innerHTML = "";
+        uOut.appendChild(el("div", { class: "uc-flag over" }, "⚠ 现价 / ATR / 风险预算 缺实测值——不预填示例值，请手工填入后再计算"));
+        return;
+      }
       const stopDist = nm * atr * ptv;
       const qty = stopDist > 0 ? Math.max(0, Math.floor((budget / stopDist) / 100) * 100) : 0;
       const risk = qty * stopDist, notional = qty * price;
@@ -1843,6 +1948,10 @@
     }
     plist.forEach((p, i) => { const b = el("button", {}, p.symbol.replace(".SH", "") + "·" + (p.bucket === "right" ? "右" : "左") + (p.side === "long" ? "多" : "空")); b.onclick = () => { sel = i; redraw(); }; chips.appendChild(b); });
     cCard.b.appendChild(chips); cCard.b.appendChild(cw); cCard.b.appendChild(lgd); cCard.b.appendChild(readout);
+    // 诚实空态：无未平仓持仓时，阶梯 canvas 与分标的表必然是空的 —— 显式写出来，
+    // 免得读者把「空白画布」误读成「渲染失败」。与其它面板的空态规则一致（真浏览器实测发现此面板原先无任何说明文字）。
+    if (!plist.length) cCard.b.appendChild(el("div", { class: "empty", style: "padding:10px var(--s5) 2px" },
+      "当前无未平仓持仓（isolated 口径回放尾部已全部平仓）→ 阶梯图与分标的表为空，不编示例仓。"));
     // 全持仓风险表
     const pt = el("table", { class: "dt pos-table" });
     pt.appendChild(el("thead", {}, el("tr", {}, ["桶", "方向", "入场", "现价", "初始止损", "吊灯", "当前止损", "浮动R", "在险R", "距止损"].map((h, i) => el("th", { class: i >= 7 ? "num" : "" }, h)))));
@@ -1877,11 +1986,15 @@
     dk.appendChild(kpi("最大连亏", (rl.max_consec_loss ?? "—") + " 笔", { foot: "破例登记表已记 " + (rl.max_consec_loss >= 5 ? "触发回纸面" : "未触发") }));
     dCard.b.appendChild(dk);
     const rstrip = el("div", { class: "r-bars" });
-    (rl.trades || []).forEach(t => {
+    // 注意：rl.trades 是【计数】（166），不是数组；逐笔序列在 rl.r_series。
+    // 旧代码对计数调 .forEach 会抛 "is not a function"，整个执行台分区崩掉。
+    const rSeries = Array.isArray(rl.r_series) ? rl.r_series : [];
+    rSeries.forEach(t => {
       const h = Math.min(100, Math.abs(t.R) / 6 * 100);
       const bar = el("div", { class: "rb " + (t.R >= 0 ? "win" : "loss"), title: fmtDate(t.date) + " · " + rTxt(t.R) });
       bar.appendChild(el("i", { style: "height:" + Math.max(6, h) + "%" })); rstrip.appendChild(bar);
     });
+    if (!rSeries.length) rstrip.appendChild(el("div", { class: "empty" }, "逐笔 R 序列未纳入契约（r_ledger.r_series）—— 不画柱，不编分布"));
     dCard.b.appendChild(rstrip);
     dCard.b.appendChild(el("div", { class: "muted", style: "margin-top:8px" }, "每柱 1 笔 · 高度∝|R| · 绿=盈 红=亏：亏小而密、赚大而疏＝凸性来源（此为趋势派典型分布，非承诺未来）"));
     sD.appendChild(dCard.c);
@@ -1903,13 +2016,13 @@
     const verdict = el("div", { class: "verdict " + (allPass ? "go" : "nogo") },
       allPass ? "GO · 六问全过，可下单（仍先挂止损）" : "NO-GO · 有闸门未过（多为触发/跌停限仓），禁止开仓，等确认或降仓");
     eCard.b.appendChild(verdict);
-    eCard.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" }, "ⓘ 六问由本机 BUNDLE.execution 实测计算（ATR 为价格波动代理 · sizing 为 seeded mock），非交易所 ATR / 实盘风控回传。研究/仿真，不构成投资建议。"));
+    eCard.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" }, "ⓘ 六问由本机 BUNDLE.execution 计算（ATR = 真实 Wilder ATR(20)，sizing 来自引擎回放台账 execution._prov；六问中第 3、5 问为构造恒真，非独立闸门），非交易所 ATR / 实盘风控回传。研究/仿真，不构成投资建议。"));
     sE.appendChild(eCard.c);
   };
 
   /* ---- LAB (研究实验室) ---- */
   RENDER.lab = function (sec, hero) {
-    heroMeta(hero, [["消融口径", "leave-one-out"], ["校准分位", Array.isArray(B.calib) ? B.calib.length + " bin" : "—（待M2）"], ["轮数网格", Array.isArray(B.gain) ? B.gain.length + " 点" : "—（待M2）"]]);
+    heroMeta(hero, [["消融口径", "leave-one-out"], ["校准分位", Array.isArray(B.calib) && B.calib.length ? B.calib.length + " bin" : "—（未产出）"], ["轮数网格", Array.isArray(B.gain) && B.gain.length ? B.gain.length + " 点" : "—（未产出）"]]);
 
     const s1 = section(sec, "离一求多 · 边际贡献", "移除某位大师后 ΔR12 累计收益");
     const row = el("div", { class: "grid g2" });
@@ -1917,7 +2030,7 @@
     const entries = Object.entries(B.ablation || {}).filter(([, v]) => v && isFinite(v.r_ret_delta)).sort((a, b) => b[1].r_ret_delta - a[1].r_ret_delta);
     const maxAbs = Math.max(...entries.map(([, v]) => Math.abs(v.r_ret_delta))) || 1;
     const amt = el("div", { class: "meter" });
-    if (!entries.length) amt.appendChild(el("div", { class: "empty" }, "待议会上线（M2），暂无消融数据，不编数"));
+    if (!entries.length) amt.appendChild(el("div", { class: "empty" }, "消融数据未产出（ablation 属 meta.mock_fields，与议会是否上线无关），不编数"));
     entries.forEach(([id, v]) => {
       const m = (B.masters || []).find(x => x.id === id);
       amt.appendChild(meterRow((m?.name || id).split(" · ")[0], Math.abs(v.r_ret_delta) / maxAbs * 100,
@@ -1937,13 +2050,21 @@
     const cw = el("div", { class: "chart" }); const ccv = el("canvas"); cw.appendChild(ccv); cp.b.appendChild(cw);
     row2.appendChild(cp.c);
 
-    const dp = card("大师分歧热力图", "近 8 决策日 × 大师", "");
-    dp.b.appendChild(el("div", { class: "empty" }, "随机演示已下线，待真实分歧数据（M2 议会 votes），不编数"));
-    dp.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" }, "诚实空态：无 votes 不画格"));
+    const vDays = (B.days || []).filter(d => d.views && d.views.length);
+    const nMasters = vDays.length ? vDays[vDays.length - 1].views.length : 0;
+    const nzDays = vDays.filter(d => d.views.some(v => v.stance !== "flat"));
+    const dp = card("大师分歧热力图", vDays.length ? ("近 " + vDays.length + " 决策日 × " + nMasters + " 大师") : "无 views", "");
+    dp.b.appendChild(divergenceHeatmap());
+    dp.b.appendChild(el("div", { class: "muted", style: "margin-top:8px" },
+      vDays.length
+        ? ("真数据（days[].views）：窗口内 " + nzDays.length + "/" + vDays.length + " 天有非中性表态"
+           + (nzDays.length ? "（" + nzDays.map(d => d.date).join("、") + "）" : "")
+           + "，其余各日 " + nMasters + " 位大师全 flat —— 委员会在此窗口近乎全程弃权。")
+        : "契约无 days[].views，不画格、不编数。"));
     row2.appendChild(dp.c);
     s2.appendChild(row2);
 
-    // synchronous canvas paint (M2前无数据：空画布诚实空，不编数)
+    // synchronous canvas paint (calib/gain 未产出：空画布诚实空，不编数)
     {
       const gA = Array.isArray(B.gain) ? B.gain : [], cA = Array.isArray(B.calib) ? B.calib : [];
       const gc = gA.map(g => g.rounds), gv = gA.map(g => g.gain);
@@ -1953,12 +2074,16 @@
       lineChart(ccv, [
         { color: cssColor("var(--txt-mute)"), values: pred, width: 1.3 },
         { color: cssColor("var(--c1)"), values: act, width: 2 },
-      ], { count: (B.calib || []).length, dates: (B.calib || []).map((_, i) => (i + 1) + "位"), decimals: 2 });
+      ], { count: cA.length, dates: cA.map((_, i) => (i + 1) + "位"), decimals: 2 });
     }
   };
 
   /* ================= Contract gate (D2/D3: no silent mock fallback, hard refuse on mismatch) ================= */
   const EXPECT_CONTRACT = "console-v1", EXPECT_PROTO = "1.1.0-console";
+  // 字段清单校验（硬）：bundle 必须自报字段清单，且核心集必须非空。
+  // 这是 days 曾从 14 字段静默塌到 5 字段、而旧契约门（只查 4 项）与测试都没拦住的根因。
+  const REQUIRED_DAYS_FIELDS = ["date", "state", "views", "chain", "position_w", "risk_halt", "consensus"];
+  const REQUIRED_PAPER_DAY_FIELDS = ["date", "strategy", "gate", "in_pool", "action", "position", "orders", "freshness", "regime_whitelist"];
   function contractError() {
     if (!window.BUNDLE) return "BUNDLE 缺失：bundle_real.js 未加载（查 17:15 链），已禁回落 data.js，不播假数";
     if (!B.perf) return "perf 缺失：不是合法 bundle";
@@ -1966,6 +2091,21 @@
     const pv = B.meta?.protocol_version, cv = B._contract_version;
     if (pv !== EXPECT_PROTO || cv !== EXPECT_CONTRACT)
       return "契约不符：包 " + cv + "/" + pv + "，终端要 " + EXPECT_CONTRACT + "/" + EXPECT_PROTO + "（先重建 bundle）";
+    const df = B.meta?.days_fields;
+    if (!df) return "meta.days_fields 缺失：bundle 未自报字段清单，无法校验 days 契约（先重建 bundle）";
+    const missing = REQUIRED_DAYS_FIELDS.filter(k => !(k in df) || !(df[k] > 0));
+    if (missing.length) return "days 核心字段缺失：" + missing.join(" / ") + " —— 构建坏包，拒渲染";
+    const pdf = B.meta?.paper_day_fields || [];
+    const pmissing = REQUIRED_PAPER_DAY_FIELDS.filter(k => !pdf.includes(k));
+    if (pmissing.length) return "paper_day 声明字段缺失：" + pmissing.join(" / ") + " —— 构建坏包，拒渲染";
+    return null;
+  }
+  // days 内容校验（懒加载到货后才跑；boot 时 days 必然为空，故不能并入 contractError）
+  function daysError() {
+    const d = B.days || [];
+    if (!d.length) return "days 为空：bundle_days.js 未加载或构建坏包，拒渲染";
+    const miss = REQUIRED_DAYS_FIELDS.filter(k => !d.some(x => x[k] !== undefined));
+    if (miss.length) return "days 核心字段全缺：" + miss.join(" / ") + " —— 构建坏包，拒渲染";
     return null;
   }
   function paintContractFail(err) {
@@ -2143,8 +2283,14 @@
     const fr = {}; (B.paper_day?.freshness || []).forEach(x => fr[x.key] = x);
     const pctOf = s => ((s || "").match(/[\d.]+%/) || ["—"])[0];
     return [
-      { level: h.deliberation?.status === "ok" ? "real" : "warn", field: "health.deliberation",
-        claim: "R1–R12 多大师审议在真实收敛、无中断", actual: h.deliberation?.detail || "—" },
+      { level: h.deliberation?.status === "ok" ? "real" : (Object.keys(B.scoreboard || {}).length ? "proxy" : "warn"), field: "health.deliberation",
+        claim: "R1–R12 多大师审议在真实收敛、无中断",
+        actual: (() => {
+          const n = Object.keys(B.scoreboard || {}).length;
+          const vd = (B.days || []).filter(d => d.views).length;
+          const ch = (B.days || []).filter(d => d.chain).length;
+          return "议会选票/记分牌已上线（" + n + " 位大师有实测命中率）；链 days[].chain 产出 " + ch + "/" + vd + " 天，但为**单轮规则投票**（rounds=1、无相位耗时），非多轮审议。bundle 自报：" + (h.deliberation?.detail || "—");
+        })() },
       { level: h.ledger_assoc?.status === "ok" ? "real" : "warn", field: "health.ledger_assoc",
         claim: "每笔决策可反查 decision→signal→order", actual: h.ledger_assoc?.detail || "—" },
       { level: "proxy", field: "paper_day.freshness.valuation",
@@ -2152,7 +2298,7 @@
       { level: (h.risk_events?.status === "ok" && h.drawdown?.status === "ok") ? "real" : "warn", field: "health.risk_events / drawdown",
         claim: "三道风险闸会实际拦仓", actual: "触发率 " + pctOf(h.risk_events?.detail) + " · " + (h.drawdown?.detail || "") },
       { level: "warn", field: "perf / data.js",
-        claim: "绩效数字 = 实盘业绩", actual: "否，非实盘；当前为真实腾讯K线回测（已非seeded），执行台 sizing/持仓数为 seeded 派生 mock" },
+        claim: "绩效数字 = 实盘业绩", actual: "否，非实盘；当前为真实腾讯K线回测。执行台 ATR / sizing 为真实行情指标 + 引擎回放台账（execution._prov 实测），非 seeded mock" },
       { level: "gap", field: "scoreboard",
         claim: "每位大师有独立 Sharpe", actual: "契约只有 n / 命中率 / 均置信，无单大师 Sharpe（可信度用命中率）" },
       { level: "gap", field: "ledger / meta",
@@ -2176,7 +2322,7 @@
   const GLOSS = [
     { keys: ["共识度", "consensus", "共识"], name: "共识度 consensus",
       text: "多大师 R1–R12 逐轮加权后的净判断，取值 −1（极度看空）… 0（中性）… +1（极度看多）。不是简单投票，而是按各位 |权重| 加权的结果：|共识| 越大=委员会越一致，越小=分歧越大。",
-      val: () => { const d = latestDay(); return d && ("最新 " + d.date + " = " + (d.consensus == null ? "—（议会未上线）" : fmtC(d.consensus)) + "（" + (STATE_CN[d.state] || d.state) + "）"); } },
+      val: () => { const d = latestDay(); return d && ("最新 " + d.date + " = " + (d.consensus == null ? "—（无净共识数据）" : fmtC(d.consensus)) + "（" + (STATE_CN[d.state] || d.state) + "）"); } },
     { keys: ["p_up", "p↑", "看涨倾向", "上涨概率"], name: "看涨倾向 p_up",
       text: "单个大师认为“上涨”的概率（0~1，0.5=中性）。契约里 p_up ≈ 0.5 + 共识×0.3 + 噪声，天然围绕 0.5 波动、区分度不大——这也是推演图谱用“置信度”画条长、而非用 p_up 的原因。",
       val: () => { const v = (latestDay()?.views || [])[0]; return v && ("示例 " + firstName(v.guru) + " = " + (+v.p_up).toFixed(2)); } },
@@ -2194,7 +2340,7 @@
       val: () => { const s = liveStateNow(); return s && ("当前 = " + (STATE_CN[s] || s)); } },
     { keys: ["position_w", "目标仓位", "仓位"], name: "目标仓位 position_w",
       text: "当日决策的目标暴露（0~1）。由 共识 × 当前市场状态的映射参数得出，并受 cap/floor 约束；危机态几乎空仓。",
-      val: () => { const d = latestDay(); return d && ("最新 = " + (d.position_w == null ? "—（议会未上线）" : Math.round(+d.position_w * 100) + "%")); } },
+      val: () => { const d = latestDay(); return d && ("最新 = " + (d.position_w == null ? "—（无仓位数据）" : Math.round(+d.position_w * 100) + "%")); } },
     { keys: ["sharpe", "夏普"], name: "Sharpe（夏普比率）",
       text: "每承担一单位波动换来的超额收益，越高越好；≈(年化收益 − 无风险) / 年化波动。属长期统计，短期看意义有限。",
       val: () => perfVal("sharpe") },
@@ -2336,7 +2482,7 @@
     const pd = B.paper_day; if (!pd) return null;
     const lg = B.ledger || []; const filled = lg.filter(r => r.status === "filled").length, rej = lg.filter(r => r.status === "rejected").length;
     const parts = [{ t: "h", v: "最新决策卡 · " + pd.date },
-      { t: "kv", rows: [["目标仓位", pd.position_w == null ? "—（议会未上线）" : Math.round(+pd.position_w * 100) + "%"], ["共识", pd.consensus == null ? "—" : fmtC(pd.consensus)], ["市场状态", STATE_CN[pd.state] || pd.state || "—"], ["风险 halt", pd.risk_halt == null ? "—" : pd.risk_halt ? "是" : "否"]] }];
+      { t: "kv", rows: [["目标仓位", pd.position?.target_w == null ? "—" : Math.round(+pd.position.target_w * 100) + "%"], ["共识", pd.consensus == null ? "—" : fmtC(pd.consensus)], ["市场状态", STATE_CN[pd.state] || pd.state || "—"], ["风险 halt", pd.risk_halt == null ? "—" : pd.risk_halt ? "是" : "否"]] }];
     if (pd.orders && pd.orders.length) {
       parts.push({ t: "p", v: "挂单 " + pd.orders.length + " 笔：" });
       pd.orders.forEach(o => parts.push({ t: "card", title: (o.side === "buy" ? "买入 " : o.side === "sell" ? "卖出 " : o.side + " ") + o.symbol, tag: "× " + o.qty + " @ " + o.limit_price, detail: o.note || "", src: "paper_day.orders" }));
@@ -2364,7 +2510,7 @@
       { t: "kv", rows: [["看多", nL + " 位"], ["看空", nS + " 位"], ["中性", nF + " 位"], ["平均置信", avgC + "%"]] }];
     if (top.length) {
       parts.push({ t: "p", v: "主导观点（按 |权重|）：" });
-      top.forEach(v => parts.push({ t: "card", title: firstName(v.guru), tag: STANCE_CN[v.stance] || v.stance, detail: "置信 " + Math.round((+v.conf) * 100) + "% · 权重 " + (+v.weight).toFixed(2) + " · p↑" + (+v.p_up).toFixed(2), src: "days.nonzero_views_top8" }));
+      top.forEach(v => parts.push({ t: "card", title: firstName(v.guru), tag: STANCE_CN[v.stance] || v.stance, detail: "置信 " + Math.round((+v.conf) * 100) + "% · 权重 " + (v.weight == null ? "—" : (+v.weight).toFixed(2)) + " · p↑" + (v.p_up == null ? "—" : (+v.p_up).toFixed(2)), src: "days.nonzero_views_top8" }));
     }
     if (d.minority_report) parts.push({ t: "p", v: "少数派：" + firstName(d.minority_report.guru) + "（" + (STANCE_CN[d.minority_report.stance] || d.minority_report.stance) + "，置信 " + Math.round(d.minority_report.conf * 100) + "%）唱反调。" });
     parts.push({ t: "proc", rows: [["days.consensus", fmtC(cons)], ["views 立场计数", "多" + nL + " / 空" + nS + " / 中" + nF], ["avg(conf)", avgC + "%"], ["nonzero_views_top8.length", (d.nonzero_views_top8 || []).length + " 条"]] });

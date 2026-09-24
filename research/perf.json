@@ -3,7 +3,16 @@
     "start": "2014-02-10",
     "end": "2026-09-23",
     "trading_days": 3074,
-    "window_note": "12.3yr real tencent klines; div-add-proxy disclosed (G-1)"
+    "window_note": "12.6yr real tencent klines; div-add-proxy disclosed (G-1)"
+  },
+  "turnover_def": {
+    "buy_hold": "无交易",
+    "ma_cross": "年内往返笔数(单标的·未平仓末笔不计)",
+    "momentum20": "年内往返笔数(单标的·未平仓末笔不计)",
+    "vol_target": "年内Σ|Δw|合计(权重换手)",
+    "master_R12": "年内每标的往返笔数(三标的均值, 分母按真实年数)",
+    "master_R1": "无交易",
+    "master_R72": "无交易"
   },
   "strategies": {
     "buy_hold": {
@@ -30,7 +39,7 @@
         "start": "2015-11-25",
         "end": "2018-11-23"
       },
-      "turnover": 2.6
+      "turnover": 4.52
     },
     "momentum20": {
       "ret": 1.6262,
@@ -43,7 +52,7 @@
         "start": "2021-01-25",
         "end": "2024-01-30"
       },
-      "turnover": 2.2
+      "turnover": 12.84
     },
     "vol_target": {
       "ret": 1.7849,
@@ -56,7 +65,7 @@
         "start": "2021-01-12",
         "end": "2024-01-17"
       },
-      "turnover": 1.1
+      "turnover": 3.14
     },
     "master_R12": {
       "ret": 0.1829,

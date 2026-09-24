@@ -3,34 +3,42 @@
     "key": "sh510500_qfq",
     "band": 0.101,
     "n": 7,
+    "n_splice": 0,
     "days": [
       {
         "d": "2015-06-26",
-        "chg": -10.48
+        "chg": -10.48,
+        "kind": "limit-break"
       },
       {
         "d": "2015-07-08",
-        "chg": -10.69
+        "chg": -10.69,
+        "kind": "limit-break"
       },
       {
         "d": "2015-07-09",
-        "chg": 10.79
+        "chg": 10.79,
+        "kind": "limit-break"
       },
       {
         "d": "2015-07-10",
-        "chg": 10.7
+        "chg": 10.7,
+        "kind": "limit-break"
       },
       {
         "d": "2015-07-13",
-        "chg": 10.63
+        "chg": 10.63,
+        "kind": "limit-break"
       },
       {
         "d": "2015-08-24",
-        "chg": -10.61
+        "chg": -10.61,
+        "kind": "limit-break"
       },
       {
         "d": "2015-08-25",
-        "chg": -10.69
+        "chg": -10.69,
+        "kind": "limit-break"
       }
     ]
   },
@@ -38,16 +46,20 @@
     "key": "sh510500_raw",
     "band": 0.101,
     "n": 2,
+    "n_splice": 1,
     "days": [
       {
         "d": "2015-04-15",
-        "chg": 248.55
+        "chg": 248.55,
+        "kind": "splice"
       },
       {
         "d": "2022-08-29",
-        "chg": -12.74
+        "chg": -12.74,
+        "kind": "limit-break"
       }
     ]
   },
-  "verdict_note": "qfq reports bad but raw does not -> qfq restatement artifact; both report -> real extreme day"
+  "verdict_note": "kind=splice → 幅度 >30%，超出任何涨跌停带宽，是数据拼接/损坏（须修数据）；kind=limit-break → 10~30%，可能是真实涨跌停日",
+  "verdict": "含 1 处数据断层（>30%，非行情）。经重抓验证：sh510500 的 2015-04-15 断层为【上游原始序列固有】，非本仓引入 —— 该序列不可用作带宽对照，勿当极端日"
 }

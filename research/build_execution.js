@@ -38,6 +38,16 @@ for (const sym of SYMS) {
 const dateIdxBySym = {};
 for (const sym of SYMS) { dateIdxBySym[sym] = {}; const kk = real[sym + "_qfq"] || real[sym + "_raw"] || []; for (let i = 0; i < kk.length; i++) dateIdxBySym[sym][kk[i].d] = i; }
 
+// C6 修复（2026-09-23）：符号→序列键 单点映射 + fail-loud 自检。
+//   原第 75 行写的是 sym.replace(".SH","_sh").replace(".SZ","_sz").toLowerCase() → "510300.SH" 得到 "510300_sh"，
+//   而 M 的键是 "sh510300"（M[symKey] === undefined）→ 第 77 行 m.c.length 立即 TypeError。
+//   现在持仓恰好为空，所以这条崩溃路径一直没被踩到；一旦有未平仓持仓，整条构建链会当场断掉。
+const keyOfSym = s => (s.includes(".SH") ? "sh" : "sz") + s.replace(".SH", "").replace(".SZ", "");
+for (const k of SYMS) {
+  const probe = k.slice(2) + (k.startsWith("sh") ? ".SH" : ".SZ");
+  if (keyOfSym(probe) !== k) throw new Error("[build_execution] 符号键映射自检失败: " + probe + " → " + keyOfSym(probe) + " ≠ " + k);
+}
+
 // 2) 重放 fills → 持仓 (isolated 口径: 每 symbol 独立 1M) + closed trades (R 记账)
 let cashGlobal = 0;
 const cashBySym = {};
@@ -61,9 +71,13 @@ for (const e of fills) {
   } else {
     const p = posBySym[e.symbol];
     if (!p || p.qty < e.qty) continue;
-    const pnl = (e.price - p.entry) * e.qty - (e.fee || 0);
     const riskDist = Math.max(2 * p.atr_at_entry, 0.04 * p.entry);
-    r_trades.push({ symbol: e.symbol, R: +((e.price - p.entry) / riskDist).toFixed(2),
+    // C6 修复（2026-09-23）：R 与 bt.js 同口径（含双边佣金）。
+    //   bt.js: pnl = qty*px*(1−fee) − qty*entry*(1+fee)，R = pnl / (qty*dist)。
+    //   原式 (exit−entry)/riskDist 不含费用 → 比引擎乐观约 FEE×(entry+exit)/dist ≈ 0.0023R/笔
+    //   （166 笔累计约 +0.38R），R 记账与引擎账面因此系统性对不上。同处删掉从未使用的 pnl 死变量。
+    const rNet = e.price * (1 - FEE) - p.entry * (1 + FEE);
+    r_trades.push({ symbol: e.symbol, R: +(rNet / riskDist).toFixed(2),
                     entry: p.entry, exit: e.price, days: e.ts.slice(0, 10) });
     p.qty -= e.qty;
     if (p.qty <= 0) delete posBySym[e.symbol];
@@ -72,10 +86,10 @@ for (const e of fills) {
 
 // 3) 当前持仓全字段 (含 chandelier/chan/path)
 for (const [sym, p] of Object.entries(posBySym)) {
-  const symKey = sym.replace(".SH", "_sh").replace(".SZ", "_sz").toLowerCase();
+  const symKey = keyOfSym(sym);                    // C6 修复：原为 sym.replace(".SH","_sh")…toLowerCase() → 错键
   const m = M[symKey];
-  const di = m.c.length - 1;
-  const entryIdx = p.entryIdx;
+  if (!m) throw new Error("[build_execution] 持仓标的无行情序列: " + sym + " → " + symKey);
+  const entryIdx = p.entryIdx;                     // 同处删掉从未使用的 `const di = m.c.length - 1`
   let hi = -Infinity, lo = Infinity; const path = [], chanLine = [], pdates = [];
   for (let k = entryIdx; k < m.c.length; k++) {
     hi = Math.max(hi, m.c[k]); lo = Math.min(lo, m.c[k]);
@@ -125,6 +139,9 @@ for (let i = 0; i < r_trades.length; i += 20) {
 }
 const r_ledger = {
   trades: r_trades.length,
+  // 逐笔 R 序列（前端「R 记账 · 逐笔 R 柱」需要；此前只导出计数 trades=166，导致前端
+  // 对数字调 .forEach 而崩溃）。date 取离场日。
+  r_series: r_trades.map(t => ({ R: t.R, date: t.days })),
   win_rate: +(wins.length / Math.max(1, r_trades.length)).toFixed(3),
   avg_win: +avgWin.toFixed(2), avg_loss: +avgLoss.toFixed(2),
   payoff: avgLoss ? +(avgWin / Math.abs(avgLoss)).toFixed(2) : 0,
@@ -146,27 +163,40 @@ const wDist = Math.max(2 * wAtr, 0.04 * wLast);
 const qty_atr = Math.floor((R_UNIT / wDist) / 100) * 100;
 const qty_limit = Math.floor((R_UNIT / (wLast * wBand)) / 100) * 100;
 const qty_reco = Math.min(qty_atr, qty_limit);
+const _worstLossPerShare = wLast - +(wLast * (1 - wBand)).toFixed(3);
 const worst_exec = { symbol: wSym, current: +wLast.toFixed(3), atr: +wAtr.toFixed(4),
   limit_pct: wBand, worst_price: +(wLast * (1 - wBand)).toFixed(3),
-  qty_atr, qty_limit, qty_reco, binding: qty_limit < qty_atr ? "limit" : "atr" };
+  qty_atr, qty_limit, qty_reco, binding: qty_limit < qty_atr ? "limit" : "atr",
+  // 前端「跌停价 x · ATR 手数 n 份在跌停下真实亏 ¥—（超 1R）」这句话本来指向这两个字段，
+  // 但构建器从不产出它们 → 屏幕上只显示 ¥—。数值本就是可算的（手数 ×(现价−跌停价)），补上，别让它空着。
+  loss_at_worst_atr: +(qty_atr * _worstLossPerShare).toFixed(0),
+  loss_at_worst_reco: +(qty_reco * _worstLossPerShare).toFixed(0) };
 
 // 7) ticket 六问真值
 const gateOK = wM.c[wM.c.length - 1] > wM.ma200[wM.ma200.length - 1];
 const nRight = positions.filter(x => x.bucket === "right").length, nLeft = positions.filter(x => x.bucket === "left").length;
 const noShort = positions.every(x => x.side === "long");
+// C6 修复（2026-09-23）：第 3、5 问此前 pass:true 字面硬编码（永远"过"，与数据无关）。
+//   第 3 问现在从数据推出：左仓必须为 0 且每笔止损语言都是 price（引擎只产右仓 → 结构恒真，
+//     但至少它随数据变化、一旦出现左仓/逻辑止损就会变红，不再是无条件 true）。
+//   第 5 问的根本缺口是「议会未上线、没有实测乘数」——可诚实判定的只有取值 ∈ {0.5,1.0}，
+//     故显式声明来源为政策默认（policy-default），并在 _prov 里挂账，供前端/审计一眼分辨。
+const MULT = 1.0;   // 政策默认值（无实测乘数可依，非自报读数）
 const ticket = [
   { k: "1", q: "会不会让我亏时越亏越多（负凸性）？", v: "持仓" + positions.length + "笔全long、无做空逻辑（buckets查）", pass: noShort },
   { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: qty_atr >= 100 },
-  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓" + nRight + "·左仓" + nLeft + "，价格止损(2ATR)，禁改（引擎只产右仓，构造恒真）", pass: true },
+  { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓" + nRight + "·左仓" + nLeft + "，价格止损(2ATR)，禁改（引擎只产右仓，结构恒真）", pass: nLeft === 0 && positions.every(x => x.stop_kind === "price"), _prov: "engine-construct" },
   { k: "4", q: "机械触发命中了吗（突破 20 日高）？", v: "现价 " + wLast.toFixed(3) + " · 20日高 " + Math.max(...wM.c.slice(-20)).toFixed(3), pass: gateOK },
-  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识待议会上线 → 默认1.0（代理，非实测）", pass: true },
+  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识待议会上线 → 默认" + MULT.toFixed(1) + "（代理，非实测）", pass: MULT === 1.0 || MULT === 0.5, _prov: "policy-default" },
   { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 " + (wBand*100).toFixed(0) + "% 下 1R 限 " + qty_limit.toLocaleString() + " 份, ATR 手数 " + qty_atr.toLocaleString() + " → 取小 " + qty_reco.toLocaleString(), pass: qty_reco >= 100 },
 ];
 
-// 8) breakers 真值 (最近 1/5 日组合收益, isolated 口径合计)
-const acctVals = {};
+// 8) breakers 真值
+// C6 注释对齐（2026-09-23）：原注释写「用 510300 代理组合日波动」，但 wM 实际取的是【首持仓标的】
+//   （无持仓才回落 510300）—— 这是【单标的】代理，不是组合等权收益；组合级需要逐标的权重与现金，
+//   engine 无该计数器（与 perf turnover 同类缺口，登记在案）。同处删掉从未使用的 acctVals 死变量。
 let day_move = 0, week_move = 0;
-{ // 用 510300 代理组合日波动 (isolated 口径下组合日收益=Σ各标的)
+{
   day_move = +(wM.c[wM.c.length-1] / wM.c[wM.c.length-2] - 1).toFixed(4);
   week_move = +(wM.c[wM.c.length-1] / wM.c[wM.c.length-6] - 1).toFixed(4);
 }
@@ -178,6 +208,7 @@ const execution = {
   atr_idx: +(wilderATR(real.sh000300_raw || real.sh510300_raw, 22).slice(-1)[0] || 0).toFixed(4),
   positions, portfolio: { open_R_total, gapR_total, stopR_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
   breakers, r_ledger, worst_exec, ticket,
+  ticket_prov: { "3": "engine-construct（引擎只产右仓+价格止损 → 结构恒真，非独立闸门）", "5": "policy-default（议会未上线、无实测乘数；可诚实判定者仅 取值∈{0.5,1.0}）" },
   buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,
              right_R: open_R_total, left_R: 0 },
   account_model: "isolated_1M_per_symbol",

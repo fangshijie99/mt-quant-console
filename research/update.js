@@ -4,7 +4,9 @@
 const https = require("https"), fs = require("fs"), path = require("path");
 const DIR = __dirname, ROOT = path.join(DIR, "..");
 const REAL = path.join(DIR, "real.json"), CAL = path.join(ROOT, "cache", "trading_calendar.json");
-const SERIES = [["sh510300","qfq"],["sz159915","qfq"],["sh510500","qfq"],["sh518880","qfq"],["sh511010","qfq"],["sh510300",""],["sh000300",""]];
+// 注：sh510500_raw 曾被漏抓 → 停更在 09-22（其余 09-23），且是 dual_threshold_check 的对照序列。
+//     2026-09-23 补入，避免再次停更。（其 2015-04-15 的 248.6% 断层经重抓验证为上游固有，非本仓引入。）
+const SERIES = [["sh510300","qfq"],["sz159915","qfq"],["sh510500","qfq"],["sh518880","qfq"],["sh511010","qfq"],["sh510300",""],["sh000300",""],["sh510500",""]];
 
 function get(url) {
   return new Promise((res, rej) => {
@@ -104,4 +106,20 @@ async function fetchKline(code, fq, start) {
     const cp3 = require("child_process");
     console.log("  [council] " + cp3.execSync("node research/council_vote.js && node research/council_score.js", { cwd: ROOT }).toString().trim().split("\n").pop());
   } catch (e) { console.log("  [council] skip: " + String(e.message).slice(0, 80)); }
+
+  // ---- 构建链（屏幕数据包）----
+  // 此前这四个脚本全仓无任何调用者，屏幕数据靠手工补跑（17:15 调度 vs 18:28 手工，差 73 分钟）。
+  // 接进调度后：忘跑不再导致「屏幕停在上次手工构建、而 real.json/fills/议会已推进」的整块漂移。
+  // 顺序不可乱：build_execution → build_perf → build_bundle_real（后者读前两者的 JSON 产物）。
+  try {
+    const cp5 = require("child_process");
+    const run = cmd => cp5.execSync(cmd, { cwd: ROOT }).toString().trim().split("\n").pop();
+    console.log("  [exec] " + run("node research/build_execution.js"));
+    console.log("  [perf] " + run("node research/build_perf.js"));
+    console.log("  [bundle] " + run("node research/build_bundle_real.js"));
+  } catch (e) { console.log("  [build] skip: " + String(e.message).slice(0, 80)); }
+  try {
+    const cp6 = require("child_process");
+    console.log("  [yacangshi] " + cp6.execSync("node research/yacangshi_signal.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+  } catch (e) { console.log("  [yacangshi] skip: " + String(e.message).slice(0, 80)); }
 })().catch(e => { console.error("[update] FATAL " + e.message); process.exit(1); });

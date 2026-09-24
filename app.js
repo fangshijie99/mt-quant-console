@@ -736,9 +736,9 @@
         dec.bd.appendChild(rec);
       }
 
-      // three gates
+      // risk gates (count varies by data, was hardcoded "three")
       const gatesWrap = el("div", { class: "stack" });
-      gatesWrap.appendChild(el("div", { class: "dw-h" }, "三道风险闸"));
+      gatesWrap.appendChild(el("div", { class: "dw-h" }, "风险闸（" + (chain.risk_gates || []).length + "道）"));
       (chain.risk_gates || []).forEach(g => {
         const k = el("div", { class: "gate", "data-pass": String(!!g.pass), style: "padding:8px var(--s3)" });
         k.appendChild(el("div", { style: "display:flex;align-items:center;gap:8px" },
@@ -1311,7 +1311,9 @@
   /* ---- CHAIN (思维链路 · 收敛脊线 + 相位瀑布 + 三视图) ---- */
   RENDER.chain = function (sec, hero) {
     const dayList = (B.days || []).slice(-30).reverse();
-    let cs = (dayList[0] || {}).chain || B.chain_sample || {};
+    let csDay = dayList[0] || {};
+    let cs = Object.assign({}, csDay.chain || B.chain_sample || {});
+    for (const kk of ["consensus", "consensus_track"]) if (cs[kk] == null && csDay[kk] != null) cs[kk] = csDay[kk];
     let mode = "tree";
     let treePhases = [];
 
@@ -1375,7 +1377,7 @@
           const r = el("div", { class: "speech", "data-stance": s.stance });
           r.appendChild(el("div", { class: "who" }, s.guru.split(" · ")[0]));
           r.appendChild(el("div", { class: "stance" }, el("b", {}, stanceTxt(s.stance)), " · ", s.reason));
-          r.appendChild(el("div", { class: "conf" }, "p↑ " + (s.p_up == null ? "—" : (+s.p_up).toFixed(2)) + " · conf " + (+s.conf).toFixed(2)));
+          r.appendChild(el("div", { class: "conf" }, "p↑ " + (s.p_up == null ? "—" : (+s.p_up).toFixed(2)) + " · conf " + (s.conf == null ? "—" : (+s.conf).toFixed(2))));
           b.appendChild(r);
         });
       } else if (p.kind === "redteam") {
@@ -1605,7 +1607,9 @@
 
     function resolve(date) {
       const d = dayList.find(x => x.date === date) || dayList[0];
-      cs = d.chain || {};
+      cs = Object.assign({}, d.chain || {});
+      if (cs.consensus == null && d.consensus != null) cs.consensus = d.consensus;
+      if (cs.consensus_track == null && d.consensus_track != null) cs.consensus_track = d.consensus_track;
       setHeroMeta(hero, [["决策日", cs.date || d.date], ["轮数", cs.rounds == null ? "—" : cs.rounds], ["相位", (cs.phases || []).length + " 段"], ["视图", { tree: "树", list: "列表", table: "表格" }[mode]]]);
       renderRecordStrip();
       renderWaterfall();
@@ -1697,7 +1701,7 @@
     const sa = B.state_acceptance || {};
     heroMeta(hero, [["标注天数", (sa.labeled_days ?? "—") + ""], ["人工一致率", fmtPct(sa.agreement_with_manual, 1)], ["平均驻留", fmtNum(sa.hysteresis_days_avg, 1) + " 日"], ["翻转次数", (sa.flip_count ?? "—") + ""]]);
 
-    const s1 = section(sec, "三道风险闸", "今日 R12 快照");
+    const s1 = section(sec, "风险闸（" + ((B.chain_sample?.risk_gates || []).length) + "道）", "今日 R12 快照");
     const gg = el("div", { class: "grid g3" });
     (B.chain_sample?.risk_gates || []).forEach(g => {
       const k = el("div", { class: "gate", "data-pass": String(!!g.pass) });
@@ -2489,7 +2493,7 @@
     const parts = [{ t: "h", v: "市场状态 · " + (STATE_CN[st] || st) }, { t: "p", v: (d.date || "当前") + " 判定为「" + (STATE_CN[st] || st) + "」。状态决定“共识→仓位”的映射：" }];
     if (mm) parts.push({ t: "kv", rows: [["slope 斜率", numS(mm.slope)], ["intercept 截距", numS(mm.intercept)], ["cap 上限", numS(mm.cap)], ["floor 下限", numS(mm.floor)]] });
     parts.push({ t: "p", v: "四态一览：牛市(高暴露) · 震荡(中性) · 熊市(压缩) · 危机(几乎空仓)。" });
-    const sa = B.state_acceptance; if (sa) parts.push({ t: "p", v: "标注验收：与人工一致 " + Math.round(sa.agreement_with_manual * 100) + "% · 平均持续 " + numS(sa.hysteresis_days_avg, 1) + " 天 · 危机召回 " + Math.round(sa.crisis_recall * 100) + "%。" });
+    const sa = B.state_acceptance; if (sa) parts.push({ t: "p", v: "标注验收：与人工一致 " + (sa.agreement_with_manual == null ? "—" : Math.round(sa.agreement_with_manual * 100) + "%") + " · 平均持续 " + (sa.hysteresis_days_avg == null ? "—" : numS(sa.hysteresis_days_avg, 1) + " 天") + " · 危机召回 " + (sa.crisis_recall == null ? "—" : Math.round(sa.crisis_recall * 100) + "%") + "。" });
     parts.push({ t: "proc", rows: [["days.state", STATE_CN[st] || st], ["meta." + st, mm ? "slope " + numS(mm.slope) + " · cap " + numS(mm.cap) : "—"], ["state_acceptance.agreement", sa ? Math.round(sa.agreement_with_manual * 100) + "%" : "—"]] });
     parts.push({ t: "chips", items: [{ label: "打开风控与元数据", ask: "打开风控与元数据" }, { label: "当前目标仓位？", ask: "现在目标仓位多少" }] });
     parts.push({ t: "cite", v: "来源：days.state + meta + state_acceptance" });
@@ -2509,7 +2513,7 @@
       pd.freshness.forEach(f => parts.push({ t: "card", title: f.key, tag: (f.source || "").split(":")[0], detail: f.source + (f.age_days ? " · " + f.age_days + " 天前" : " · 今日"), src: "paper_day.freshness" }));
     }
     parts.push({ t: "p", v: "台账近 90 日：成交 " + filled + " 笔 · 拒单 " + rej + " 笔（每笔带 decision→signal→order 关联 ID 可反查）。" });
-    parts.push({ t: "proc", rows: [["paper_day.position_w", pd.position_w == null ? "—" : Math.round(+pd.position_w * 100) + "%"], ["paper_day.consensus", pd.consensus == null ? "—" : fmtC(pd.consensus)], ["paper_day.orders.length", (pd.orders || []).length + " 笔"], ["ledger 成交/拒单", filled + " / " + rej]] });
+    parts.push({ t: "proc", rows: [["paper_day.position.target_w", pd.position?.target_w == null ? "—" : Math.round(+pd.position.target_w * 100) + "%"], ["paper_day.orders.length", (pd.orders || []).length + " 笔"], ["ledger 成交/拒单", filled + " / " + rej]] });
     parts.push({ t: "chips", items: [{ label: "打开交易台账", ask: "打开交易台账" }] }, { t: "cite", v: "来源：paper_day + ledger" });
     return parts;
   }

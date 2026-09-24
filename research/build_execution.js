@@ -211,13 +211,17 @@ let day_move = 0, week_move = 0;
   week_move = +(wM.c[wM.c.length-1] / wM.c[wM.c.length-6] - 1).toFixed(4);
 }
 const breakers = { day_move, week_move, losing_streak: r_ledger.max_consec_loss, day_limit: -0.02, week_limit: -0.06 };
+// B7 回纸面状态(2026-09-24): 宪法"连亏5笔回纸面" previously 显示only, 此处第一次落执行位.
+// 口径=回填pooled序列(r_ledger, 与连亏灯同宇宙)。derived boolean, 每构建重算, 无latch(streak<5自动恢复)。
+// 消费者: build_bundle 压 paperOrders + app 熔断区状态位。
+const paper_mode = { active: r_ledger.max_consec_loss >= 5, streak: r_ledger.max_consec_loss, threshold: 5 };
 
 const execution = {
   _prov: { atr: "real:wilder20:" + "tx_fqkline", sizing: "engine:yacangshi-backfill", note: "执行台字段来自 12.3 年回测事件流重放 + 真实行情指标, 非实盘回传" },
   nav: NAV, r_unit: R_UNIT, r_cap: R_CAP, atr_etf: +wAtr.toFixed(4),
   atr_idx: +(wilderATR(real.sh000300_raw || real.sh510300_raw, 22).slice(-1)[0] || 0).toFixed(4),
   positions, portfolio: { open_R_total, gapR_total, stopR_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
-  breakers, r_ledger, worst_exec, ticket,
+  breakers, paper_mode, r_ledger, worst_exec, ticket,
   ticket_prov: { "3": "engine-construct（引擎只产右仓+价格止损 → 结构恒真，非独立闸门）", "5": "policy-default（议会未上线、无实测乘数；可诚实判定者仅 取值∈{0.5,1.0}）" },
   buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,
              right_R: open_R_total, left_R: 0 },

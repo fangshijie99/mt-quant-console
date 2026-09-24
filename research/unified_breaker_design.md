@@ -18,7 +18,7 @@
 
 ## 3 · 落点（实现时）
 - `build_execution.js`：breakers改源——require `pf.js` 跑J三标的（秒级，可接受）取日/周/连亏，
-  保留旧三字段做一期并行（`breakers_legacy`），键零删除。
+  保留旧三字段做一期并行（`breakers_legacy`），键零删除。并行期至2026-10-22（4周，已批），到期删除legacy键及对照行；期间每周lane报状态。
 - `paper_mode.streak` 改取J连亏数（与连亏灯同源，B8"同宇宙"原则）。
 - `app.js`：熔断区读新源，旧行保留一行注明"旧口径（单标的代理）对照"，一切换即删。
 - `STRATEGY.md:308`：三灯行改判"已统一到J组合净值"。

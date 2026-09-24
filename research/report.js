@@ -126,6 +126,16 @@ console.log("\n=== K. 熔断阈值实测触发率（Elder 2%/6% 是日亏/累计
   }
 }
 
+if (process.env.MTQ_DEGRADE_K === "1") {
+  console.log("\n=== K2. 降档tier触发天数（P-3生产档，组合净值口径，env门控，默认不输出）===");
+  const { pf: pfK } = require("./pf.js");
+  const JKEYS = ["510300", "159915", "518880"];
+  const dgP = pfK(JKEYS, Object.assign({}, CFG, { degrade: { tiers: [{ dd: -0.06, mult: 0.5 }, { dd: -0.08, mult: 0.25 }], recoverDays: 20 } }));
+  console.log("  生产档-6/-8: tier1天数=" + dgP.eq.filter(e => e.tier >= 1).length + " tier2天数=" + dgP.eq.filter(e => e.tier >= 2).length + " / " + dgP.eq.length + "天");
+  const dgL = pfK(JKEYS, Object.assign({}, CFG, { degrade: { tiers: [{ dd: -0.10, mult: 0.5 }, { dd: -0.15, mult: 0.25 }, { dd: -0.20, mult: 0.25 }], recoverDays: 20 } }));
+  console.log("  字面档-10/-15/-20: tier天数=" + dgL.eq.filter(e => e.tier >= 1).length + "（预期0，死条款实证）");
+}
+
 console.log("\n=== L. 闸门对照（510300，Don55，折算关，同 start）===");
 for (const g of ["none", "ma200", "ma200+slope", "ma200+mom20", "ma200+slope+mom20", "mom20only"]) {
   const s = summarize(bt("510300", Object.assign({}, CFG, { gate: g })));

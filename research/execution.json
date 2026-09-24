@@ -18,6 +18,20 @@
     "exposure_pct": 0
   },
   "breakers": {
+    "day_move": 0,
+    "week_move": 0.0002,
+    "losing_streak": 7,
+    "day_limit": -0.02,
+    "week_limit": -0.06
+  },
+  "breakers_J": {
+    "day_move": 0,
+    "week_move": 0.0002,
+    "losing_streak": 7,
+    "day_limit": -0.02,
+    "week_limit": -0.06
+  },
+  "breakers_legacy": {
     "day_move": -0.005,
     "week_move": 0.0088,
     "losing_streak": 12,
@@ -26,8 +40,9 @@
   },
   "paper_mode": {
     "active": true,
-    "streak": 12,
-    "threshold": 5
+    "streak": 7,
+    "threshold": 5,
+    "universe": "J组合shared-1M(2026-09-24起, 原pooled回填166笔)"
   },
   "r_ledger": {
     "trades": 166,

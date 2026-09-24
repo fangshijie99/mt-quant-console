@@ -7,7 +7,17 @@ const real = JSON.parse(fs.readFileSync(path.join(DIR, "real.json"), "utf8"));
 const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
   .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
 
-const NAV = 1_000_000, R_UNIT = 10_000, R_CAP = 6; // 账户总敞口硬顶=6R: 对齐§10/L1双口径≤6R + data.js mock(:400) + §6.3实测口径; 显示层(app.js)自动跟随ex.r_cap, 零逻辑消费者
+const NAV = 1_000_000, R_UNIT = 10_000, R_CAP = 8;
+// R_CAP = 【止损口径硬顶】= 8R。证据（2026-09-24 复核）：
+//   research/exec_policy.json 的 honesty.constitution_6R（2026-09-23 重议结论，最新裁决）：
+//     "拆分。止损口径硬顶8R（峰值7.7R，样本零触发），超限强制空仓一天复核；跌停口径转观测"
+//   STRATEGY.md:298 同口径："`止损口径 ≤ 6` → 实测峰值 7.7R；硬顶8R，超限强制空仓一天复核"
+//   逻辑检验：若硬顶是 6R，则峰值 7.7R 必然触发，与 exec_policy 的"样本零触发"矛盾 → 硬顶=8R。
+// ⚠ 仓里「硬顶」一词有两个语义，勿混：
+//   8R = 硬顶（强制空仓复核线）← 本常量
+//   6R = 目标线（exec_filter.js:45 的等比缩量线；pools.json 晋升门"超6R天数==0"）
+// 历史值 3（错，过紧）→ 9f37522 改 6（仍错，把目标当硬顶）→ 本次 8。
+// 消费者仅显示层：at_risk_pct = open_R_total / R_CAP（无闸门求值它）。
 const COSTS = require("./costs.js");
 const FEE = COSTS.FEE, SLIP = COSTS.SLIP;
 
@@ -187,7 +197,7 @@ const ticket = [
   { k: "2", q: "单笔风险算成 Unit 了吗？", v: "Unit " + qty_atr.toLocaleString() + " 份 ≈ 1R（1% 净值）", pass: qty_atr >= 100 },
   { k: "3", q: "属左仓还是右仓？止损语言锁死了吗？", v: "右仓" + nRight + "·左仓" + nLeft + "，价格止损(2ATR)，禁改（引擎只产右仓，结构恒真）", pass: nLeft === 0 && positions.every(x => x.stop_kind === "price"), _prov: "engine-construct" },
   { k: "4", q: "机械触发命中了吗（突破 20 日高）？", v: "现价 " + wLast.toFixed(3) + " · 20日高 " + Math.max(...wM.c.slice(-20)).toFixed(3), pass: gateOK },
-  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "共识待议会上线 → 默认" + MULT.toFixed(1) + "（代理，非实测）", pass: MULT === 1.0 || MULT === 0.5, _prov: "policy-default" },
+  { k: "5", q: "判读乘数给几档（只 0.5 / 1.0）？", v: "取政策默认 " + MULT.toFixed(1) + "（代理，非实测）—— 共识读数已上线，但【共识→乘数】的映射规则未定义，故不派生", pass: MULT === 1.0 || MULT === 0.5, _prov: "policy-default" },
   { k: "6", q: "A股最坏可成交价折算后仓位合规吗？", v: "跌停 " + (wBand*100).toFixed(0) + "% 下 1R 限 " + qty_limit.toLocaleString() + " 份, ATR 手数 " + qty_atr.toLocaleString() + " → 取小 " + qty_reco.toLocaleString(), pass: qty_reco >= 100 },
 ];
 

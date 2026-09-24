@@ -888,8 +888,8 @@
       const kv = el("div", { class: "dw-kv" });
       [["当日立场", STANCE_CN[v.stance] || v.stance],
         ["置信度", (+v.conf).toFixed(2)],
-        ["上涨概率 p↑", (+v.p_up).toFixed(2)],
-        ["决策权重", (+v.weight).toFixed(2)],
+        ["上涨概率 p↑", v.p_up == null ? "—" : (+v.p_up).toFixed(2)],
+        ["决策权重", v.weight == null ? "—" : (+v.weight).toFixed(2)],
         ["对共识贡献", (contrib == null ? "—" : (contrib * 100).toFixed(1) + "%")],
         ["历史样本", (sc.n ?? "—") + ""],
         ["命中率", ((sc.hit_rate || 0) * 100).toFixed(1) + "%"],
@@ -1824,7 +1824,7 @@
     const aCard = card(null, null, "");
     const kg = el("div", { class: "kgrid" });
     kg.appendChild(kpi("事前在险合计", pf.open_R_total + " R", { foot: "≈ 净值 " + ((pf.open_R_total || 0)) + " × 1%" }));
-    kg.appendChild(kpi("占风险硬顶", Math.round((pf.at_risk_pct || 0) * 100) + "%", { foot: "顶 " + ex.r_cap + " R · 剩 " + ((ex.r_cap - (pf.open_R_total || 0)).toFixed(2)) + " R" }));
+    kg.appendChild(kpi("占止损口径硬顶", Math.round((pf.at_risk_pct || 0) * 100) + "%", { foot: "顶 " + ex.r_cap + " R（强制空仓复核线）· 剩 " + ((ex.r_cap - (pf.open_R_total || 0)).toFixed(2)) + " R · 另有 6R 目标线（exec_filter 缩量）" }));
     kg.appendChild(kpi("名义敞口", ((pf.exposure_pct || 0) * 100).toFixed(0) + "%", { foot: "现货无杠杆上限 ~100%" }));
     kg.appendChild(kpi("跌停口径在险", (pf.gapR_total ?? "—") + " R", { foot: "可成交价视角，对照止损口径看" }));
     kg.appendChild(kpi("止损口径在险", (pf.stopR_total ?? "—") + " R", { foot: "名义止损视角" }));
@@ -2084,6 +2084,9 @@
   // 这是 days 曾从 14 字段静默塌到 5 字段、而旧契约门（只查 4 项）与测试都没拦住的根因。
   const REQUIRED_DAYS_FIELDS = ["date", "state", "views", "chain", "position_w", "risk_halt", "consensus"];
   const REQUIRED_PAPER_DAY_FIELDS = ["date", "strategy", "gate", "in_pool", "action", "position", "orders", "freshness", "regime_whitelist"];
+  // 顶层键核心集：bundle 必须自报且全部存在（防止构建掉键 —— 这正是 README 契约块漏声明
+  // `alerts`（18 键只写 17）时没有任何机制能发现的盲区）
+  const REQUIRED_BUNDLE_KEYS = ["_contract_version", "perf", "health", "ablation", "gain", "calib", "state_acceptance", "meta", "execution", "alerts", "curves", "chain_sample", "ledger", "scoreboard", "states", "masters", "live_run", "paper_day"];
   function contractError() {
     if (!window.BUNDLE) return "BUNDLE 缺失：bundle_real.js 未加载（查 17:15 链），已禁回落 data.js，不播假数";
     if (!B.perf) return "perf 缺失：不是合法 bundle";
@@ -2098,6 +2101,12 @@
     const pdf = B.meta?.paper_day_fields || [];
     const pmissing = REQUIRED_PAPER_DAY_FIELDS.filter(k => !pdf.includes(k));
     if (pmissing.length) return "paper_day 声明字段缺失：" + pmissing.join(" / ") + " —— 构建坏包，拒渲染";
+    const bk = B.meta?.bundle_keys;
+    if (!bk) return "meta.bundle_keys 缺失：bundle 未自报顶层键清单，无法校验掉键（先重建 bundle）";
+    const kmissing = REQUIRED_BUNDLE_KEYS.filter(k => !bk.includes(k));
+    if (kmissing.length) return "bundle 顶层键缺失：" + kmissing.join(" / ") + " —— 构建坏包，拒渲染";
+    const kabsent = REQUIRED_BUNDLE_KEYS.filter(k => !(k in B));
+    if (kabsent.length) return "bundle 自报有但实际不存在：" + kabsent.join(" / ") + " —— 构建坏包，拒渲染";
     return null;
   }
   // days 内容校验（懒加载到货后才跑；boot 时 days 必然为空，故不能并入 contractError）

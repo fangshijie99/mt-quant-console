@@ -50,14 +50,16 @@ const ledger = fills.map(e => ({
 }));
 
 // ---- scoreboard/masters/calib/gain/ablation: 影子模式未上线 → mock 降级 + 水印 ----
-const W = s => Object.assign({ _mock: true, _note: "示意数据 · 待议会上线 (Q4 已拍板保留)" }, s);
+const W = s => Object.assign({ _mock: true, _note: "示意数据 · 面板生产者未实现（与议会是否上线无关；议会已上线）" }, s);
 // C7 修复（2026-09-23）：删除 `const mockSrc = fs.readFileSync(path.join(DIR,"..","data.js"))` ——
 // 死读：该变量全文件再无引用，却让每次构建白读一份封存 mock，并给人「bundle 里掺了 mock 源」的错觉。
 // 三面板在 bundle_real 中输出占位结构（不执行 mock PRNG）：
 const placeholders = {
-  calib: { _mock: true, buckets: [], note: "待议会上线 (M2)" },
-  gain: { _mock: true, curve: [], note: "待议会上线 (M2)" },
-  ablation: { _mock: true, rows: [], note: "待议会上线 (M2)" },
+  // ⚠ 归因纠正（2026-09-24）：原写「待议会上线 (M2)」是错误归因 —— 议会早已上线（11 大师、
+  //   votes 全历史）。这三块缺的是【面板生产者本身未实现】，与议会是否上线无关。
+  calib: { _mock: true, buckets: [], note: "校准面板生产者未实现（非议会问题）" },
+  gain: { _mock: true, curve: [], note: "轮数网格生产者未实现（非议会问题）" },
+  ablation: { _mock: true, rows: [], note: "消融面板生产者未实现（非议会问题）" },
   scoreboard: [], masters: [], chain_sample: {},
 };
 // M2首票精简版：masters只进元数据（id/名/家族/槽位），战绩仍空，等议会 votes
@@ -409,6 +411,9 @@ const bundle = {
   masters: mastersReal.length ? mastersReal : placeholders.masters,
   live_run, paper_day,
 };
+
+// 自报顶层键清单（供前端契约门校验「bundle 有没有掉键」；`meta` 与 bundle.meta 同引用）
+bundle.meta.bundle_keys = Object.keys(bundle).sort();
 
 const coreKeys = new Set(Object.keys(bundle).filter(k => k !== "days"));
 const core = {};

@@ -211,22 +211,24 @@ let day_move = 0, week_move = 0;
   week_move = +(wM.c[wM.c.length-1] / wM.c[wM.c.length-6] - 1).toFixed(4);
 }
 // N4 统一口径(2026-09-24): 熔断灯改J组合shared-1M净值单宇宙(旧三灯三宇宙见STRATEGY:308)。
-// J日/周=eq净值环比, J连亏=trades R连败笔数。旧值保留breakers_legacy并行一期, 键零删除。
+// J日/周=eq净值环比, J连亏=trades R当前连败(尾部往前数, max另存max_streak仅参照)。旧值保留breakers_legacy并行一期, 键零删除。
 const _j = require("./pf.js").pf(["510300", "159915", "518880"],
   { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: FEE, slip: SLIP, cashRate: 0.01, start: "2014-06-03" });
 const _je = _j.eq;
+const _jstreak = (() => { let r = 0, m = 0; for (const t of _j.trades) { if (t.r <= 0) { r++; m = Math.max(m, r); } else r = 0; } let c = 0; for (let i = _j.trades.length - 1; i >= 0; i--) { if (_j.trades[i].r <= 0) c++; else break; } return { cur: c, max: m }; })();
 const breakers_J = {
   day_move: +(_je[_je.length - 1].v / _je[_je.length - 2].v - 1).toFixed(4),
   week_move: +(_je[_je.length - 1].v / _je[_je.length - 6].v - 1).toFixed(4),
-  losing_streak: (() => { let r = 0, m = 0; for (const t of _j.trades) { if (t.r <= 0) { r++; m = Math.max(m, r); } else r = 0; } return m; })(),
+  losing_streak: _jstreak.cur, max_streak: _jstreak.max,
   day_limit: -0.02, week_limit: -0.06,
 };
 const breakers_legacy = { day_move, week_move, losing_streak: r_ledger.max_consec_loss, day_limit: -0.02, week_limit: -0.06 };
 const breakers = breakers_J; // N4切换: breakers键改J源, 旧值见breakers_legacy(并行一期, 到期删除)
-// B7 回纸面状态(2026-09-24): 宪法"连亏5笔回纸面" previously 显示only, 此处第一次落执行位.
-// 口径=回填pooled序列(r_ledger, 与连亏灯同宇宙)。derived boolean, 每构建重算, 无latch(streak<5自动恢复)。
+// B7 回纸面状态(2026-09-24, N1修正2026-09-25: 先前用max恒latch是错的).
+// 宪法语义=当前连败达5则回纸面, 故用 trailing current streak(现3<5 → 未触发, 自动恢复语义成立)。
+// max_streak保留仅作历史参照, 不参与任何判定。口径=J组合shared-1M trades R连败。
 // 消费者: build_bundle 压 paperOrders + app 熔断区状态位。
-const paper_mode = { active: breakers_J.losing_streak >= 5, streak: breakers_J.losing_streak, threshold: 5, universe: "J组合shared-1M(2026-09-24起, 原pooled回填166笔)" };
+const paper_mode = { active: breakers_J.losing_streak >= 5, streak: breakers_J.losing_streak, threshold: 5, max_streak: breakers_J.max_streak, universe: "J组合shared-1M(2026-09-24起, 原pooled回填166笔)" };
 
 const execution = {
   _prov: { atr: "real:wilder20:" + "tx_fqkline", sizing: "engine:yacangshi-backfill", note: "执行台字段来自 12.3 年回测事件流重放 + 真实行情指标, 非实盘回传" },

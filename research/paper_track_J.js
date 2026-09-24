@@ -2,6 +2,8 @@
 // 设计: 无状态(每次从起点全量重放, 确定性) + 幂等(按稳定id去重追加), 与 paper_track.js (单标的) 互补.
 // 复用: pf.js 的 PREP/COSTS 语义; loop 逐行镜像 pf() (don55/ma200+slope/m2/K3/risk1%/cap40%/折算关/费率/现金1%/T0同日/locked/吊灯).
 // 预期与 pf(keys, base关) 逐笔一致 (n=95/E0.735R/CAGR4.61%/DD-8.5%).
+// P-3联动声明(2026-09-24): 本步进器无degrade路径(恒base行为); 若生产启用degrade, 账本将与本镜像分叉,
+// j_gate_eval偏离门会响(属预期内, 届时需把degrade状态接进来, 未做)。
 // Ledger: 与 paper_track.js 共用 output/paper_ledger.jsonl (strategy 区分: paper_J vs paper_righttrack).
 // 用法: node research/paper_track_J.js [--from YYYY-MM-DD] [--out PATH|-]
 const fs = require("fs"), path = require("path");

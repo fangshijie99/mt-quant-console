@@ -101,6 +101,7 @@ async function fetchKline(code, fq, start) {
   try {
     const cp4 = require("child_process");
     console.log("  [paper] " + cp4.execSync("node research/paper_track.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+    console.log("  [paper-J] " + cp4.execSync("node research/paper_track_J.js", { cwd: ROOT }).toString().trim().split("\n").pop());
   } catch (e) { console.log("  [paper] skip: " + String(e.message).slice(0, 80)); }
   try {
     const cp3 = require("child_process");

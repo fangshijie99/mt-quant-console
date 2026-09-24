@@ -1853,6 +1853,10 @@
       const pr = el("div", { class: "brk", "data-st": on ? "trip" : "ok" });
       pr.appendChild(el("span", { class: "bl" }, "回纸面")); pr.appendChild(el("span", { class: "bv" }, on ? ("执行中 · 连亏" + (pm.streak ?? "—")) : "未触发"));
       pr.appendChild(el("span", { class: "bg" }, "阈连亏≥5 · " + (on ? "压单中" : "正常"))); aCard.b.appendChild(pr); }
+    { const lg = ex.breakers_legacy; if (lg) {
+      const lr = el("div", { class: "brk", "data-st": "ok" });
+      lr.appendChild(el("span", { class: "bl" }, "旧口径对照")); lr.appendChild(el("span", { class: "bv" }, "日" + ((lg.day_move * 100).toFixed(2)) + "%·周" + ((lg.week_move * 100).toFixed(2)) + "%·连亏" + lg.losing_streak));
+      lr.appendChild(el("span", { class: "bg" }, "单标的代理/pooled，并行期对照")); aCard.b.appendChild(lr); } }
     aCard.b.appendChild(el("div", { class: "bucket-split" },
       el("span", { class: "bs right" }, "右仓(趋势) " + (bu.right == null ? "—" : bu.right) + " 笔 · 在险 " + (bu.right_R == null ? "—" : bu.right_R) + "R"),
       el("span", { class: "bs left" }, "左仓(价值) " + (bu.left == null ? "—" : bu.left) + " 笔 · 在险 " + (bu.left_R == null ? "—" : bu.left_R) + "R"),

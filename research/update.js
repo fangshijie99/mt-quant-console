@@ -16,6 +16,8 @@ function get(url) {
   });
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// M8: 原子落盘(先写tmp再rename, 关崩溃窗口; Windows rename覆写需先unlink)
+function atomicWrite(p, s) { const t = p + ".tmp"; fs.writeFileSync(t, s); try { fs.unlinkSync(p); } catch (e) {} fs.renameSync(t, p); }
 
 async function fetchKline(code, fq, start) {
   const all = [];
@@ -39,6 +41,9 @@ async function fetchKline(code, fq, start) {
 }
 
 (async () => {
+  // M8: 交易时段守卫(本地时间; 盘中跑会写未完成K线)。调度17:15不受影响; 手工盘中跑需 MTQ_ALLOW_INTRADAY=1。
+  // 注意: 跳过时不写update_report.json, 看门狗会判缺失并重触发(白天)→上限2次后GIVEUP待人, 属预期行为。
+  if (new Date().getHours() < 15 && !process.env.MTQ_ALLOW_INTRADAY) { console.log("[update] skip: intraday guard (runs only >=15:00 local)"); return; }
   const report = { run_at: null, updated: [], stale: [], drift: [], calendar_days: 0 };
   let store = {};
   if (fs.existsSync(REAL)) store = JSON.parse(fs.readFileSync(REAL, "utf8"));
@@ -80,10 +85,10 @@ async function fetchKline(code, fq, start) {
   const cal = (store.sh510300_qfq || []).map(r => r.d);
   report.calendar_days = cal.length;
   fs.mkdirSync(path.join(ROOT, "cache"), { recursive: true });
-  fs.writeFileSync(CAL, JSON.stringify({ generated_at: new Date().toISOString(), source: "sh510300_qfq", days: cal }));
+  atomicWrite(CAL, JSON.stringify({ generated_at: new Date().toISOString(), source: "sh510300_qfq", days: cal }));
   report.run_at = new Date().toISOString();
-  fs.writeFileSync(REAL, JSON.stringify(store));
-  fs.writeFileSync(path.join(DIR, "update_report.json"), JSON.stringify(report, null, 2));
+  atomicWrite(REAL, JSON.stringify(store));
+  atomicWrite(path.join(DIR, "update_report.json"), JSON.stringify(report, null, 2));
   console.log("  [done] 更新 " + report.updated.length + " 序列, stale " + report.stale.length + ", 漂移疑似 " + report.drift.length + ", 日历 " + cal.length + " 天");
   const hasNational = cal.some(d => d >= "2024-10-01" && d <= "2024-10-07");
   console.log("  [assert] 2024-10-01~07 不在日历: " + (!hasNational ? "PASS" : "FAIL"));

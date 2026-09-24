@@ -1,6 +1,9 @@
 // council_vote.js — STEP8a选票引擎：14卡规则谓词（纯函数）＋全历史回放 → research/votes.jsonl
 // 诚实边界：谓词傻大白，只吃OHLCV派生（复用bt.js PREP）；flat=不下注（沿用mock的nonzero过滤语义）；
 // 校准跑出啥就是啥，禁拟合； الثلاث trend簇（minervini/livermore/kullamagi/brooks）预期高度相关，不装独立。
+// 消费清单(2026-09-24实证, masters/*.json decision_inputs对照): 真消费=收盘/MA200/斜率/Don55/mom20/ER/244日高/高低/滞后收盘;
+// 装饰性(卡面有、引擎不用)=vol20_ann/ATR系/成交量/实体/上影/宏观/财报/分型等；硬编码flat=dalio/bogle/steenbarger;
+// livermore/kullamagi谓词全同(伪独立); quorum<2/权重硬编码/无分裂阈值(见dayConsensus)。合力输出仅展示+影子，不驱动仓位。
 const fs = require("fs"), path = require("path");
 const B = require("./bt.js");
 const X = B.PREP["510300"];

@@ -63,6 +63,8 @@ function enforceCaps(positions, nav, rUnit, opt) {
   return { positions: cur, scale: +scale.toFixed(3), dual: d, pass: d.expPct <= o.nomCap && d.gapR <= o.rCap && d.stopR <= o.rCap };
 }
 // 盘前6问：任一false=NO-GO，全部true才GO
+// ticket6: Q1-Q3(noNaked/unitOk/sideLocked)为人工作业项(无数据源, 调用方恒传true, 非自动测量);
+// Q4触发/Q5乘数档/Q6双口径为计算项。R5注记(2026-09-24): 前三问恒真属设计(结构真值+人工姿态), 非阈值被架空。
 function ticket6(q) {
   const t = [
     { k: "1", q: "负凸性否决", pass: !!q.noNaked },

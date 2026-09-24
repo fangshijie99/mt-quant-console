@@ -263,8 +263,8 @@ const regimeWhitelist = ["bull"];
 const paper_day = {
   date: k[k.length - 1].d, strategy: "yacangshi_v1",
   gate, in_pool: inPool,
-  action: inPool ? "BUY_NEXT_OPEN" : "HOLD_CASH",
-  position: { target_w: inPool ? 0.30 : 0.0, note: inPool ? "30% 卫星上限 × 波动率缩放" : "观望期 (压舱石条款)" },
+  action: inPool ? "BUY_NEXT_OPEN" : "HOLD_CASH",  // 注: 与signal卡BUY_NEXT_MONDAY_OPEN同义(周五触发→下周一执行), 此处命名未统一, 勿当两种动作
+  position: { target_w: yc ? +(yc.position.target_w || 0) : (inPool ? 0.30 : 0.0), note: inPool ? "30% 卫星上限 × 波动率缩放" : "观望期 (压舱石条款)" },
   orders: paperOrders, freshness: paperFreshness, regime_whitelist: regimeWhitelist,
   disclaimer: "模拟信号 · 非投资建议",
 };
@@ -341,18 +341,19 @@ const curves = {
 // B6双真闸：回撤（R12净值现算）＋波动（vol20_ann年内分位），各带_prov；流动性闸缺实盘参与率，保持缺省
 const B6 = (() => {
   const nav = (curves.master_R12 && curves.master_R12.nav ? curves.master_R12.nav.filter(v => v != null && !isNaN(v)) : []);
-  let peak = -Infinity, curDD = null;
-  for (const v of nav) { peak = Math.max(peak, v); const dd = v / peak - 1; curDD = curDD == null ? dd : Math.min(curDD, dd); }
+  // B6历史最大回撤(非当前回撤): running min只朝深处走, 恢复不清零 —— 闸语义为latch, 命名已正, 勿读成"今日回撤"
+  let peak = -Infinity, ddWorst = null;
+  for (const v of nav) { peak = Math.max(peak, v); const dd = v / peak - 1; ddWorst = ddWorst == null ? dd : Math.min(ddWorst, dd); }
   const vv = vol20.filter(v => v != null && !isNaN(v));
   const tail = vv.slice(-244);
   const curVol = vv.length ? vv[vv.length - 1] : null;
   const rank = (curVol == null || !tail.length) ? null : tail.filter(v => v <= curVol).length / tail.length;
-  return { cur_dd: curDD == null ? null : +(curDD * 100).toFixed(1), vol_ann: curVol == null ? null : +curVol.toFixed(4), vol_pctile: rank == null ? null : +rank.toFixed(2) };
+  return { cur_dd: ddWorst == null ? null : +(ddWorst * 100).toFixed(1), vol_ann: curVol == null ? null : +curVol.toFixed(4), vol_pctile: rank == null ? null : +rank.toFixed(2) };
 })();
 const chain_sample_real = {
   _prov: { gates: "real:nav+klines", note: "2/3闸真值（回撤/波动），流动性闸待实盘参与率" },
   risk_gates: [].concat(
-    B6.cur_dd == null ? [] : [{ name: "回撤闸", pass: B6.cur_dd > -15, detail: "cur_dd=" + B6.cur_dd + "% · 阈值 -15%" }],
+    B6.cur_dd == null ? [] : [{ name: "回撤闸", pass: B6.cur_dd > -15, detail: "dd_worst(历史最大, latch)=" + B6.cur_dd + "% · 阈值 -15% · 非今日回撤" }],
     B6.vol_pctile == null ? [] : [{ name: "波动闸", pass: B6.vol_pctile < 0.90, detail: "vol20_ann=" + B6.vol_ann + " · 年内分位" + (B6.vol_pctile * 100).toFixed(0) + "% · 阈值90%" }],
   ),
 };

@@ -67,7 +67,8 @@ const exec = JSON.parse(fs.readFileSync(EXEC, "utf8"));
 const bk = exec.breakers || {};
 const dayTrip = (bk.day_move ?? 0) <= (bk.day_limit ?? -0.02);
 const weekTrip = (bk.week_move ?? 0) <= (bk.week_limit ?? -0.06);
-const noBreaker = !dayTrip && !weekTrip;
+const pmActive = !!((exec.paper_mode || {}).active);   // H5: 宪法连亏回纸面本身就是熔断动作, 无熔断门必须看它
+const noBreaker = !dayTrip && !weekTrip && !pmActive;
 // 流程符合率(id唯一 + 数量一致)
 const ids = ledFills.map(f => f.id);
 const compliant = ids.length === new Set(ids).size && ledFills.length === engFills.length && parityOK;

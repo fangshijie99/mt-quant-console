@@ -28,7 +28,7 @@ try {
   for (const ln of rawH.split("\n")) { if (!ln.trim()) continue; try { histPast.push(JSON.parse(ln)); } catch (e) { console.log("[daily] history skip bad line"); } }
 } catch (e) { histPast = []; }
 histPast = histPast.filter(h => h.date !== last.d);
-const trailGs = histPast.slice(-19).map(h => h.gapR).concat([dual.gapR]);
+const trailGs = histPast.slice(-19).map(h => h.gapR).concat([dual.gapR]); // 注: 按run记录数取20(非交易日历; 调度含周末, 约当14交易日, 口径差记录在案)
 const breach = { gap_gt21: dual.gapR > 21, stop_gt8: dual.stopR > 8, trail20_gap12: trailGs.filter(g => g > 12).length, trail20_n: trailGs.length, warming: trailGs.length < 20 };
 const report = {
   date: last.d, policy: policy.mode || "unknown",

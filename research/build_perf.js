@@ -77,6 +77,8 @@ const ROUND_TRIP = { mac: 0, mom: 0 };
   P.s300.vt = { eq, d, stats: stats(eq, d) }; }
 
 // --- 策略 3: ma_cross (10 上穿 30 持有, 下穿卖出, 含费) ---
+// 费用口径声明(M7, 2026-09-24): 往返0.055%(佣金+滑点各单边一次)+close成交无滑点, 约为引擎0.11%一半;
+// 对照组口径, 不与右轨混比。turnover=引擎往返计数。
 { let v = 1, inPos = false, entry = 0; const eq = [], d = [];
   for (let i = 261; i < P.s300.c.length; i++) {
     const go = P.s300.ma10[i] > P.s300.ma30[i], was = P.s300.ma10[i-1] > P.s300.ma30[i-1];
@@ -87,6 +89,7 @@ const ROUND_TRIP = { mac: 0, mom: 0 };
   P.s300.mac = { eq, d, stats: stats(eq, d) }; }
 
 // --- 策略 4: momentum20 (动量>0 持有) ---
+// 费用口径同策略3(往返0.055%, close成交)。turnover=引擎往返计数。
 { let v = 1, inPos = false, entry = 0; const eq = [], d = [];
   for (let i = 261; i < P.s300.c.length; i++) {
     const go = P.s300.mom20[i] > 0;

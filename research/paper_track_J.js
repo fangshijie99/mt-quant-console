@@ -15,10 +15,15 @@ for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^
 const FROM = args.from || "2014-06-03";
 const OUT = args.out || path.join(__dirname, "..", "output", "paper_ledger.jsonl");
 const DUMP = args.dump || null; // 验证用: 把trades数组写json到此路径(默认null不写)
-const KEYS = ["510300", "159915", "518880"];
+const KEYS0 = ["510300", "159915", "518880"];
+let KEYS = KEYS0.slice();
 const cfg = { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40,
   zisuan: false, fee: COSTS.FEE, slip: COSTS.SLIP, cashRate: 0.01, start: FROM,
   degrade: { tiers: [{ dd: -0.06, mult: 0.5 }, { dd: -0.08, mult: 0.25 }], recoverDays: 20 } };
+let STRAT = "paper_J", IDP = "PAPER-J";
+// 多纸面: --cfg JSON 可覆盖 {keys, degrade|null, strategy, idprefix} (默认零行为变更, 实证默认跑与账本逐笔一致)。
+// 教义: 新盘全量重放播种(与J激活时一致); 30天只做工程验收(流程/偏离/熔断), 禁用30天E选主盘(期望判断须≥6个月前瞻, 见门评估守卫)。
+if (args.cfg) { const o = JSON.parse(fs.readFileSync(args.cfg, "utf8")); if (o.keys) KEYS = o.keys; if (o.degrade !== undefined) cfg.degrade = o.degrade; if (o.strategy) STRAT = o.strategy; if (o.idprefix) IDP = o.idprefix; }
 function gateFn(X, i) {
   return X.ma200[i] != null && X.slope200[i] != null && X.c[i] > X.ma200[i] && X.slope200[i] > 0;
 }
@@ -47,10 +52,10 @@ for (let i = 0; i < idx.length; i++) {
       const px = ex * (1 - cfg.slip), net = p.qty * px * (1 - cfg.fee); cash += net;
       const r = (net - p.qty * p.entry * (1 + cfg.fee)) / (p.qty * p.dist);
       trades.push({ k, d, r, pnl: net - p.qty * p.entry * (1 + cfg.fee), why });
-      fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: "paper_J",
+      fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: STRAT,
         symbol: k + (k === "159915" ? ".SZ" : ".SH"), side: "sell", qty: p.qty,
         price: +px.toFixed(6), fee: +(p.qty * px * cfg.fee).toFixed(2),
-        id: "PAPER-J-" + d + "-" + k + "-sell-" + p.qty });
+        id: IDP + "-" + d + "-" + k + "-sell-" + p.qty });
       delete pos[k];
     }
     if (pos[k]) {
@@ -80,14 +85,14 @@ for (let i = 0; i < idx.length; i++) {
     const entry = b.o * (1 + cfg.slip), cost = qty * entry * (1 + cfg.fee);
     if (qty >= 100 && cost <= cash) {
       cash -= cost; pos[k] = { qty, entry, dist, stop: entry - dist, hi: X.c[j + 1] };
-      fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: "paper_J",
+      fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: STRAT,
         symbol: k + (k === "159915" ? ".SZ" : ".SH"), side: "buy", qty,
         price: +entry.toFixed(6), fee: +(qty * entry * cfg.fee).toFixed(2),
-        id: "PAPER-J-" + d + "-" + k + "-buy-" + qty });
+        id: IDP + "-" + d + "-" + k + "-buy-" + qty });
       if (t0(k) && !lkE.down) {
         const st2 = pos[k].stop; let ex2 = null, why2 = null;
         if (b.o <= st2) { ex2 = b.o; why2 = "gap"; } else if (b.l <= st2) { ex2 = st2; why2 = "stop"; }
-        if (ex2 != null) { const px2 = ex2 * (1 - cfg.slip), net2 = pos[k].qty * px2 * (1 - cfg.fee); cash += net2; fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: "paper_J", symbol: k + (k === "159915" ? ".SZ" : ".SH"), side: "sell", qty: pos[k].qty, price: +px2.toFixed(6), fee: +(pos[k].qty * px2 * cfg.fee).toFixed(2), id: "PAPER-J-" + d + "-" + k + "-sell-" + pos[k].qty }); trades.push({ k, d, r: (net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee)) / (pos[k].qty * pos[k].dist), pnl: net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee), why: why2 }); delete pos[k]; }
+        if (ex2 != null) { const px2 = ex2 * (1 - cfg.slip), net2 = pos[k].qty * px2 * (1 - cfg.fee); cash += net2; fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: STRAT, symbol: k + (k === "159915" ? ".SZ" : ".SH"), side: "sell", qty: pos[k].qty, price: +px2.toFixed(6), fee: +(pos[k].qty * px2 * cfg.fee).toFixed(2), id: IDP + "-" + d + "-" + k + "-sell-" + pos[k].qty }); trades.push({ k, d, r: (net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee)) / (pos[k].qty * pos[k].dist), pnl: net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee), why: why2 }); delete pos[k]; }
       }
     }
   }
@@ -101,7 +106,7 @@ for (let i = 0; i < idx.length; i++) {
 }
 const s = stats(eq);
 const E = trades.reduce((a, t) => a + t.r, 0) / Math.max(1, trades.length);
-console.log("paper-J " + FROM + "~now n=" + trades.length + " E=" + E.toFixed(3) + "R" +
+console.log("[" + STRAT + "] " + FROM + "~now n=" + trades.length + " E=" + E.toFixed(3) + "R" +
   " CAGR=" + (s.cagr * 100).toFixed(2) + "% DD=" + (s.dd * 100).toFixed(1) +
   "% vol=" + (s.vol * 100).toFixed(1) + "% Sh=" + s.sharpe.toFixed(2) +
   " gapMax=" + s.gapMax.toFixed(1) + "R stopMax=" + s.stopMax.toFixed(1) + "R");

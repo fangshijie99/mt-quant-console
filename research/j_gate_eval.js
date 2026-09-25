@@ -12,10 +12,11 @@ const LEDGER = args.ledger || path.join(__dirname, "..", "output", "paper_ledger
 const DUMP = args.dump;
 const EXEC = args.exec || path.join(__dirname, "execution.json");
 const OUT = args.out || path.join(os.tmpdir(), "j_gate_eval.json");
+const STRAT = args.strategy || "paper_J"; // 多纸面: --strategy <name> 过滤账本(默认paper_J)
 if (!DUMP) { console.error("need --dump <paper_track_J dump>"); process.exit(1); }
 const dump = JSON.parse(fs.readFileSync(DUMP, "utf8"));
 const engFills = dump.fills, engTrades = dump.trades;
-const ledFills = fs.readFileSync(LEDGER, "utf8").split("\n").filter(l => l.trim()).map(l => JSON.parse(l)).filter(f => f.strategy === "paper_J");
+const ledFills = fs.readFileSync(LEDGER, "utf8").split("\n").filter(l => l.trim()).map(l => JSON.parse(l)).filter(f => f.strategy === STRAT);
 // 前瞻起点 = 引擎数据尾
 const dataEnd = engFills.map(f => f.ts.slice(0, 10)).sort().pop();
 const fwd = ledFills.filter(f => f.ts.slice(0, 10) > dataEnd);
@@ -83,11 +84,13 @@ const engE = engTrades.reduce((a, t) => a + t.r, 0) / Math.max(1, engTrades.leng
 const out = { data_end: dataEnd, backfill_fills: back.length, forward_fills: fwd.length, forward_days: fwdDays,
   forward_rounds: fwdRounds, forward_pnl_yuan: +fwdPnl.toFixed(2), forward_E_R: fwdE == null ? null : +fwdE.toFixed(3),
   parity_ok: parityOK, engine_E_R: +engE.toFixed(3),
-  dev_rate: +devRate.toFixed(4), gates, all_pass: gates.every(g => g.pass) };
+  dev_rate: +devRate.toFixed(4), gates, all_pass: gates.every(g => g.pass),
+  guard_select_main: fwdRounds >= 20 };
 console.log("[j-gate] data_end=" + dataEnd + " backfill=" + back.length + " forward=" + fwd.length + "(" + fwdDays + "天)" +
   " fwdRounds=" + fwdRounds + " pnl=¥" + fwdPnl.toFixed(0) + " dev=" + (devRate * 100).toFixed(2) + "%" +
   " breaker=" + (noBreaker ? "OK" : "TRIPPED") + " compliant=" + compliant);
 gates.forEach(g => console.log("  [" + (g.pass ? "PASS" : "GAP") + "] " + g.k + " : " + g.v + (g.note ? " (" + g.note + ")" : "")));
 console.log("  => " + (out.all_pass ? "ALL PASS(收)" : "未达(放, 继续前瞻)"));
+console.log("  [GUARD] forward样本" + fwdRounds + "轮: " + (out.guard_select_main ? "达标" : "不足(n<20轮)——禁据此选主盘(工程验收可, 期望判断须≥6个月前瞻)"));
 fs.writeFileSync(OUT, JSON.stringify(out, null, 2));
 console.log("[j-gate] -> " + OUT);

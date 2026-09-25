@@ -82,9 +82,9 @@
       "_map": "右轨三标的等权(压舱石卫星替身)"
     },
     "master_R1": {
-      "ret": 2.4632,
-      "cagr": 0.1082,
-      "sharpe": 0.759,
+      "ret": 2.4208,
+      "cagr": 0.107,
+      "sharpe": 0.752,
       "mdd": -0.3052,
       "calmar": 0.35,
       "rolling_3y_worst": {
@@ -96,9 +96,9 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.5087,
+      "ret": 0.5092,
       "cagr": 0.0337,
-      "sharpe": 1.39,
+      "sharpe": 1.391,
       "mdd": -0.0509,
       "calmar": 0.66,
       "rolling_3y_worst": {

@@ -1,0 +1,6 @@
+{
+  "_note": "A股标的→IBKR代理映射(技术链验证用)。PROXY未经跟踪误差验证, 仅证明网关工程能力(连得上/单组得对/对得上账), 不证明策略在该市场有效。validated=false一律视为未验证, 对账时单独列示。",
+  "510300.SH": { "proxy": "ASHR", "validated": false, "note": "沪深300≈ASHR(A股美股ETF), 跟踪误差未计量" },
+  "159915.SZ": { "proxy": null, "validated": false, "note": "创业板无干净代理, 不硬凑, 影子覆盖外" },
+  "518880.SH": { "proxy": "GLD", "validated": false, "note": "黄金ETF≈GLD, 跟踪误差未计量" }
+}

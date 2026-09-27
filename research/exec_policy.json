@@ -11,6 +11,7 @@
     "stopMaxR": 7.7
   },
   "rules": {
+    "active_set": "现役阈值声明(N4 2026-09-27, 不一致即复核): 止损硬顶8R(ticket6第6问 dual.stopR<=8 && expPct<=0.80, daily_report.js:23)；跌停kill 21R单日/12R连续20日(daily_report.js:32 breach)；名义80%(ticket6同问)；exec R_CAP=8仅作at_risk除数；exec_filter默认rCap:6/nomCap:0.60为备用档(未启用)；enforceCaps零生产调用(仅自测)。改阈值先改本声明。",
     "filter": "log-only，不过滤新开仓，只打印双口径",
     "daily_print": ["止损口径R", "跌停口径R", "名义%", "三者峰值"],
     "taleb_veto": "downgrade警告，不HOLD_CASH，超12R才人工复核",

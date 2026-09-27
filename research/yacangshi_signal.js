@@ -7,6 +7,8 @@
 const fs = require("fs"), path = require("path");
 const COSTS = require("./costs.js");
 const STATE_PATH = process.env.YACANGSHI_STATE || path.join(__dirname, "yacangshi_state.json");
+if (require.main === module) { // N3仓内替代(2026-09-27): 上游guard跳过日下游不重建(被build_bundle require时不触发)
+  try { const _ur = JSON.parse(fs.readFileSync(path.join(__dirname, "update_report.json"), "utf8")); const _bj = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); if (_ur.skipped && _ur.date === _bj) { console.log("[guard-skip] 上游今日跳过，下游不重建"); process.exit(0); } } catch (e) {} }
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE_PATH, "utf8")); } catch (e) { return { position: null }; } }
 function validPos(p, curD) {
   if (!(p && isFinite(p.entry) && isFinite(p.stop) && isFinite(p.target_w))) return null;

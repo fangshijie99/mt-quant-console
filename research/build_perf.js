@@ -3,6 +3,8 @@
 // 键位映射: buy_hold=510300B&H / ma_cross=10-30金叉 / momentum20=20日动量持有 / vol_target=18%目标波动
 //           master_R1=黄金B&H(对照) / master_R12=右轨三标的(压舱石卫星替身) / master_R72=国债B&H(底座)
 const fs = require("fs"), path = require("path");
+if (require.main === module) { // N3仓内替代(2026-09-27): 上游guard跳过日下游不重建(任务切换被拒0x80070005，目标等价)
+  try { const _ur = JSON.parse(fs.readFileSync(path.join(__dirname, "update_report.json"), "utf8")); const _bj = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); if (_ur.skipped && _ur.date === _bj) { console.log("[guard-skip] 上游今日跳过，下游不重建"); process.exit(0); } } catch (e) {} }
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
 const COSTS = require("./costs.js");
 const TRADING_DAYS_YR = COSTS.YEAR;  // K4统一：全仓244

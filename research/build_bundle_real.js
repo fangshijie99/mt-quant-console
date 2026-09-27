@@ -3,6 +3,8 @@
 // mock 降级数据: calib/gain/ablation/scoreboard/masters/chain_sample (水印字段 _mock: true)
 // 用法: node research/build_bundle_real.js → bundle_real.js
 const fs = require("fs"), path = require("path");
+if (require.main === module) { // N3仓内替代(2026-09-27): 上游guard跳过日下游不重建(任务切换被拒0x80070005，目标等价)
+  try { const _ur = JSON.parse(fs.readFileSync(path.join(__dirname, "update_report.json"), "utf8")); const _bj = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); if (_ur.skipped && _ur.date === _bj) { console.log("[guard-skip] 上游今日跳过，下游不重建"); process.exit(0); } } catch (e) {} }
 const COSTS = require("./costs.js");
 const DIR = __dirname, ROOT = path.join(DIR, "..");
 const real = JSON.parse(fs.readFileSync(path.join(DIR, "real.json"), "utf8"));

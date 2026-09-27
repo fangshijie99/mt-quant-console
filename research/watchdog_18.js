@@ -43,6 +43,7 @@ if (ev.ok) {
   out.result = "DRYRUN-no-action";
 } else {
   try {
+    if (!args.dry) { const _jit = 5 + Math.floor(Math.random() * 85); cp.execSync("powershell -NoProfile -Command Start-Sleep -Seconds " + _jit, { timeout: 120000 }); } // 看门狗jitter(2026-09-27): 触发前随机0-90s避让，防与每日链同秒互斥；dry-run跳过
     cp.execSync('schtasks /run /tn "MTQ-Daily-Update"', { timeout: 30000 });
     out.action = "triggered";
     state.retries++;

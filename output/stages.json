@@ -1,0 +1,55 @@
+{
+  "date": "2026-09-27",
+  "run_at": "2026-09-27T14:35:30.981Z",
+  "build_only": false,
+  "stages": [
+    {
+      "stage": "fetch",
+      "ok": true,
+      "at": "2026-09-27T14:35:30.899Z",
+      "updated": 8,
+      "stale": 0
+    },
+    {
+      "stage": "daily",
+      "ok": true,
+      "at": "2026-09-27T14:35:31.147Z"
+    },
+    {
+      "stage": "fills",
+      "ok": true,
+      "at": "2026-09-27T14:35:31.887Z"
+    },
+    {
+      "stage": "pools",
+      "ok": true,
+      "at": "2026-09-27T14:35:32.309Z"
+    },
+    {
+      "stage": "paper",
+      "ok": true,
+      "at": "2026-09-27T14:35:33.153Z"
+    },
+    {
+      "stage": "council",
+      "ok": true,
+      "at": "2026-09-27T14:35:33.717Z"
+    },
+    {
+      "stage": "s1",
+      "ok": true,
+      "at": "2026-09-27T14:35:34.199Z"
+    },
+    {
+      "stage": "builds",
+      "ok": true,
+      "at": "2026-09-27T14:35:35.588Z"
+    },
+    {
+      "stage": "yacangshi",
+      "ok": true,
+      "at": "2026-09-27T14:35:35.819Z"
+    }
+  ],
+  "chain_done": true
+}

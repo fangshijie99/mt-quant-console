@@ -31,3 +31,4 @@ research/votes.jsonl
 # 审计/验证临时目录 —— 非源码。含真浏览器截图（~3MB）与 CDP 脚本，
 # 证据价值高但体积大，有意不纳入版本管理（2026-09-24 决定）。
 .workbuddy-audit/
+research/snapshots/

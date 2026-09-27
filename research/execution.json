@@ -779,6 +779,7 @@
       "pass": true
     }
   ],
+  "t1_violations": 0,
   "ticket_prov": {
     "3": "engine-construct（引擎只产右仓+价格止损 → 结构恒真，非独立闸门）",
     "5": "policy-default（议会未上线、无实测乘数；可诚实判定者仅 取值∈{0.5,1.0}）"

@@ -2,6 +2,7 @@
   "_schema": "master_card/v1",
   "_note": "研究用蒸馏卡，非投资建议。宏观只定总cap，不管个股。",
   "master_id": "dalio",
+  "inactive_by_design": true,
   "display_name": "达利欧 · 债务周期全天候",
   "style_family": "macro",
   "core_thesis": "债务周期定总敞口，去全球化下底座比进攻重要，相关即满仓。",

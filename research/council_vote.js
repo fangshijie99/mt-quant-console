@@ -33,14 +33,14 @@ const CARDS = [
   { id: "al_brooks", vote: i => { if (!breakout(i)) return FLAT("no-break"); const r = X.h[i], l = X.l[i], a = X.atr20[i] || 0; const entity = Math.abs(X.c[i] - X.o[i]), upper = r - Math.max(X.c[i], X.o[i]); return (entity > 0.3 * a && upper < 0.3 * Math.max(entity, 1e-9)) ? L("long", 0.60, "breakout+body") : FLAT("upper-shadow"); } },
   { id: "kaufman", vote: i => { if (C.er[i] == null || C.er[i] <= 0.3) return FLAT("choppy"); return (above(i) && slopeUp(i) && breakout(i)) ? L("long", 0.60, "efficient-trend") : FLAT("no-setup"); } },
   { id: "marks", vote: i => { if (X.ma200[i] == null) return FLAT("no-ma"); const ext = X.c[i] / X.ma200[i] - 1; if (ext > 0.30) return FLAT("refuse-chase"); const dd = X.c[i] / C.hi[i] - 1; return dd < -0.20 ? L("long", 0.55, "fear-value") : FLAT("mid-pendulum"); } },
-  { id: "dalio", vote: () => FLAT("macro-sets-caps") },
+  { id: "dalio", inactive_by_design: true, vote: () => FLAT("macro-sets-caps") }, // A8(2026-09-27): 恒flat卡, 共识分母只计表态卡(dayConsensus用nz), 本标记供展示与审计识别
   { id: "taleb", vote: i => { if (i < 1) return FLAT("warmup"); return (X.c[i] / X.c[i - 1] - 1 <= -0.03) ? L("short", 0.60, "tail-day") : FLAT("no-tail"); } },
   { id: "natenberg", vote: i => { const m = X.mom20[i]; if (m == null) return FLAT("warmup"); if (m > 0.10) return L("short", 0.55, "overbought-fade"); if (m < -0.10) return L("long", 0.55, "oversold-bounce"); return FLAT("mid-vol"); } },
-  { id: "bogle", vote: () => FLAT("cost-hurdle") },
+  { id: "bogle", inactive_by_design: true, vote: () => FLAT("cost-hurdle") }, // A8同上
   { id: "danbin", vote: i => { if (X.ma200[i] == null) return FLAT("no-ma"); return (X.c[i] / X.ma200[i] - 1 < -0.15) ? L("long", 0.55, "deep-value") : FLAT("no-margin"); } },
   { id: "keynes", vote: i => { if (X.ma200[i] == null) return FLAT("no-ma"); const dd = X.c[i] / C.hi[i] - 1; return (!above(i) && !slopeUp(i) && dd < -0.15) ? L("short", 0.60, "crisis-macro") : FLAT("no-crisis"); } },
   { id: "chan", vote: i => { if (i < 6) return FLAT("warmup"); return (X.c[i - 5] == null || X.c[i - 5] <= 0) ? FLAT("warmup") : ((X.c[i] / X.c[i - 5] - 1 < -0.08 && X.c[i] / X.c[i - 1] - 1 > 0.01) ? L("long", 0.55, "oversold-bounce") : FLAT("no-setup")); } },
-  { id: "steenbarger", vote: () => FLAT("coach-no-call") },
+  { id: "steenbarger", inactive_by_design: true, vote: () => FLAT("coach-no-call") }, // A8同上
 ];
 function runVoters(outPath) {
   const lines = [];

@@ -2,6 +2,7 @@
   "_schema": "master_card/v1",
   "_note": "研究用蒸馏卡，非投资建议。被动反对派，只扣费不指方向。",
   "master_id": "bogle",
+  "inactive_by_design": true,
   "display_name": "博格 · 被动成本",
   "style_family": "passive",
   "core_thesis": "被动流主导下，主动必须先过费用税，跑不赢就持有现金+底座。",

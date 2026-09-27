@@ -1,5 +1,7 @@
 // council_score.js — 记分牌：votes × 20日后收益 → research/scoreboard.json {guru: {n, hit_rate, avg_conf}}
 // 诚实边界：只评有过非flat投票的卡（教练/弃权卡无记录，不是0分）；flat不计n；首跑数字即终稿，不挑卡。
+// C9(2026-09-27): 禁用表态率/共识天数当KPI(当前分布下奖励摆设)；共识分母=表态卡数(dayConsensus用nz)。
+// 诚实边界：只评有过非flat投票的卡（教练/弃权卡无记录，不是0分）；flat不计n；首跑数字即终稿，不挑卡。
 const fs = require("fs"), path = require("path");
 const B = require("./bt.js");
 const X = B.PREP["510300"];

@@ -11,7 +11,7 @@ for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === "--dry-run") args.dry = true;
   else if (process.argv[i] === "--date") args.date = process.argv[++i];
 }
-const today = args.date || new Date().toISOString().slice(0, 10);
+const today = args.date || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); // 看门狗三修复(2026-09-27): 用北京时间(调度17:15是北京时间)，UTC切片在深夜恒判缺失
 const statePath = path.join(TMP, "watchdog_state.json");
 let state = {};
 try { state = JSON.parse(fs.readFileSync(statePath, "utf8")); } catch (e) { state = {}; }

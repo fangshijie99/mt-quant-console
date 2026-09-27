@@ -219,11 +219,16 @@ if (dv90) {
 
 // ---- live_run: 真实运行时刻 (来自 update_report.json) ----
 let live_run = { run_at: null, note: "update.js 尚未运行" };
+// R9-A1 (2026-09-27): 新鲜度实算(日历日差 = 构建日 - 最末bar日), 不再字面量0
+const _tails = Object.values(real).map(a => a[a.length - 1].d).sort();
+const _lastBar = _tails[_tails.length - 1];
+const _todayD = new Date().toISOString().slice(0, 10);
+const freshDays = Math.max(0, Math.round((Date.parse(_todayD) - Date.parse(_lastBar)) / 86400000));
 try {
   const ur = JSON.parse(fs.readFileSync(path.join(DIR, "update_report.json"), "utf8"));
   live_run = { run_at: ur.run_at, index_symbol: "000300.SH",
                index_close: +(real["sh000300_raw"] || real["sh510300_raw"]).slice(-1)[0].c.toFixed(2),
-               data_freshness_days: 0 };
+               data_freshness_days: freshDays };
 } catch (e) { live_run = { run_at: null, note: "update_report 缺失" }; }
 
 // ---- paper_day: 压舱石信号卡 (真实闸门计算) ----
@@ -253,10 +258,10 @@ if (yc && ycInPool && yc.action === "BUY_NEXT_MONDAY_OPEN" && !paperMode) {
 }
 // freshness：各数据源的真实标注（不编来源；估值/基本面从未入模 → 如实标 proxy:price）
 const paperFreshness = [
-  { key: "price",        source: "real:tencent_qfq", age_days: 0 },
-  { key: "index",        source: "real:tencent_qfq", age_days: 0 },
-  { key: "valuation",    source: "proxy:price",      age_days: 0 },
-  { key: "fundamentals", source: "proxy:price",      age_days: 0 },
+  { key: "price",        source: "real:tencent_qfq", age_days: freshDays },
+  { key: "index",        source: "real:tencent_qfq", age_days: freshDays },
+  { key: "valuation",    source: "proxy:price",      age_days: freshDays },
+  { key: "fundamentals", source: "proxy:price",      age_days: freshDays },
 ];
 // regime_whitelist：允许动作的 regime —— 由池条件（close>MA200 且斜率向上）决定，即 bull
 const regimeWhitelist = ["bull"];
@@ -426,9 +431,14 @@ bundle.meta.bundle_keys = Object.keys(bundle).sort();
 const coreKeys = new Set(Object.keys(bundle).filter(k => k !== "days"));
 const core = {};
 for (const k of coreKeys) core[k] = bundle[k];
-fs.writeFileSync(path.join(ROOT, "bundle_real.js"), "window.BUNDLE = " + JSON.stringify(core) + ";");
+// T5教训(2026-09-27): 落盘前断言无连续?乱码，有则fail-loud不写盘
+const coreStr = "window.BUNDLE = " + JSON.stringify(core) + ";";
+if (/\?{3,}/.test(coreStr)) throw new Error("bundle含连续?乱码，拒绝落盘");
+fs.writeFileSync(path.join(ROOT, "bundle_real.js"), coreStr);
 const daysSlim = bundle.days.map(d => { const o = {}; for (const [k, v] of Object.entries(d)) if (v !== null) o[k] = v; return o; });
-fs.writeFileSync(path.join(ROOT, "bundle_days.js"), "window.BUNDLE_DAYS = " + JSON.stringify(daysSlim) + ";");
+const daysStr = "window.BUNDLE_DAYS = " + JSON.stringify(daysSlim) + ";";
+if (/\?{3,}/.test(daysStr)) throw new Error("bundle_days含连续?乱码，拒绝落盘");
+fs.writeFileSync(path.join(ROOT, "bundle_days.js"), daysStr);
 console.log("[build_bundle_real] days=" + days.length + " ledger=" + ledger.length + " curves=" + Object.keys(curves).length);
 console.log("[build_bundle_real] mock 降级字段: " + meta.mock_fields.join(","));
 const coreKB = Math.round(fs.statSync(path.join(ROOT, "bundle_real.js")).size/1024);

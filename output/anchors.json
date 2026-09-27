@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-09-27T03:36:02.210Z",
+  "anchors": {
+    "output/paper_ledger.jsonl": {
+      "md5": "fc9f4774e713",
+      "lines": 440,
+      "mtime": "2026-09-25T03:54:28.762Z",
+      "bytes": 85644
+    },
+    "output/daily_history.jsonl": {
+      "md5": "6916a7566eaf",
+      "lines": 3,
+      "mtime": "2026-09-25T13:48:15.973Z",
+      "bytes": 411
+    },
+    "output/alerts.jsonl": {
+      "md5": "d41d8cd98f00",
+      "lines": 0,
+      "mtime": "2026-09-23T15:14:02.088Z",
+      "bytes": 0
+    },
+    "research/execution.json": {
+      "md5": "d3de84197b9a",
+      "lines": 793,
+      "mtime": "2026-09-26T16:48:06.087Z",
+      "bytes": 14125
+    },
+    "research/fills_backfill.jsonl": {
+      "md5": "c870c78874d5",
+      "lines": 332,
+      "mtime": "2026-09-27T02:23:11.821Z",
+      "bytes": 69185
+    }
+  }
+}

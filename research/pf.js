@@ -77,7 +77,13 @@ function pf(keys, cfg) {
       const m = keys.indexOf(kk), bb = maps[m].get(d), p = pos[kk], px = bb ? bb.c : p.entry;
       mv += p.qty * px; gapR += p.qty * px * COSTS.limitFor(kk, d) / 1e6 * 100; stopR += Math.max(0, p.qty * (px - p.stop)) / 1e6 * 100;
     }
-    eq.push({ d, v: cash + mv, exp: mv / (cash + mv), gapR, stopR });
+    const _nav = cash + mv; // B4双写(2026-09-27, 用户圈先观察): 当刻净值口径并行，原固定分母不动
+    let gapR_nav = 0, stopR_nav = 0;
+    for (const kk in pos) {
+      const m = keys.indexOf(kk), bb = maps[m].get(d), p = pos[kk], px = bb ? bb.c : p.entry;
+      gapR_nav += p.qty * px * COSTS.limitFor(kk, d) / _nav * 100; stopR_nav += Math.max(0, p.qty * (px - p.stop)) / _nav * 100;
+    }
+    eq.push({ d, v: _nav, exp: mv / _nav, gapR, stopR, gapR_nav: +gapR_nav.toFixed(3), stopR_nav: +stopR_nav.toFixed(3) });
     if (dg) eq[eq.length - 1].tier = dgTier;
     dgPrevV = cash + mv;
   }

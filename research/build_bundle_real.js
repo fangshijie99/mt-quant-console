@@ -421,6 +421,7 @@ const bundle = {
   state_acceptance: { _mock: true, note: "人工标注流程未启动" },
   meta, execution, alerts,
   curves, chain_sample: chain_sample_real,
+  s1: (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "output", "s1.json"), "utf8")); } catch (e) { return { _note: "s1.json缺失（链未跑s1步）" }; } })(), // S1入表(2026-09-27): 试验数与DSR进屏幕包，不动report.js §8源
   days, ledger, scoreboard: (() => { try { const o = JSON.parse(fs.readFileSync(path.join(DIR, "scoreboard.json"), "utf8")); return o && Object.keys(o).length ? o : placeholders.scoreboard; } catch (e) { return placeholders.scoreboard; } })(),
   states: { dates: stateDates, states: stateVals },
   masters: mastersReal.length ? mastersReal : placeholders.masters,

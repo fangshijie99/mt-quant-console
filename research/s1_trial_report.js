@@ -11,6 +11,7 @@ const Pnorm = x => 0.5 * (1 + erf(x / Math.SQRT2));
 function erf(x) { const s = x < 0 ? -1 : 1; x = Math.abs(x); const a = [0.254829592, -0.284496736, 1.421413741, -1.453152027, 1.061405429], p = 0.3275911;
   const t = 1 / (1 + p * x); return s * (1 - ((((a[4] * t + a[3]) * t + a[2]) * t + a[1]) * t + a[0]) * t * Math.exp(-x * x)); }
 console.log("S1 K=60 required_t=3.00(Harvey) DSR门=0.95");
+const s1out = { generated_at: new Date().toISOString(), K: 60, required_t: 3.0, dsr_gate: 0.95, symbols: {} };
 for (const k of ["510300", "159915", "510500"]) {
   const cells = [];
   for (const don of DONS) for (const m of MS) for (const K of KS) {
@@ -31,4 +32,6 @@ for (const k of ["510300", "159915", "510500"]) {
   const cur = cells.find(c => c.don === 55 && c.m === 2 && c.K === 3);
   console.log(k + " 现役don55/m2/K3: n=" + cur.tr + " t=" + cur.t.toFixed(2) + " DSR=" + dsr(cur).toFixed(2) +
     " | 60格t>3: " + cells.filter(c => c.t > 3).length + " DSR>0.95: " + cells.filter(c => dsr(c) > 0.95).length);
+  s1out.symbols[k] = { n: cur.tr, t: +cur.t.toFixed(2), dsr: +dsr(cur).toFixed(2), pass_t3: cells.filter(c => c.t > 3).length, pass_dsr: cells.filter(c => dsr(c) > 0.95).length };
 }
+try { require("fs").writeFileSync(require("path").join(__dirname, "..", "output", "s1.json"), JSON.stringify(s1out, null, 2)); } catch (e) {}

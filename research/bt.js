@@ -58,6 +58,7 @@ function bt(key, cfg) {
   let cash = 1e6, pos = null;
   const trades = [], eq = [];
   const start = X.d.findIndex(d => d >= (cfg.start || "2014-01-02"));
+  if (start < 0) return { trades: [], eq: [] }; // 越界start：无数据可跑，禁静默全跑(与pf一致)
   const ei = cfg.end ? X.d.findIndex(d => d > cfg.end) : -1;
   const stop0 = ei < 0 ? X.n : ei;
   // P-3 机械降档(默认关): cfg.degrade={tiers:[{dd:-0.06,mult:0.5},{dd:-0.08,mult:0.25}],recoverDays:20}

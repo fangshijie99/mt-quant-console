@@ -26,9 +26,15 @@ function ranToday() {
 const out = { date: today, at: new Date().toISOString(), dry: !!args.dry };
 const ev = ranToday();
 out.evidence = ev;
+// 看门狗heartbeat (2026-09-27): guard显式跳过 → SKIPPED(预期空闲), 不触发不计重试
+let skippedToday = false;
+try { const rr = JSON.parse(fs.readFileSync(path.join(DIR, "update_report.json"), "utf8")); skippedToday = !!(rr.skipped && (rr.date === today || (rr.run_at || "").slice(0, 10) === today)); } catch (e) {}
 if (ev.ok) {
   out.action = "none";
   out.result = "OK-ran";
+} else if (skippedToday) {
+  out.action = "none";
+  out.result = "SKIPPED-guard-intraday";
 } else if (state.retries >= 2) {
   out.action = "none";
   out.result = "GIVEUP-retries-exhausted-needs-human";
@@ -55,4 +61,4 @@ if (ev.ok) {
 }
 fs.writeFileSync(path.join(TMP, "watchdog.json"), JSON.stringify(out, null, 2));
 console.log("[watchdog] " + today + " evidence-ok=" + ev.ok + " action=" + out.action + " result=" + out.result + (args.dry ? " (dry)" : ""));
-process.exit(out.result === "OK-ran" || out.result === "RECOVERED" || out.result === "DRYRUN-no-action" ? 0 : 1);
+process.exit(out.result === "OK-ran" || out.result === "RECOVERED" || out.result === "DRYRUN-no-action" || out.result === "SKIPPED-guard-intraday" ? 0 : 1);

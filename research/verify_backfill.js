@@ -4,8 +4,9 @@
 // 用法: node research/verify_backfill.js (exit 0 = 332/332 exact一致)
 const fs = require("fs"), path = require("path");
 const btmod = require("./bt.js");
+const COSTS = require("./costs.js"); // 微缺口单源化(2026-09-27): 费率读单源, 不再手写字面量
 const SYMS = ["510300", "159915", "510500", "518880", "511010"];
-const FEE = 0.00005; // 与 trades_to_fills.js:19/22 同值(单源化后两处同改, 见任务2)
+const FEE = COSTS.FEE; // 与 trades_to_fills.js 同源(两处同改→一处同源)
 const want = [];
 for (const sym of SYMS) {
   const CFG = Object.assign({}, btmod.base, { cashRate: 0.010, start: "2014-06-03" });

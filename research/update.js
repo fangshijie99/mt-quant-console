@@ -8,11 +8,17 @@ const REAL = path.join(DIR, "real.json"), CAL = path.join(ROOT, "cache", "tradin
 //     2026-09-23 补入，避免再次停更。（其 2015-04-15 的 248.6% 断层经重抓验证为上游固有，非本仓引入。）
 const SERIES = [["sh510300","qfq"],["sz159915","qfq"],["sh510500","qfq"],["sh518880","qfq"],["sh511010","qfq"],["sh510300",""],["sh000300",""],["sh510500",""]];
 
-function get(url) {
+function get(url) { // R9-A3 (2026-09-27): 硬边界 timeout 15s + 非200即throw + 1次重试
   return new Promise((res, rej) => {
-    https.get(url, { headers: { Referer: "https://gu.qq.com/" } }, r => {
-      let b = ""; r.on("data", d => b += d); r.on("end", () => res(b));
-    }).on("error", rej);
+    const attempt = (left) => {
+      const req = https.get(url, { headers: { Referer: "https://gu.qq.com/" }, timeout: 15000 }, r => {
+        let b = ""; r.on("data", d => b += d);
+        r.on("end", () => { if (r.statusCode !== 200) { if (left > 0) return attempt(left - 1); rej(new Error("status " + r.statusCode)); } else res(b); });
+      });
+      req.on("timeout", () => { req.destroy(); if (left > 0) attempt(left - 1); else rej(new Error("timeout 15s")); });
+      req.on("error", e => { if (left > 0) attempt(left - 1); else rej(e); });
+    };
+    attempt(1);
   });
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -1,5 +1,5 @@
 const https=require("https"),fs=require("fs");
-function get(url){return new Promise((res,rej)=>{https.get(url,{headers:{Referer:"https://gu.qq.com/"}},r=>{let b="";r.on("data",d=>b+=d);r.on("end",()=>res(b));}).on("error",rej);});}
+function get(url){return new Promise((res,rej)=>{const attempt=(left)=>{const req=https.get(url,{headers:{Referer:"https://gu.qq.com/"},timeout:15000},r=>{let b="";r.on("data",d=>b+=d);r.on("end",()=>{if(r.statusCode!==200){if(left>0)return attempt(left-1);rej(new Error("status "+r.statusCode));}else res(b);});});req.on("timeout",()=>{req.destroy();if(left>0)attempt(left-1);else rej(new Error("timeout 15s"));});req.on("error",e=>{if(left>0)attempt(left-1);else rej(e);});};attempt(1);});} // R9-A3硬边界(同update.js)
 async function kline(code,fq){
   const S="2013-01-01"; let end=new Date().toISOString().slice(0,10); const all=[]; // R9-A6补齐(2026-09-27): end动态, 不再钉死旧日期
   for(let g=0;g<12;g++){

@@ -30,13 +30,24 @@ try {
 histPast = histPast.filter(h => h.date !== last.d);
 const trailGs = histPast.slice(-19).map(h => h.gapR).concat([dual.gapR]); // 注: 按run记录数取20(非交易日历; 调度含周末, 约当14交易日, 口径差记录在案)
 const breach = { gap_gt21: dual.gapR > 21, stop_gt8: dual.stopR > 8, trail20_gap12: trailGs.filter(g => g > 12).length, trail20_n: trailGs.length, warming: trailGs.length < 20 };
+// R9-A12 + R9-A9 (2026-09-27): 运行体征(主症状pipeline_missing + data_stale/stage_failed下钻) + lag
+let stagesInfo = null;
+try { stagesInfo = JSON.parse(fs.readFileSync(path.join(ROOT, "output", "stages.json"), "utf8")); } catch (e) {}
+const _todayD = new Date().toISOString().slice(0, 10);
+const _sd = Math.round((Date.parse(_todayD) - Date.parse(last.d)) / 86400000);
+const _staleDays = isNaN(_sd) ? 99 : Math.max(0, _sd);
+const _tails = {}; for (const kk in real) { const a = real[kk]; if (a && a.length) _tails[kk] = a[a.length - 1].d; }
+const _stageBad = (stagesInfo && stagesInfo.stages ? stagesInfo.stages : []).filter(s => !s.ok).map(s => s.stage);
+const _prevDone = !!(stagesInfo && stagesInfo.chain_done);
+const pipe = { pipeline_missing: !_prevDone, data_stale_days: _staleDays, stage_failed: _stageBad, lag: { date: last.d, stale_days: _staleDays, tails: _tails } };
 const report = {
   date: last.d, policy: policy.mode || "unknown",
   gate, in_pool: inPool,
   positions_n: positions.length, dual,
   ticket_go: ticket.go, ticket: ticket.ticket.map(t => ({ k: t.k, pass: t.pass })),
+  const_true: [1, 2, 3, 5], // A4(2026-09-27): 六问中四问恒真(noNaked/unitOk/sideLocked/mult字面量)，界面按app.js:1990同类口径显示，不删问
   action: inPool && ticket.go ? "WATCH_NEXT_OPEN" : "HOLD_CASH",
-  breach,
+  breach, pipe,
   note: "前者监控态：只打印不拦截，超12R连续20日或单日超21R才复核。研究用，非投资建议。",
   generated_at: new Date().toISOString(),
 };
@@ -56,6 +67,9 @@ try {
   const fired = [];
   if (breach.gap_gt21) fired.push({ kind: "gap_gt21", detail: "跌停口径 " + dual.gapR + "R > 21R" });
   if (breach.stop_gt8) fired.push({ kind: "stop_gt8", detail: "止损口径 " + dual.stopR + "R > 8R" });
+  if (pipe.pipeline_missing) fired.push({ kind: "pipeline_missing", detail: "上一链未完整(chain_done缺失)" });
+  if (pipe.data_stale_days > 1) fired.push({ kind: "data_stale", detail: "尾日落后" + pipe.data_stale_days + "天" });
+  for (const s of pipe.stage_failed) fired.push({ kind: "stage_failed", detail: "阶段失败:" + s });
   if (!breach.warming && breach.trail20_gap12 >= 20) fired.push({ kind: "trail20_gap12", detail: "连续 20 日跌停口径 >12R" });
   const fresh = fired.filter(f => !prev.some(p => p.date === report.date && p.kind === f.kind));
   if (fresh.length) fs.appendFileSync(alertPath, fresh.map(f => JSON.stringify(Object.assign({ date: report.date }, f))).join("\n") + "\n");

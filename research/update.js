@@ -53,7 +53,7 @@ async function fetchKline(code, fq, start) {
     try { const bjD = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); atomicWrite(path.join(DIR, "update_report.json"), JSON.stringify({ run_at: new Date().toISOString(), date: bjD, skipped: true, reason: "intraday-guard", updated: [], stale: [], drift: [], calendar_days: 0 }, null, 2)); } catch (e) {}
     return; }
   const BUILD_ONLY = process.argv.includes("--build-only"); // N3 (2026-09-27): 只重放下游构建, 跳过抓取(手动重建用)
-  const report = { run_at: null, updated: [], stale: [], drift: [], calendar_days: 0 };
+  const report = { run_at: null, updated: [], stale: [], drift: [], calendar_days: 0, rewrite: {} };
   const stages = []; // R9-A2 (2026-09-27): 阶段结果落盘, 看门狗读chain_done
   const stage = (s, ok, extra) => stages.push(Object.assign({ stage: s, ok: !!ok, at: new Date().toISOString() }, extra || {}));
   let store = {};
@@ -75,6 +75,11 @@ async function fetchKline(code, fq, start) {
       const merged = kept.concat(rows.map(r => ({ d: r[0], o: +r[1], c: +r[2], h: +r[3], l: +r[4], v: +r[5] })));
       const added = merged.length - kept.length; // ==抓取窗口长度, 非真新增(语义见true_new)
       const true_new = merged.filter(r => r.d > lastDate).length; // 真新增：超过昨日尾日的行数
+      // R9-B2 rewrite观测: cut之后旧值 vs 新抓逐日比对(复权改写可观测)
+      const oldM = new Map(existing.filter(r => r.d >= cut).map(r => [r.d, r]));
+      let rwChg = 0, rwMax = 0;
+      for (const r of rows) { const o = oldM.get(r[0]); if (!o) continue; const rel = Math.abs(r[2] / o.c - 1); if (rel > 1e-9) { rwChg++; if (rel > rwMax) rwMax = rel; } }
+      report.rewrite[key] = { changed: rwChg, maxPct: +(rwMax * 100).toFixed(3) };
       store[key] = merged;
       report.updated.push({ key: key, added: added, true_new: true_new, last: merged[merged.length - 1].d });
       console.log("  [update] " + key + ": +" + added + " 行(真新增" + true_new + ") (至 " + merged[merged.length - 1].d + ")");
@@ -102,6 +107,8 @@ async function fetchKline(code, fq, start) {
   atomicWrite(CAL, JSON.stringify({ generated_at: new Date().toISOString(), source: "sh510300_qfq", days: cal }));
   report.run_at = new Date().toISOString();
   atomicWrite(REAL, JSON.stringify(store));
+  // R9-B2 (2026-09-27): 每日快照(real-YYYY-MM-DD), 复权盲区变可见
+  try { fs.mkdirSync(path.join(DIR, "snapshots"), { recursive: true }); const _d = new Date().toISOString().slice(0, 10); atomicWrite(path.join(DIR, "snapshots", "real-" + _d + ".json"), JSON.stringify(store)); console.log("  [snapshot] real-" + _d + ".json"); } catch (e) { console.log("  [snapshot] skip: " + String(e.message).slice(0, 80)); }
   atomicWrite(path.join(DIR, "update_report.json"), JSON.stringify(report, null, 2));
   console.log("  [done] 更新 " + report.updated.length + " 序列, stale " + report.stale.length + ", 漂移疑似 " + report.drift.length + ", 日历 " + cal.length + " 天");
   const hasNational = cal.some(d => d >= "2024-10-01" && d <= "2024-10-07");

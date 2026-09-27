@@ -980,14 +980,14 @@
     Object.entries(B.scoreboard || {}).sort((a, b) => b[1].hit_rate - a[1].hit_rate).forEach(([id, s], i) => {
       const m = (B.masters || []).find(x => x.id === id);
       mt.appendChild(meterRow(String(i + 1).padStart(2, "0") + " · " + (m?.name || id).split(" · ")[0],
-        Math.round(s.hit_rate * 100), (s.hit_rate * 100).toFixed(1) + "%", s.hit_rate >= 0.6 ? "pass" : ""));
+        Math.round(s.hit_rate * 100), (s.hit_rate * 100).toFixed(1) + "%", (s.n || 0) < 30 ? "insufficient" : (s.hit_rate >= 0.6 ? "pass" : "")));
     });
     sb.b.appendChild(mt);
-    sb.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" }, "命中 = 观点方向与 20 日实际涨跌一致"));
+    sb.b.appendChild(el("div", { class: "muted", style: "margin-top:10px" }, "命中 = 观点方向与 20 日实际涨跌一致；n<30 样本不足不判（insufficient）"));
     row.appendChild(sb.c);
     s2.appendChild(row);
 
-    const s3 = section(sec, "策略对照", "全策略同窗绩效 · R12 高亮 · 契约 perf.strategies");
+    const s3 = section(sec, "策略对照", "全策略同窗绩效 · R12 高亮 · 契约 perf.strategies（R12 为独立户口径见§8.8，执行以执行台为准）");
     const sc = card(null, null, "flush");
     const t = el("table", { class: "dt" });
     t.appendChild(el("thead", {}, el("tr", {},

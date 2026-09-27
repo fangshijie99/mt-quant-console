@@ -42,13 +42,19 @@ async function fetchKline(code, fq, start) {
 
 (async () => {
   // M8: 交易时段守卫(本地时间; 盘中跑会写未完成K线)。调度17:15不受影响; 手工盘中跑需 MTQ_ALLOW_INTRADAY=1。
-  // 注意: 跳过时不写update_report.json, 看门狗会判缺失并重触发(白天)→上限2次后GIVEUP待人, 属预期行为。
-  if (new Date().getHours() < 15 && !process.env.MTQ_ALLOW_INTRADAY) { console.log("[update] skip: intraday guard (runs only >=15:00 local)"); return; }
+  // 注意: 跳过时写显式skipped报告(看门狗heartbeat 2026-09-27), 看门狗见skipped即SKIPPED, 不再重触发→上限2次后GIVEUP待人, 属预期行为。
+  if (new Date().getHours() < 15 && !process.env.MTQ_ALLOW_INTRADAY) { console.log("[update] skip: intraday guard (runs only >=15:00 local)");
+    try { const bjD = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); atomicWrite(path.join(DIR, "update_report.json"), JSON.stringify({ run_at: new Date().toISOString(), date: bjD, skipped: true, reason: "intraday-guard", updated: [], stale: [], drift: [], calendar_days: 0 }, null, 2)); } catch (e) {}
+    return; }
+  const BUILD_ONLY = process.argv.includes("--build-only"); // N3 (2026-09-27): 只重放下游构建, 跳过抓取(手动重建用)
   const report = { run_at: null, updated: [], stale: [], drift: [], calendar_days: 0 };
+  const stages = []; // R9-A2 (2026-09-27): 阶段结果落盘, 看门狗读chain_done
+  const stage = (s, ok, extra) => stages.push(Object.assign({ stage: s, ok: !!ok, at: new Date().toISOString() }, extra || {}));
   let store = {};
   if (fs.existsSync(REAL)) store = JSON.parse(fs.readFileSync(REAL, "utf8"));
 
-  for (const [code, fq] of SERIES) {
+  if (BUILD_ONLY) { console.log("  [update] --build-only: 跳过抓取, 用现存real.json重放下游"); stage("fetch", true, { build_only: true }); }
+  else for (const [code, fq] of SERIES) {
     const key = code + (fq ? "_qfq" : "_raw");
     const existing = store[key] || [];
     const lastDate = existing.length ? existing[existing.length - 1].d : "2013-01-01";
@@ -61,16 +67,18 @@ async function fetchKline(code, fq, start) {
       const cut = rows[0][0];
       const kept = existing.filter(r => r.d < cut);
       const merged = kept.concat(rows.map(r => ({ d: r[0], o: +r[1], c: +r[2], h: +r[3], l: +r[4], v: +r[5] })));
-      const added = merged.length - kept.length;
+      const added = merged.length - kept.length; // ==抓取窗口长度, 非真新增(语义见true_new)
+      const true_new = merged.filter(r => r.d > lastDate).length; // 真新增：超过昨日尾日的行数
       store[key] = merged;
-      report.updated.push({ key: key, added: added, last: merged[merged.length - 1].d });
-      console.log("  [update] " + key + ": +" + added + " 行 (至 " + merged[merged.length - 1].d + ")");
+      report.updated.push({ key: key, added: added, true_new: true_new, last: merged[merged.length - 1].d });
+      console.log("  [update] " + key + ": +" + added + " 行(真新增" + true_new + ") (至 " + merged[merged.length - 1].d + ")");
     } catch (e) {
       report.stale.push(key);
       console.log("  [stale] " + key + ": " + String(e.message).slice(0, 60));
     }
     await sleep(2000);
   }
+  if (!BUILD_ONLY) stage("fetch", report.stale.length === 0, { updated: report.updated.length, stale: report.stale.length });
 
   const BAND = { sh510300_qfq: 0.101, sz159915_qfq: 0.201, sh510500_qfq: 0.101, sh518880_qfq: 0.131, sh511010_qfq: 0.051 };
   for (const key of Object.keys(store)) {
@@ -92,33 +100,38 @@ async function fetchKline(code, fq, start) {
   console.log("  [done] 更新 " + report.updated.length + " 序列, stale " + report.stale.length + ", 漂移疑似 " + report.drift.length + ", 日历 " + cal.length + " 天");
   const hasNational = cal.some(d => d >= "2024-10-01" && d <= "2024-10-07");
   console.log("  [assert] 2024-10-01~07 不在日历: " + (!hasNational ? "PASS" : "FAIL"));
-  try { require("./daily_report.js"); } catch (e) { console.log("  [daily] skip: " + String(e.message).slice(0, 80)); }
+  try { require("./daily_report.js"); stage("daily", true); } catch (e) { console.log("  [daily] skip: " + String(e.message).slice(0, 80)); stage("daily", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp = require("child_process");
     console.log("  [fills] " + cp.execSync("node research/trades_to_fills.js", { cwd: ROOT }).toString().trim().split("\n").pop());
     console.log("  [replay] " + cp.execSync("node research/replay.js fills_backfill.jsonl isolated", { cwd: ROOT }).toString().trim().split("\n").pop());
-  } catch (e) { console.log("  [fills] skip: " + String(e.message).slice(0, 80)); }
+    stage("fills", true);
+  } catch (e) { console.log("  [fills] skip: " + String(e.message).slice(0, 80)); stage("fills", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp2 = require("child_process");
     console.log("  [shadow] " + cp2.execSync("node research/shadow_wenlang.js", { cwd: ROOT }).toString().trim().split("\n").pop());
     console.log("  [pools] " + cp2.execSync("node research/build_pools.js", { cwd: ROOT }).toString().trim().split("\n").pop());
-  } catch (e) { console.log("  [pools] skip: " + String(e.message).slice(0, 80)); }
+    stage("pools", true);
+  } catch (e) { console.log("  [pools] skip: " + String(e.message).slice(0, 80)); stage("pools", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp4 = require("child_process");
     console.log("  [paper] " + cp4.execSync("node research/paper_track.js", { cwd: ROOT }).toString().trim().split("\n").pop());
     console.log("  [paper-J] " + cp4.execSync("node research/paper_track_J.js", { cwd: ROOT }).toString().trim().split("\n").pop());
     // N2 (2026-09-27): Jbase对照盘步进(无对照盘则对照冻结；今日preview零新增，属no-op安全)
     console.log("  [paper-Jbase] " + cp4.execSync("node research/paper_track_J.js --cfg research/paper_cfg_Jbase.json", { cwd: ROOT }).toString().trim().split("\n").pop());
-  } catch (e) { console.log("  [paper] skip: " + String(e.message).slice(0, 80)); }
+    stage("paper", true);
+  } catch (e) { console.log("  [paper] skip: " + String(e.message).slice(0, 80)); stage("paper", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp3 = require("child_process");
     console.log("  [council] " + cp3.execSync("node research/council_vote.js && node research/council_score.js", { cwd: ROOT }).toString().trim().split("\n").pop());
-  } catch (e) { console.log("  [council] skip: " + String(e.message).slice(0, 80)); }
+    stage("council", true);
+  } catch (e) { console.log("  [council] skip: " + String(e.message).slice(0, 80)); stage("council", false, { err: String(e.message).slice(0, 80) }); }
   try {
     // S1 (2026-09-27): 试验数与DSR打印(log-only, 不写盘, 失败只skip)
     const cp7 = require("child_process");
     console.log("  [s1] " + cp7.execSync("node research/s1_trial_report.js", { cwd: ROOT }).toString().trim().split("\n").join(" | "));
-  } catch (e) { console.log("  [s1] skip: " + String(e.message).slice(0, 80)); }
+    stage("s1", true);
+  } catch (e) { console.log("  [s1] skip: " + String(e.message).slice(0, 80)); stage("s1", false, { err: String(e.message).slice(0, 80) }); }
 
   // ---- 构建链（屏幕数据包）----
   // 此前这四个脚本全仓无任何调用者，屏幕数据靠手工补跑（17:15 调度 vs 18:28 手工，差 73 分钟）。
@@ -130,9 +143,19 @@ async function fetchKline(code, fq, start) {
     console.log("  [exec] " + run("node research/build_execution.js"));
     console.log("  [perf] " + run("node research/build_perf.js"));
     console.log("  [bundle] " + run("node research/build_bundle_real.js"));
-  } catch (e) { console.log("  [build] skip: " + String(e.message).slice(0, 80)); }
+    stage("builds", true);
+  } catch (e) { console.log("  [build] skip: " + String(e.message).slice(0, 80)); stage("builds", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp6 = require("child_process");
     console.log("  [yacangshi] " + cp6.execSync("node research/yacangshi_signal.js", { cwd: ROOT }).toString().trim().split("\n").pop());
-  } catch (e) { console.log("  [yacangshi] skip: " + String(e.message).slice(0, 80)); }
+    stage("yacangshi", true);
+  } catch (e) { console.log("  [yacangshi] skip: " + String(e.message).slice(0, 80)); stage("yacangshi", false, { err: String(e.message).slice(0, 80) }); }
+  // R9-A2落盘 + N1锚钩子(2026-09-27): 阶段证据与内容锚, 写失败只记日志不断链
+  try {
+    atomicWrite(path.join(ROOT, "output", "stages.json"), JSON.stringify({ date: new Date().toISOString().slice(0, 10), run_at: report.run_at, build_only: !!BUILD_ONLY, stages: stages, chain_done: true }, null, 2));
+    console.log("  [stages] chain_done, " + stages.filter(s => s.ok).length + "/" + stages.length + " ok");
+  } catch (e) { console.log("  [stages] skip: " + String(e.message).slice(0, 80)); }
+  try {
+    console.log("  [anchors] " + require("child_process").execSync("node research/write_anchors.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+  } catch (e) { console.log("  [anchors] skip: " + String(e.message).slice(0, 80)); }
 })().catch(e => { console.error("[update] FATAL " + e.message); process.exit(1); });

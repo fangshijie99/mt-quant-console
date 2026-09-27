@@ -5,6 +5,16 @@ const fs = require("fs"), path = require("path");
 const btmod = require("./bt.js");
 const COSTS = require("./costs.js"); // 单源化(C4同款): 费率不再手写0.00005
 const SYMS = ["510300", "159915", "510500", "518880", "511010"];
+// R9-A13 (2026-09-27): 参与度打标 part_pct = 名义/(当日成交额), 只标不改(旧字段逐字节一致)
+const REAL = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
+const BM = {};
+for (const k in REAL) BM[k] = new Map(REAL[k].map(r => [r.d, r]));
+const skey = s => (s.startsWith("1") ? "sz" : "sh") + s;
+function partPct(sym, date, qty) {
+  const b = (BM[skey(sym) + "_qfq"] || BM[skey(sym) + "_raw"] || new Map()).get(date);
+  if (!b || !b.v) return null;
+  return +(qty / (b.v * 100)).toFixed(4);
+}
 const events = [];
 let sigN = 0;
 for (const sym of SYMS) {
@@ -17,10 +27,12 @@ for (const sym of SYMS) {
     const symTag = sym.startsWith("1") ? sym + ".SZ" : sym + ".SH";
     events.push({ ts: t.in + "T15:05:00+08:00", type: "fill", strategy: "righttrack_bt",
       symbol: symTag, side: "buy", qty: t.qty, price: t.entry,
-      fee: +(t.qty * t.entry * COSTS.FEE).toFixed(2), signal_id: sig });
+      fee: +(t.qty * t.entry * COSTS.FEE).toFixed(2), signal_id: sig,
+      part_pct: partPct(sym, t.in, t.qty) });
     events.push({ ts: t.out + "T15:05:00+08:00", type: "fill", strategy: "righttrack_bt",
       symbol: symTag, side: "sell", qty: t.qty, price: t.exit,
-      fee: +(t.qty * t.exit * COSTS.FEE).toFixed(2), signal_id: sig });
+      fee: +(t.qty * t.exit * COSTS.FEE).toFixed(2), signal_id: sig,
+      part_pct: partPct(sym, t.out, t.qty) });
   }
 }
 events.sort((a, b) => a.ts < b.ts ? -1 : 1);

@@ -107,6 +107,8 @@ async function fetchKline(code, fq, start) {
     const cp4 = require("child_process");
     console.log("  [paper] " + cp4.execSync("node research/paper_track.js", { cwd: ROOT }).toString().trim().split("\n").pop());
     console.log("  [paper-J] " + cp4.execSync("node research/paper_track_J.js", { cwd: ROOT }).toString().trim().split("\n").pop());
+    // N2 (2026-09-27): Jbase对照盘步进(无对照盘则对照冻结；今日preview零新增，属no-op安全)
+    console.log("  [paper-Jbase] " + cp4.execSync("node research/paper_track_J.js --cfg research/paper_cfg_Jbase.json", { cwd: ROOT }).toString().trim().split("\n").pop());
   } catch (e) { console.log("  [paper] skip: " + String(e.message).slice(0, 80)); }
   try {
     const cp3 = require("child_process");

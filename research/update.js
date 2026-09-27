@@ -91,13 +91,28 @@ async function fetchKline(code, fq, start) {
   }
   if (!BUILD_ONLY) stage("fetch", report.stale.length === 0, { updated: report.updated.length, stale: report.stale.length });
 
-  const BAND = { sh510300_qfq: 0.101, sz159915_qfq: 0.201, sh510500_qfq: 0.101, sh518880_qfq: 0.131, sh511010_qfq: 0.051 };
+  const BAND = { sh510300_qfq: 0.101, sz159915_qfq: 0.201, sh510500_qfq: 0.101, sh518880_qfq: 0.131, sh511010_qfq: 0.051,
+    sh510300_raw: 0.101, sh000300_raw: 0.101, sh510500_raw: 0.101 }; // R9-B3 (2026-09-27): raw键纳入审计(此前结构性零审计)
   for (const key of Object.keys(store)) {
     const band = BAND[key]; if (!band) continue;
     const k = store[key];
     for (let i = 1; i < k.length; i++) {
       const chg = k[i].c / k[i - 1].c - 1;
-      if (Math.abs(chg) > band) report.drift.push({ key: key, date: k[i].d, chg: +(chg * 100).toFixed(2) });
+      if (Math.abs(chg) > band) report.drift.push({ key: key, date: k[i].d, chg: +(chg * 100).toFixed(2), kind: "over-band" });
+    }
+  }
+  // R9-B3三分类判据(2026-09-27): raw/qfq同日配对
+  // raw>板宽→raw-dirty(序列本身脏); |raw|恰板宽且|qfq|>板宽→adj-collide(除权撞板); 板内但两口径差>0.5pp→adj-normal(普通除权日)
+  for (const [qk, rk, bd] of [["sh510300_qfq", "sh510300_raw", 0.101], ["sh510500_qfq", "sh510500_raw", 0.101]]) {
+    const Q = store[qk] || [], Rr = store[rk] || [];
+    const rm = new Map(Rr.map(r => [r.d, r]));
+    for (let i = 1; i < Q.length; i++) {
+      const q0 = Q[i - 1], r1 = rm.get(Q[i].d), r0 = rm.get(q0.d);
+      if (!r1 || !r0) continue;
+      const qq = Math.abs(Q[i].c / q0.c - 1), rq = Math.abs(r1.c / r0.c - 1);
+      if (rq > bd) report.drift.push({ key: qk + "|raw", date: Q[i].d, chg: +(rq * 100).toFixed(2), kind: "raw-dirty" });
+      else if (Math.abs(rq - bd) <= 0.001 && qq > bd) report.drift.push({ key: qk + "|pair", date: Q[i].d, chg: +(qq * 100).toFixed(2), kind: "adj-collide" });
+      else if (Math.abs(qq - rq) > 0.005) report.drift.push({ key: qk + "|pair", date: Q[i].d, chg: +((qq - rq) * 100).toFixed(2), kind: "adj-normal" });
     }
   }
 

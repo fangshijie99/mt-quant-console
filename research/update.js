@@ -112,6 +112,11 @@ async function fetchKline(code, fq, start) {
     const cp3 = require("child_process");
     console.log("  [council] " + cp3.execSync("node research/council_vote.js && node research/council_score.js", { cwd: ROOT }).toString().trim().split("\n").pop());
   } catch (e) { console.log("  [council] skip: " + String(e.message).slice(0, 80)); }
+  try {
+    // S1 (2026-09-27): 试验数与DSR打印(log-only, 不写盘, 失败只skip)
+    const cp7 = require("child_process");
+    console.log("  [s1] " + cp7.execSync("node research/s1_trial_report.js", { cwd: ROOT }).toString().trim().split("\n").join(" | "));
+  } catch (e) { console.log("  [s1] skip: " + String(e.message).slice(0, 80)); }
 
   // ---- 构建链（屏幕数据包）----
   // 此前这四个脚本全仓无任何调用者，屏幕数据靠手工补跑（17:15 调度 vs 18:28 手工，差 73 分钟）。

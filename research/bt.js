@@ -85,7 +85,12 @@ function bt(key, cfg) {
       if (!lk.down) {
         if (X.o[i] <= st) closePos(X.o[i], "gap");
         else if (cfg.regimeExit && pos.gateOff) closePos(X.o[i], "gate");
-        else if (X.l[i] <= st) closePos(st, "stop");
+        else if (X.l[i] <= st) { // B2双口径(2026-09-27, 用户圈全做): stopFill缺省=base零行为变更
+          let px = st; const nx = (i + 1 < X.n) ? X.o[i + 1] : null; // 次日开盘(T+1可成交)
+          const isT0 = COSTS.T0.indexOf(key) >= 0; // T+0品种当日可卖，不适用B2
+          if (!isT0 && cfg.stopFill === "nextopen" && nx != null) px = nx;
+          else if (!isT0 && cfg.stopFill === "min" && nx != null) px = Math.min(st, nx);
+          closePos(px, "stop"); }
       }
       if (pos) {
         pos.hi = Math.max(pos.hi, X.c[i]);

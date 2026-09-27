@@ -65,6 +65,7 @@ let cashGlobal = 0;
 const cashBySym = {};
 const posBySym = {};
 const positions = [];
+let t1v = 0; // M4: T+1当日卖出拦截计数(同日进出且非T0品种则跳过不记)
 const r_trades = [];
 for (const e of fills) {
   const symKey = e.symbol.includes(".SH") ? "sh" + e.symbol.replace(".SH","") : "sz" + e.symbol.replace(".SZ","");
@@ -83,6 +84,8 @@ for (const e of fills) {
   } else {
     const p = posBySym[e.symbol];
     if (!p || p.qty < e.qty) continue;
+    // M4 (2026-09-27): T+1品种禁当日卖出路径(建仓日强制隔夜敞口); T+0品种(518880/511010)豁免
+    { const _s6 = e.symbol.replace(".SH", "").replace(".SZ", ""); if (COSTS.T0.indexOf(_s6) < 0 && e.ts.slice(0, 10) === p.entry_date) { t1v++; continue; } }
     const riskDist = Math.max(2 * p.atr_at_entry, COSTS.DIST_FLOOR * p.entry);
     // C6 修复（2026-09-23）：R 与 bt.js 同口径（含双边佣金）。
     //   bt.js: pnl = qty*px*(1−fee) − qty*entry*(1+fee)，R = pnl / (qty*dist)。
@@ -238,6 +241,7 @@ const execution = {
   atr_idx: +(wilderATR(real.sh000300_raw || real.sh510300_raw, 22).slice(-1)[0] || 0).toFixed(4),
   positions, portfolio: { open_R_total, gapR_total, stopR_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
   breakers, breakers_J, breakers_legacy, paper_mode, r_ledger, worst_exec, ticket,
+  t1_violations: t1v, // M4: T+1当日卖出拦截数(期望0; >0说明引擎产出T+1非法序列)
   ticket_prov: { "3": "engine-construct（引擎只产右仓+价格止损 → 结构恒真，非独立闸门）", "5": "policy-default（议会未上线、无实测乘数；可诚实判定者仅 取值∈{0.5,1.0}）" },
   buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,
              right_R: open_R_total, left_R: 0 },

@@ -29,8 +29,8 @@ verdict("A3-pnl-identity", Math.abs(pnl - acc.stats.pnl_total) < 0.5,
 // 现在拆成三段独立验证（依据：滑点在 bt.js 折进 entry/exit 价，fee 只含佣金）：
 //   A4a fee 只含佣金：|fee − 佣金×qty×price| ≤ 0.005（分位四舍五入的硬上界），且费率必须远低于 佣金+滑点
 //   A4b 买入价必须 == 当日开盘 ×(1+SLIP)  —— 用 real.json 独立重算，与生成器无共享公式（滑点漏算 → 偏差 5e-4 立刻暴露）
-//   A4c 卖出隐含成交价 = price/(1−SLIP) 必须落在当日 [low,high]（卖出侧 stop 档位由引擎内生，无法完全独立复算，
-//       故此处只做结构约束 + 口径报告：开价出场笔数可精确复算）
+//   A4c 卖出隐含成交价 = price/(1−SLIP) 必须精确等于某相关bar开盘且落在该bar[low,high]
+//       (gap=当日开盘对当日bar; B2次日开盘对次日bar; T0止损价对当日bar；序列尾无次bar回落)
 const real = JSON.parse(fs.readFileSync(path.join(__dirname, "real.json"), "utf8"));
 const symKeyOf = s => (s.includes(".SH") ? "sh" : "sz") + s.replace(".SH", "").replace(".SZ", "");
 const barCache = {};
@@ -38,6 +38,8 @@ for (const f of fills) {
   const k = symKeyOf(f.symbol);
   if (!barCache[k]) barCache[k] = new Map(((real[k + "_qfq"] || real[k + "_raw"]) || []).map(r => [r.d, r]));
 }
+const barList = {}; // B2切主A: 次日bar校验用有序数组(real.json已按日期升序)
+for (const k in barCache) barList[k] = [...barCache[k].values()];
 let rateMax = 0, feeBad = 0, buyBad = 0, barBad = 0, openMatch = 0, noBar = 0, buyDevMax = 0;
 for (const f of fills) {
   const rate = (f.fee || 0) / (f.qty * f.price);                                  // 实测费率
@@ -52,8 +54,15 @@ for (const f of fills) {
     if (dev > 1e-9) buyBad++;
   } else {
     const implied = f.price / (1 - COSTS.SLIP);                                    // 反推成交时真实价格
-    if (Math.abs(implied - bar.o) <= bar.o * 1e-9) openMatch++;
-    if (implied < bar.l * (1 - 1e-9) || implied > bar.h * (1 + 1e-9)) barBad++;
+    // B2切主A修正版(2026-09-28): gap(=当日开盘)对当日bar; B2次日开盘对次日bar; T0止损价对当日bar
+    // 统一判据: 隐含价必须精确等于某相关bar的开盘(可复算)且落在该bar区间内
+    const bl = barList[symKeyOf(f.symbol)] || [];
+    const bi = bl.findIndex(b => b.d === f.ts.slice(0, 10));
+    const nb = (bi >= 0 && bi + 1 < bl.length) ? bl[bi + 1] : null;
+    const inR = (b) => implied >= b.l * (1 - 1e-9) && implied <= b.h * (1 + 1e-9);
+    const eqO = (b) => Math.abs(implied - b.o) <= b.o * 1e-9;
+    if (eqO(bar) || (nb && eqO(nb))) openMatch++;
+    if (!(inR(bar) || (nb && inR(nb)))) barBad++;
   }
 }
 verdict("A4a-fee-commission-only", feeBad === 0 && noBar === 0,
@@ -61,7 +70,7 @@ verdict("A4a-fee-commission-only", feeBad === 0 && noBar === 0,
 verdict("A4b-buy-price-has-slip", buyBad === 0,
   "买入价 == 当日开盘×(1+SLIP) 全命中 · max_dev=" + buyDevMax.toExponential(2) + " wrong=" + buyBad + "/" + buys.length);
 verdict("A4c-sell-implied-in-bar", barBad === 0,
-  "隐含成交价落在当日[低,高] bad=" + barBad + " · 其中开价出场(可精确复算)=" + openMatch + "/" + sells.length + " · 无行情=" + noBar);
+  "隐含成交价精确等于当/次日开盘且落在该bar[低,高] bad=" + barBad + " · 其中开价出场(可精确复算)=" + openMatch + "/" + sells.length + " · 无行情=" + noBar);
 // A5 资金可行性(复刻replay.js共享1M语义, 只读不写)
 let cash = 1000000;
 const pos = {};

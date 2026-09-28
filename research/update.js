@@ -53,14 +53,22 @@ async function fetchKline(code, fq, start) {
     try { const bjD = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); atomicWrite(path.join(DIR, "update_report.json"), JSON.stringify({ run_at: new Date().toISOString(), date: bjD, skipped: true, reason: "intraday-guard", updated: [], stale: [], drift: [], calendar_days: 0 }, null, 2)); } catch (e) {}
     return; }
   const BUILD_ONLY = process.argv.includes("--build-only"); // N3 (2026-09-27): 只重放下游构建, 跳过抓取(手动重建用)
-  const report = { run_at: null, updated: [], stale: [], drift: [], calendar_days: 0, rewrite: {} };
+  const report = { run_at: null, updated: [], stale: [], stale_detail: {}, drift: [], calendar_days: 0, rewrite: {} }; // G2: stale_detail记失败原因(timeout/status/empty)
   const stages = []; // R9-A2 (2026-09-27): 阶段结果落盘, 看门狗读chain_done
   const stage = (s, ok, extra) => stages.push(Object.assign({ stage: s, ok: !!ok, at: new Date().toISOString() }, extra || {}));
   let store = {};
   if (fs.existsSync(REAL)) store = JSON.parse(fs.readFileSync(REAL, "utf8"));
 
   if (BUILD_ONLY) { console.log("  [update] --build-only: 跳过抓取, 用现存real.json重放下游"); stage("fetch", true, { build_only: true }); }
-  else for (const [code, fq] of SERIES) {
+  else {
+  // G3 (2026-09-28): 网络就绪预检(唤醒即撞墙已发生两次00:48/18:52)。轻量探活最多等约1分钟, 不通也继续(各序列自有重试与stale记录)
+  let _netOk = false;
+  for (let _t = 0; _t < 3 && !_netOk; _t++) {
+    try { const _p = await fetchKline("sh510300", "qfq", new Date(Date.now() - 86400000).toISOString().slice(0, 10)); _netOk = _p.length > 0; } catch (e) {}
+    if (!_netOk && _t < 2) await sleep(20000);
+  }
+  console.log("  [preflight] network " + (_netOk ? "ready" : "NOT-ready(继续, 各序列自理)"));
+  for (const [code, fq] of SERIES) {
     const key = code + (fq ? "_qfq" : "_raw");
     const existing = store[key] || [];
     const lastDate = existing.length ? existing[existing.length - 1].d : "2013-01-01";
@@ -69,7 +77,7 @@ async function fetchKline(code, fq, start) {
       : "2013-01-01";
     try {
       const rows = await fetchKline(code, fq, start);
-      if (!rows.length) { report.stale.push(key); console.log("  [stale] " + key); continue; }
+      if (!rows.length) { report.stale.push(key); report.stale_detail[key] = "empty-response"; console.log("  [stale] " + key); continue; }
       const cut = rows[0][0];
       const kept = existing.filter(r => r.d < cut);
       const merged = kept.concat(rows.map(r => ({ d: r[0], o: +r[1], c: +r[2], h: +r[3], l: +r[4], v: +r[5] })));
@@ -85,11 +93,20 @@ async function fetchKline(code, fq, start) {
       console.log("  [update] " + key + ": +" + added + " 行(真新增" + true_new + ") (至 " + merged[merged.length - 1].d + ")");
     } catch (e) {
       report.stale.push(key);
+      report.stale_detail[key] = String(e.message).slice(0, 60);
       console.log("  [stale] " + key + ": " + String(e.message).slice(0, 60));
     }
     await sleep(2000);
   }
+  } // end else: BUILD_ONLY跳过整段抓取(含预检)
   if (!BUILD_ONLY) stage("fetch", report.stale.length === 0, { updated: report.updated.length, stale: report.stale.length });
+  // G1 (2026-09-28): qfq/raw尾日对账(r13准则链上化; qfq滞后raw常见于节后因子重算)
+  report.caliber_gap = [];
+  for (const b of ["sh510300", "sh510500"]) {
+    const q = (store[b + "_qfq"] || []), r = (store[b + "_raw"] || []);
+    if (q.length && r.length) { const qt = q[q.length - 1].d, rt = r[r.length - 1].d; if (qt !== rt) report.caliber_gap.push({ base: b, qfq_tail: qt, raw_tail: rt }); }
+  }
+  if (report.caliber_gap.length) console.log("  [caliber] 口径尾差: " + JSON.stringify(report.caliber_gap));
 
   const BAND = { sh510300_qfq: 0.101, sz159915_qfq: 0.201, sh510500_qfq: 0.101, sh518880_qfq: 0.131, sh511010_qfq: 0.051,
     sh510300_raw: 0.101, sh000300_raw: 0.101, sh510500_raw: 0.101 }; // R9-B3 (2026-09-27): raw键纳入审计(此前结构性零审计)
@@ -180,7 +197,7 @@ async function fetchKline(code, fq, start) {
   } catch (e) { console.log("  [yacangshi] skip: " + String(e.message).slice(0, 80)); stage("yacangshi", false, { err: String(e.message).slice(0, 80) }); }
   // R9-A2落盘 + N1锚钩子(2026-09-27): 阶段证据与内容锚, 写失败只记日志不断链
   try {
-    atomicWrite(path.join(ROOT, "output", "stages.json"), JSON.stringify({ date: new Date().toISOString().slice(0, 10), run_at: report.run_at, build_only: !!BUILD_ONLY, stages: stages, chain_done: true }, null, 2));
+    atomicWrite(path.join(ROOT, "output", "stages.json"), JSON.stringify({ date: new Date().toISOString().slice(0, 10), run_at: report.run_at, build_only: !!BUILD_ONLY, stages: stages, chain_done: stages.length > 0 && stages.every(s => s.ok) && report.stale.length === 0 }, null, 2)); // G4(2026-09-28): chain_done=全段ok且无stale, 不再恒真
     console.log("  [stages] chain_done, " + stages.filter(s => s.ok).length + "/" + stages.length + " ok");
   } catch (e) { console.log("  [stages] skip: " + String(e.message).slice(0, 80)); }
   try {

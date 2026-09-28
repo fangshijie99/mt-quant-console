@@ -25,6 +25,6 @@ async function kline(code,fq){
     store[k]=rows.map(r=>({d:r[0],o:+r[1],c:+r[2],h:+r[3],l:+r[4],v:+r[5]}));
     console.log(k,rows.length,rows.length?rows[0][0]+" .. "+rows[rows.length-1][0]:"EMPTY");
   }
-  fs.writeFileSync("real.json",JSON.stringify(store));
+  fs.writeFileSync("real.json.tmp",JSON.stringify(store)); fs.renameSync("real.json.tmp","real.json"); // R9-A6原子化保留(2026-09-28 用户圈原子化保留): 全量重建仍保留为逃生门, 但落盘原子防半截文件
   console.log("bytes",fs.statSync("real.json").size);
 })();

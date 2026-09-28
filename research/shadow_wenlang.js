@@ -32,7 +32,7 @@ for (let i = 260; i < c.length; i++) {
   } else {
     const gateOK = c[i] > ma200[i] && slope[i] === true && mom20[i] > 0;
     if (gateOK && i < c.length - 1) {
-      const stopDist = Math.max(2 * atr[i], DIST_F * c[i]);
+      const stopDist = Math.max(2 * atr[i], DIST_F * c[i]); // 注(2026-09-28 用户圈加注维持): 影子研究用途保留地板口径, 与引擎对照时声明
       const w = Math.min(0.40, 0.18 / Math.max(vol20[i] || 0.05, 0.05), 0.01 / (stopDist / c[i]));
       const epx = o[i + 1] * (1 + SLIP_S);   // R1a修正: 买入价含滑点(旧漏0.05%), 与bt entry=o*(1+slip)同口径
       qty = Math.floor((w * cash) / (epx * (1 + FEE_B)) / 100) * 100;

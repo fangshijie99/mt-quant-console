@@ -252,7 +252,7 @@ const paperOrders = [];
 const paperMode = !!(execution.paper_mode && execution.paper_mode.active);
 if (paperMode) console.log("[build] 回纸面中(连亏" + execution.paper_mode.streak + "≥5) → paperOrders 压单");
 if (yc && ycInPool && yc.action === "BUY_NEXT_MONDAY_OPEN" && !paperMode) {
-  const px = +yc.gate.close, dist = Math.max(2 * (yc.gate.atr14 || 0), COSTS.DIST_FLOOR * px);
+  const px = +yc.gate.close, dist = Math.max(2 * (yc.gate.atr14 || 0), COSTS.DIST_FLOOR * px); // 注(2026-09-28 用户圈加注维持): 屏侧paperOrders建议手数保留地板(显示口径); 执行台已去地板, 见B1
   const qty = Math.floor((NAV_PAPER * ycW / Math.max(px, 1e-9)) / 100) * 100;
   paperOrders.push({ side: "buy", symbol: "510300.SH", qty, limit_price: +px.toFixed(3),
                      note: "压舱石周五触发 → 下周一开盘；止损 " + (+(px - dist).toFixed(3)),

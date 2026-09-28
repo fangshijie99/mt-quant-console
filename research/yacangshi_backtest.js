@@ -42,7 +42,7 @@ for (let i = 260; i < C.length; i++) {
     }
   }
   if (!pos && isFri(d) && ma200[i] != null && slope[i] != null && C[i] > ma200[i] && slope[i] && i + 1 < C.length) {
-    const dist = Math.max(2 * atr14[i], DIST_F * C[i]);
+    const dist = Math.max(2 * atr14[i], DIST_F * C[i]); // 注(2026-09-28 用户圈加注维持): 回放研究用途保留地板口径, 与引擎对照时声明
     const w = Math.min(0.30, 0.18 / Math.max(vol20[i], 0.05));
     const entry = O[i + 1] * (1 + slip);
     let qty = Math.floor((cash * w / entry) / 100) * 100;

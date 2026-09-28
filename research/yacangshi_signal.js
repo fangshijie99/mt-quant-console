@@ -39,7 +39,7 @@ function computeSignal(k, state) {
   };
   const inPool = gate.above && gate.slope_up;
   const sigDow = new Date(k[i].d + "T12:00:00").getDay();
-  const stopDist = Math.max(2 * (gate.atr14 || 0), COSTS.DIST_FLOOR * gate.close);
+  const stopDist = Math.max(2 * (gate.atr14 || 0), COSTS.DIST_FLOOR * gate.close); // 注(2026-09-28 用户圈加注维持): 信号卡显示止损位保留地板; 引擎纯ATR, 见B1
   const pos = validPos((state && state.position) || null, k[i].d);
   let action, note, targetW, stopPrice, nextState = state, touched = false;
   if (pos) {

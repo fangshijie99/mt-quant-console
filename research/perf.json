@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-09-24",
-    "trading_days": 3075,
+    "end": "2026-09-29",
+    "trading_days": 3077,
     "window_note": "12.6yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,11 +16,11 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 2.0714,
-      "cagr": 0.093,
-      "sharpe": 0.471,
+      "ret": 2.0041,
+      "cagr": 0.091,
+      "sharpe": 0.464,
       "mdd": -0.5297,
-      "calmar": 0.18,
+      "calmar": 0.17,
       "rolling_3y_worst": {
         "ret": -0.4183,
         "start": "2021-01-25",
@@ -30,7 +30,7 @@
     },
     "ma_cross": {
       "ret": 1.4546,
-      "cagr": 0.0738,
+      "cagr": 0.0737,
       "sharpe": 0.477,
       "mdd": -0.3998,
       "calmar": 0.18,
@@ -39,12 +39,12 @@
         "start": "2015-11-25",
         "end": "2018-11-23"
       },
-      "turnover": 4.52
+      "turnover": 4.51
     },
     "momentum20": {
       "ret": 1.6262,
-      "cagr": 0.0795,
-      "sharpe": 0.524,
+      "cagr": 0.0794,
+      "sharpe": 0.523,
       "mdd": -0.3397,
       "calmar": 0.23,
       "rolling_3y_worst": {
@@ -52,14 +52,14 @@
         "start": "2021-01-25",
         "end": "2024-01-30"
       },
-      "turnover": 12.84
+      "turnover": 12.83
     },
     "vol_target": {
-      "ret": 1.7394,
-      "cagr": 0.0832,
-      "sharpe": 0.548,
+      "ret": 1.6793,
+      "cagr": 0.0812,
+      "sharpe": 0.538,
       "mdd": -0.4423,
-      "calmar": 0.19,
+      "calmar": 0.18,
       "rolling_3y_worst": {
         "ret": -0.4165,
         "start": "2021-01-12",
@@ -69,7 +69,7 @@
     },
     "master_R12": {
       "ret": 0.1874,
-      "cagr": 0.0141,
+      "cagr": 0.014,
       "sharpe": 0.336,
       "mdd": -0.0881,
       "calmar": 0.16,
@@ -82,11 +82,11 @@
       "_map": "右轨三标的等权(压舱石卫星替身)"
     },
     "master_R1": {
-      "ret": 2.4208,
-      "cagr": 0.107,
-      "sharpe": 0.752,
+      "ret": 2.3161,
+      "cagr": 0.1041,
+      "sharpe": 0.734,
       "mdd": -0.3052,
-      "calmar": 0.35,
+      "calmar": 0.34,
       "rolling_3y_worst": {
         "ret": 0.0098,
         "start": "2020-08-07",
@@ -96,9 +96,9 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.5092,
+      "ret": 0.5096,
       "cagr": 0.0337,
-      "sharpe": 1.391,
+      "sharpe": 1.392,
       "mdd": -0.0509,
       "calmar": 0.66,
       "rolling_3y_worst": {

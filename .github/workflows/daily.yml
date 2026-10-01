@@ -1,0 +1,36 @@
+name: MTQ-Daily-Chain
+# 每日链云端版：北京17:15定时 + 可手动触发。零密钥（公开行情源 + GITHUB_TOKEN 回写）。
+# 本地调度在 Actions 变绿3天后停用（见末尾说明），过渡期双跑以 Actions 为准、冲突即红。
+on:
+  schedule:
+    - cron: "15 9 * * *" # 09:15 UTC = 17:15 Beijing
+  workflow_dispatch:
+concurrency:
+  group: mtq-daily
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Shanghai # intraday guard 按北京时间判定（runner 本地时区就是 UTC）
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: run daily chain
+        run: node research/update.js
+      - name: commit results
+        run: |
+          git config user.name "mtq-scheduler"
+          git config user.email "scheduler@local"
+          git add -A
+          git diff --cached --quiet && echo "no-changes" && exit 0
+          git commit -m "chore: 每日链Actions $(date +%F) 自动同步"
+          git pull --rebase origin main || (echo "REBASE-CONFLICT-manual-needed" && exit 1)
+          git push origin main

@@ -43,6 +43,22 @@ if (ev.ok) {
   out.result = "DRYRUN-no-action";
 } else {
   try {
+    // 竞态修复(2026-09-30): 触发前先查每日链是否Running(09-27/29两次同秒撞车REFUSED)。
+    // 在跑→等落盘再判(至多6分钟)；等到证据即OK，避免与正在跑的链互斥。
+    const dailyRunning = () => {
+      try {
+        const s = cp.execSync(`powershell -NoProfile -Command "(Get-ScheduledTask -TaskName 'MTQ-Daily-Update').State"`, { encoding: "utf8", timeout: 30000 }).trim();
+        return /Running/i.test(s);
+      } catch (e) { return false; }
+    };
+    for (let w = 0; w < 6; w++) {
+      if (!dailyRunning()) break;
+      if (w === 0) console.log("[watchdog] daily Running中，等待落盘再判");
+      cp.execSync("powershell -NoProfile -Command Start-Sleep -Seconds 60", { timeout: 70000 });
+      if (ranToday().ok) break;
+    }
+    if (ranToday().ok) { out.action = "none-waited"; out.result = "OK-ran"; }
+    else {
     if (!args.dry) { const _jit = 5 + Math.floor(Math.random() * 85); cp.execSync("powershell -NoProfile -Command Start-Sleep -Seconds " + _jit, { timeout: 120000 }); } // 看门狗jitter(2026-09-27): 触发前随机0-90s避让，防与每日链同秒互斥；dry-run跳过
     cp.execSync('schtasks /run /tn "MTQ-Daily-Update"', { timeout: 30000 });
     out.action = "triggered";
@@ -55,6 +71,7 @@ if (ev.ok) {
       if (ranToday().ok) { ok = true; break; }
     }
     out.result = ok ? "RECOVERED" : "STILL-MISSING";
+    } // end else: 证据仍缺才走到触发
   } catch (e) {
     out.action = "trigger-failed";
     out.result = "ERROR-" + String(e.message).slice(0, 80);

@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-09-29",
-    "trading_days": 3077,
+    "end": "2026-09-30",
+    "trading_days": 3078,
     "window_note": "12.6yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,9 +16,9 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 2.0041,
-      "cagr": 0.091,
-      "sharpe": 0.464,
+      "ret": 2.015,
+      "cagr": 0.0913,
+      "sharpe": 0.465,
       "mdd": -0.5297,
       "calmar": 0.17,
       "rolling_3y_worst": {
@@ -52,12 +52,12 @@
         "start": "2021-01-25",
         "end": "2024-01-30"
       },
-      "turnover": 12.83
+      "turnover": 12.82
     },
     "vol_target": {
-      "ret": 1.6793,
-      "cagr": 0.0812,
-      "sharpe": 0.538,
+      "ret": 1.689,
+      "cagr": 0.0815,
+      "sharpe": 0.539,
       "mdd": -0.4423,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -65,7 +65,7 @@
         "start": "2021-01-12",
         "end": "2024-01-17"
       },
-      "turnover": 3.14
+      "turnover": 3.13
     },
     "master_R12": {
       "ret": 0.1874,
@@ -82,9 +82,9 @@
       "_map": "右轨三标的等权(压舱石卫星替身)"
     },
     "master_R1": {
-      "ret": 2.3161,
-      "cagr": 0.1041,
-      "sharpe": 0.734,
+      "ret": 2.3605,
+      "cagr": 0.1052,
+      "sharpe": 0.741,
       "mdd": -0.3052,
       "calmar": 0.34,
       "rolling_3y_worst": {
@@ -96,9 +96,9 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.5096,
+      "ret": 0.5094,
       "cagr": 0.0337,
-      "sharpe": 1.392,
+      "sharpe": 1.391,
       "mdd": -0.0509,
       "calmar": 0.66,
       "rolling_3y_worst": {

@@ -1,12 +1,12 @@
 {
-  "date": "2026-09-29",
+  "date": "2026-09-30",
   "policy": "baseline-accept-breach",
   "gate": {
-    "close": 4.416,
+    "close": 4.432,
     "ma200": 4.718,
     "above": false,
     "slope_up": true,
-    "mom20": -0.0574
+    "mom20": -0.0538
   },
   "in_pool": false,
   "positions_n": 0,
@@ -54,7 +54,7 @@
     "gap_gt21": false,
     "stop_gt8": false,
     "trail20_gap12": 0,
-    "trail20_n": 5,
+    "trail20_n": 6,
     "warming": true
   },
   "pipe": {
@@ -62,20 +62,20 @@
     "data_stale_days": 1,
     "stage_failed": [],
     "lag": {
-      "date": "2026-09-29",
+      "date": "2026-09-30",
       "stale_days": 1,
       "tails": {
-        "sh510300_qfq": "2026-09-29",
+        "sh510300_qfq": "2026-09-30",
         "sh510300_raw": "2026-09-30",
         "sh000300_raw": "2026-09-30",
-        "sz159915_qfq": "2026-09-29",
-        "sh511010_qfq": "2026-09-29",
-        "sh518880_qfq": "2026-09-29",
+        "sz159915_qfq": "2026-09-30",
+        "sh511010_qfq": "2026-09-30",
+        "sh518880_qfq": "2026-09-30",
         "sh510500_qfq": "2026-09-30",
         "sh510500_raw": "2026-09-30"
       }
     }
   },
   "note": "前者监控态：只打印不拦截，超12R连续20日或单日超21R才复核。研究用，非投资建议。",
-  "generated_at": "2026-09-30T10:17:49.204Z"
+  "generated_at": "2026-10-01T10:39:20.960Z"
 }

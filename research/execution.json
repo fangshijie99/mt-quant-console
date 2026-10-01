@@ -7,7 +7,7 @@
   "nav": 1000000,
   "r_unit": 10000,
   "r_cap": 8,
-  "atr_etf": 0.0642,
+  "atr_etf": 0.0624,
   "atr_idx": 62.6943,
   "positions": [],
   "portfolio": {
@@ -34,8 +34,8 @@
     "week_limit": -0.06
   },
   "breakers_legacy": {
-    "day_move": -0.0002,
-    "week_move": -0.0417,
+    "day_move": 0.0036,
+    "week_move": -0.0392,
     "losing_streak": 12,
     "day_limit": -0.02,
     "week_limit": -0.06
@@ -728,16 +728,16 @@
   },
   "worst_exec": {
     "symbol": "510300.SH",
-    "current": 4.416,
-    "atr": 0.0642,
+    "current": 4.432,
+    "atr": 0.0624,
     "limit_pct": 0.1,
-    "worst_price": 3.974,
-    "qty_atr": 77900,
-    "qty_limit": 22600,
-    "qty_reco": 22600,
+    "worst_price": 3.989,
+    "qty_atr": 80100,
+    "qty_limit": 22500,
+    "qty_reco": 22500,
     "binding": "limit",
-    "loss_at_worst_atr": 34432,
-    "loss_at_worst_reco": 9989
+    "loss_at_worst_atr": 35484,
+    "loss_at_worst_reco": 9968
   },
   "ticket": [
     {
@@ -749,7 +749,7 @@
     {
       "k": "2",
       "q": "单笔风险算成 Unit 了吗？",
-      "v": "Unit 77,900 份 ≈ 1R（1% 净值）",
+      "v": "Unit 80,100 份 ≈ 1R（1% 净值）",
       "pass": true
     },
     {
@@ -762,7 +762,7 @@
     {
       "k": "4",
       "q": "机械触发命中了吗（突破 20 日高）？",
-      "v": "现价 4.416 · 20日高 4.684",
+      "v": "现价 4.432 · 20日高 4.637",
       "pass": false
     },
     {
@@ -775,7 +775,7 @@
     {
       "k": "6",
       "q": "A股最坏可成交价折算后仓位合规吗？",
-      "v": "跌停 10% 下 1R 限 22,600 份, ATR 手数 77,900 → 取小 22,600",
+      "v": "跌停 10% 下 1R 限 22,500 份, ATR 手数 80,100 → 取小 22,500",
       "pass": true
     }
   ],

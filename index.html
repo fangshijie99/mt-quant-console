@@ -106,7 +106,8 @@
     }
     if (!window.BUNDLE) { document.documentElement.setAttribute("data-bundle", "missing"); /* D2: 禁回落 data.js 假数，缺包由 app.js 契约门红条拒渲染，诊断见 #datasrc */ }
   </script>
-<script src="app.js?v=1.1.0-console"></script>
+<!-- 发版守则：每次改 app.js 必须 bump 下行版本号，否则用户浏览器缓存旧屏，白修。bundle 两行由链上 V-STAMP 自动日切。 -->
+<script src="app.js?v=2026-10-02"></script>
 </body>
 </html>
 

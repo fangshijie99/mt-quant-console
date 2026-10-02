@@ -161,9 +161,35 @@ try {
   });
 } catch (e) { console.log("[build] 压舱石回放/J组合不可用 → position_w/risk_halt 保持空态: " + String(e.message).slice(0, 60)); }
 
+// G-LATCH前置（2026-10-02）：右轨组合净值序列（fills重放，三标的隔离户等权）需先于 STEP8e 存在，
+// 逐日闸与 chain_sample 共用同一 R12 序列（此前逐日闸误用 510300 价格 ATH 回撤，口径断裂：工作区FAIL vs 风险视图PASS）。
+const R12SER = (() => {
+  const cashBySym = {}, heldBySym = {}, eqBySym = {}, pxBySym = {};
+  const RK = { "510300": "sh510300_qfq", "159915": "sz159915_qfq", "510500": "sh510500_qfq", "518880": "sh518880_qfq", "511010": "sh511010_qfq" };
+  for (const sym of ["510300","159915","510500","518880","511010"]) {
+    cashBySym[sym] = 1e6; heldBySym[sym] = { qty: 0 }; eqBySym[sym] = {};
+    pxBySym[sym] = Object.fromEntries(((real[RK[sym]] || real[sym + "_qfq"]) || []).map(r => [r.d, r.c]));
+  }
+  const fillByDate = {};
+  for (const e of fills) { const d0 = e.ts.slice(0,10); (fillByDate[d0] = fillByDate[d0]||[]).push(e); }
+  const allDates = Object.keys(pxBySym["510300"]).sort();
+  for (const d of allDates) {
+    for (const e of (fillByDate[d]||[])) {
+      const s = e.symbol.replace(".SH","").replace(".SZ","");
+      if (e.side === "buy") { cashBySym[s] -= e.qty*e.price + (e.fee||0); heldBySym[s] = { qty: e.qty }; }
+      else { cashBySym[s] += e.qty*e.price - (e.fee||0); heldBySym[s] = { qty: 0 }; }
+    }
+    for (const s of ["510300","159915","510500","518880","511010"])
+      eqBySym[s][d] = cashBySym[s] + heldBySym[s].qty * (pxBySym[s][d] || 0);
+  }
+  const common = allDates.filter(d => eqBySym["510300"][d] != null && eqBySym["159915"][d] != null && eqBySym["510500"][d] != null && d >= "2014-06-03");
+  const nav = common.map(d => +((eqBySym["510300"][d]+eqBySym["159915"][d]+eqBySym["510500"][d])/3/1e6).toFixed(6));
+  const worst = []; { let pk = -Infinity, w = null; for (const v of nav) { if (v > pk) pk = v; const dd = v / pk - 1; w = w == null ? dd : Math.min(w, dd); worst.push(w); } }
+  return { dates: common, nav, worst };
+})();
+const r12idx = new Map(R12SER.dates.map((dd2, ii) => [dd2, ii]));
 // ---- STEP8e：chain / ID（仅对有 views 的日 = 近 90 日）----
 if (dv90) {
-  const cumMax = []; { let m = -Infinity; for (const v of c) { m = Math.max(m, v); cumMax.push(m); } }
   days.forEach((d, di) => {
     const vs = dv90.get(d.date);
     if (!vs) return;
@@ -183,9 +209,10 @@ if (dv90) {
     });
     const nz = speeches.filter(s => s.stance !== "flat");
     const nL = nz.filter(s => s.stance === "long").length, nS = nz.length - nL;
-    // 逐日风控闸（与 chain_sample 同口径：回撤闸 / 波动闸），数据来自 510300 序列
+    // 逐日风控闸（与 chain_sample 同口径：R12净值latch回撤 / 波动闸；latch口径=截至当日历史最深）
     const ki = 220 + di;
-    const dd = ki < c.length && cumMax[ki] ? c[ki] / cumMax[ki] - 1 : null;
+    const r12i = r12idx.get(d.date);
+    const dd = r12i == null ? null : R12SER.worst[r12i];
     const v20 = vol20[ki];
     let vpct = null;
     if (v20 != null) { const w0 = Math.max(0, ki - 243); const arr = vol20.slice(w0, ki + 1).filter(x => x != null); vpct = arr.length ? arr.filter(x => x <= v20).length / arr.length : null; }
@@ -293,28 +320,9 @@ const curves = {
   }
   curves.vol_target = { dates: k.map(r => r.d).slice(261), nav: eq };
 }
-// 右轨组合 (from fills: per-symbol equity 等权)
-{ const cashBySym = {}, heldBySym = {}, eqBySym = {}, pxBySym = {};
-  const RK = { "510300": "sh510300_qfq", "159915": "sz159915_qfq", "510500": "sh510500_qfq", "518880": "sh518880_qfq", "511010": "sh511010_qfq" };
-  for (const sym of ["510300","159915","510500","518880","511010"]) {
-    cashBySym[sym] = 1e6; heldBySym[sym] = { qty: 0 }; eqBySym[sym] = {};
-    pxBySym[sym] = Object.fromEntries(((real[RK[sym]] || real[sym + "_qfq"]) || []).map(r => [r.d, r.c]));
-  }
-  const fillByDate = {};
-  for (const e of fills) { const d0 = e.ts.slice(0,10); (fillByDate[d0] = fillByDate[d0]||[]).push(e); }
-  const allDates = Object.keys(pxBySym["510300"]).sort();
-  for (const d of allDates) {
-    for (const e of (fillByDate[d]||[])) {
-      const s = e.symbol.replace(".SH","").replace(".SZ","");
-      if (e.side === "buy") { cashBySym[s] -= e.qty*e.price + (e.fee||0); heldBySym[s] = { qty: e.qty }; }
-      else { cashBySym[s] += e.qty*e.price - (e.fee||0); heldBySym[s] = { qty: 0 }; }
-    }
-    for (const s of ["510300","159915","510500","518880","511010"])
-      eqBySym[s][d] = cashBySym[s] + heldBySym[s].qty * (pxBySym[s][d] || 0);
-  }
-  const common = allDates.filter(d => eqBySym["510300"][d] != null && eqBySym["159915"][d] != null && eqBySym["510500"][d] != null && d >= "2014-06-03");
-  curves.master_R12 = { dates: common, nav: common.map(d => +((eqBySym["510300"][d]+eqBySym["159915"][d]+eqBySym["510500"][d])/3/1e6).toFixed(6)) };
-  const GOLD = real["sh518880_qfq"], BOND = real["sh511010_qfq"];
+// 右轨组合 (from fills: per-symbol equity 等权) —— 序列复用上游 R12SER（与逐日闸同一源，防口径再断裂）
+curves.master_R12 = { dates: R12SER.dates, nav: R12SER.nav };
+{ const GOLD = real["sh518880_qfq"], BOND = real["sh511010_qfq"];
   const bhFrom = (rows) => { const cc = rows.map(r => r.c), dd = rows.map(r => r.d); return { dates: dd.slice(260), nav: cc.slice(260).map(v => +(v / cc[260]).toFixed(6)) }; };
   curves.master_R1 = bhFrom(GOLD); curves.master_R72 = bhFrom(BOND);   // B&H对照（与perf表同算法 slice(260)归一，toAxis垫轴）
   // U-3: ma_cross(10/30 金叉) + momentum20(动量>0) 真回测

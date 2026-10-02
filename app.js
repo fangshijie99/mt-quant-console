@@ -556,11 +556,11 @@
          bd.appendChild(row);
        });
      }
-     root.appendChild(bd);
-     return root;
-   }
+      root.appendChild(bd);
+      return { root };
+    }
 
-   /* ---- WORKSPACE · 行情 + 决策一体（可切换决策日 / 市场状态游标） ---- */
+    /* ---- WORKSPACE · 行情 + 决策一体（可切换决策日 / 市场状态游标） ---- */
    let wsApi = null;   // keyboard hooks into the live workspace instance
 
   RENDER.workspace = function (body, meta) {

@@ -34,7 +34,7 @@ function stats(eq, dates) {
   const rets = [];
   for (let i = 1; i < eq.length; i++) rets.push(eq[i]/eq[i-1]-1);
   const mean = rets.reduce((a,b)=>a+b,0)/rets.length;
-  const sd = Math.sqrt(rets.reduce((a,b)=>a+(b-mean)*(b-mean),0)/rets.length);
+  const sd = rets.length > 1 ? Math.sqrt(rets.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(rets.length - 1)) : 0; // S-STD(2026-10-02): 与bt/pf/report统一为样本标准差（原总体口径，差约0.02%）
   const years = (new Date(dates[dates.length-1]) - new Date(dates[0])) / (365.25*86400000);
   const total = eq[eq.length-1]/eq[0]-1;
   // N-1: 滚动3年最差 (窗口732交易日约3年, 样本不足取半)
@@ -48,7 +48,7 @@ function stats(eq, dates) {
   }
   return { ret: +total.toFixed(4), cagr: +(Math.pow(1+total, 1/years) - 1).toFixed(4),
            sharpe: +(mean/sd*Math.sqrt(TRADING_DAYS_YR)).toFixed(3), mdd: +mdd.toFixed(4),
-           calmar: +(((Math.pow(1+total,1/years))-1)/Math.abs(mdd||0.01)).toFixed(2),
+           calmar: +(((Math.pow(1+total,1/years))-1)/Math.abs(mdd||0.01)).toFixed(2), // 0.01兜底仅零回撤边（现行策略MDD全>5%，未触发）
            rolling_3y_worst: roll3y };
 }
 

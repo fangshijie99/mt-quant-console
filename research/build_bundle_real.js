@@ -360,7 +360,7 @@ const B6 = (() => {
   return { cur_dd: ddWorst == null ? null : +(ddWorst * 100).toFixed(1), vol_ann: curVol == null ? null : +curVol.toFixed(4), vol_pctile: rank == null ? null : +rank.toFixed(2) };
 })();
 const chain_sample_real = {
-  _prov: { gates: "real:nav+klines", note: "2/3闸真值（回撤/波动），流动性闸待实盘参与率" },
+  _prov: { gates: "real:nav+klines", note: "2/3闸真值（回撤/波动），流动性闸待实盘参与率；chain_sample之名沿自旧议会采样，现为risk_gates真值" },
   risk_gates: [].concat(
     B6.cur_dd == null ? [] : [{ name: "回撤闸", pass: B6.cur_dd > -15, detail: "dd_worst(历史最大, latch)=" + B6.cur_dd + "% · 阈值 -15% · 非今日回撤" }],
     B6.vol_pctile == null ? [] : [{ name: "波动闸", pass: B6.vol_pctile < 0.90, detail: "vol20_ann=" + B6.vol_ann + " · 年内分位" + (B6.vol_pctile * 100).toFixed(0) + "% · 阈值90%" }],
@@ -444,6 +444,16 @@ const daysSlim = bundle.days.map(d => { const o = {}; for (const [k, v] of Objec
 const daysStr = "window.BUNDLE_DAYS = " + JSON.stringify(daysSlim) + ";";
 if (/\?{3,}/.test(daysStr)) throw new Error("bundle_days含连续?乱码，拒绝落盘");
 fs.writeFileSync(path.join(ROOT, "bundle_days.js"), daysStr);
+// V-STAMP(2026-10-02): 杀 document.write + Date.now 缓存杀手 —— bundle 版本戳按北京日期日切，
+// 同日内二次加载走缓存，跨日重建自动刷新。index.html 两处 ?v=YYYY-MM-DD 由本构建重写。
+try {
+  const _bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const _ix = path.join(ROOT, "index.html");
+  const _ht = fs.readFileSync(_ix, "utf8")
+    .replace(/bundle_real\.js\?v=\d{4}-\d{2}-\d{2}/, "bundle_real.js?v=" + _bj)
+    .replace(/bundle_days\.js\?v=\d{4}-\d{2}-\d{2}/, "bundle_days.js?v=" + _bj);
+  fs.writeFileSync(_ix, _ht);
+} catch (e) { console.log("[build_bundle_real] index.html 版本戳未更新: " + String(e.message).slice(0, 60)); }
 console.log("[build_bundle_real] days=" + days.length + " ledger=" + ledger.length + " curves=" + Object.keys(curves).length);
 console.log("[build_bundle_real] mock 降级字段: " + meta.mock_fields.join(","));
 const coreKB = Math.round(fs.statSync(path.join(ROOT, "bundle_real.js")).size/1024);

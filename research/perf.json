@@ -84,7 +84,7 @@
     "master_R1": {
       "ret": 2.3605,
       "cagr": 0.1052,
-      "sharpe": 0.741,
+      "sharpe": 0.74,
       "mdd": -0.3052,
       "calmar": 0.34,
       "rolling_3y_worst": {

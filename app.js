@@ -511,11 +511,57 @@
     apply();
   }
 
-  /* ================= Renderers ================= */
-  const RENDER = {};
+   /* ================= Renderers ================= */
+   const RENDER = {};
 
-  /* ---- WORKSPACE · 行情 + 决策一体（可切换决策日 / 市场状态游标） ---- */
-  let wsApi = null;   // keyboard hooks into the live workspace instance
+   /* ---- 大跌日UI预警 (R9-A12) ----
+      从 B.states 提取 crisis + bear 日期，
+      渲染可点击预警条：点击跳转到对应决策日。 */
+   function renderCrashAlert(body, dayList, dayByDate, dateIdx, todayDate, setFocus) {
+     const states = B.states || {};
+     const sDates = states.dates || [];
+     const sStates = states.states || [];
+     // 收集最近 60 日内的 crisis + bear 日期
+     const alertDates = [];
+     const cutoff = Math.max(0, sDates.length - 60);
+     for (let i = cutoff; i < sDates.length; i++) {
+       const s = sStates[i];
+       if (s === 'crisis' || s === 'bear') alertDates.push({ date: sDates[i], state: s });
+     }
+     // 去重（dayList 中的 bear/crisis 日期可能已存在于 states 中）
+     const seen = new Set();
+     const unique = [];
+     alertDates.forEach(d => { if (!seen.has(d.date)) { seen.add(d.date); unique.push(d); } });
+     // 取最近 30 个
+     const recent = unique.slice(-30);
+     const root = el("section", { class: "panel crash-alert" });
+     const hd = el("div", { class: "p-hd" });
+     hd.appendChild(el("h3", {}, "大跌预警"));
+     if (recent.length) hd.appendChild(el("span", { class: "meta" }, recent.length + " 个预警日（近60日）"));
+     root.appendChild(hd);
+      const bd = el("div", { class: "p-bd crash-bd" });
+      bd.appendChild(el("div", { class: "muted" }, "历史分布回放 · 非预测 · 空仓日仅作市场记录"));
+      if (!recent.length) {
+       bd.appendChild(el("div", { class: "empty" }, "近60日无大跌预警"));
+     } else {
+       recent.forEach(d => {
+         const day = dayByDate[d.date] || {};
+         const isCrisis = d.state === 'crisis';
+         const row = el("div", { class: "crash-row " + (isCrisis ? "crisis" : "bear"), title: d.date + " · " + (STATE_CN[d.state] || d.state) });
+         row.appendChild(el("span", { class: "crash-date mono" }, d.date.slice(5)));
+         row.appendChild(el("span", { class: "chip " + (isCrisis ? "crisis" : "bear") }, STATE_CN[d.state] || d.state));
+         if (day.consensus != null) row.appendChild(el("span", { class: "crash-cons" }, "共识 " + (+day.consensus).toFixed(3)));
+         if (day.position_w != null) row.appendChild(el("span", { class: "crash-pos" }, ((+day.position_w) * 100).toFixed(0) + "%"));
+         row.onclick = () => { if (dateIdx[d.date] != null) setFocus(dateIdx[d.date]); };
+         bd.appendChild(row);
+       });
+     }
+     root.appendChild(bd);
+     return root;
+   }
+
+   /* ---- WORKSPACE · 行情 + 决策一体（可切换决策日 / 市场状态游标） ---- */
+   let wsApi = null;   // keyboard hooks into the live workspace instance
 
   RENDER.workspace = function (body, meta) {
     const dates = (B.curves?.master_R12?.dates) || [];
@@ -607,6 +653,10 @@
     cbd.appendChild(ddWrap);
     cbd.appendChild(posWrap);
     body.appendChild(chartPanel.root);
+
+    // ---- 大跌日UI预警 (R9-A12) ----
+    const crisisPanel = renderCrashAlert(body, dayList, dayByDate, dateIdx, todayDate, setFocus);
+    body.appendChild(crisisPanel.root);
 
     const _ledgerTotal = (B.ledger || []).length;
       const markers = (B.ledger || []).filter(r => r.status === "filled" && dateIdx[r.date] != null)
@@ -920,7 +970,7 @@
       accent: "up", valueCls: perf.ret >= 0 ? "up" : "down", delta: "CAGR " + fmtPct(perf.cagr, 1), deltaCls: perf.cagr >= 0 ? "up" : "down" }));
     grid.appendChild(kpi("超额 vs 买入持有", fmtPct(alpha, 1), {
       accent: alpha >= 0 ? "up" : "down", valueCls: alpha >= 0 ? "up" : "down", foot: "基准 " + fmtPct(bh.ret, 1) }));
-    grid.appendChild(kpi("Sharpe", fmtNum(perf.sharpe, 2), { accent: "violet", foot: "最大回撤 " + fmtPct(perf.mdd, 1) }));
+    grid.appendChild(kpi("Sharpe（年化）", fmtNum(perf.sharpe, 2), { accent: "violet", foot: "最大回撤 " + fmtPct(perf.mdd, 1) }));
     grid.appendChild(kpi("Calmar", fmtNum(perf.calmar, 2), { accent: "info", foot: "换手 " + fmtNum(perf.turnover, 2) + "×" }));
     s1.appendChild(grid);
 
@@ -2322,6 +2372,8 @@
         claim: "三道风险闸会实际拦仓", actual: "触发率 " + pctOf(h.risk_events?.detail) + " · " + (h.drawdown?.detail || "") },
       { level: "warn", field: "perf / data.js",
         claim: "绩效数字 = 实盘业绩", actual: "否，非实盘；当前为真实腾讯K线回测。执行台 ATR / sizing 为真实行情指标 + 引擎回放台账（execution._prov 实测），非 seeded mock" },
+      { level: "proxy", field: "costs",
+        claim: "税费全计", actual: "佣金万0.5+滑点5bp+现金1%已计；ETF无印花税；个人资本利得税现行无，政策变则重算" },
       { level: "gap", field: "scoreboard",
         claim: "每位大师有独立 Sharpe", actual: "契约只有 n / 命中率 / 均置信，无单大师 Sharpe（可信度用命中率）" },
       { level: "gap", field: "ledger / meta",

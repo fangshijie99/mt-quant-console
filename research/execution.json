@@ -18,6 +18,7 @@
     "exposure_pct": 0
   },
   "breakers": {
+    "universe": "J组合shared-1M(与execution单标的重放视图不同口径，见N4)",
     "day_move": 0,
     "week_move": 0.0002,
     "losing_streak": 3,
@@ -26,6 +27,7 @@
     "week_limit": -0.06
   },
   "breakers_J": {
+    "universe": "J组合shared-1M(与execution单标的重放视图不同口径，见N4)",
     "day_move": 0,
     "week_move": 0.0002,
     "losing_streak": 3,

@@ -222,6 +222,7 @@ const _j = require("./pf.js").pf(["510300", "159915", "518880"],
 const _je = _j.eq;
 const _jstreak = (() => { let r = 0, m = 0; for (const t of _j.trades) { if (t.r <= 0) { r++; m = Math.max(m, r); } else r = 0; } let c = 0; for (let i = _j.trades.length - 1; i >= 0; i--) { if (_j.trades[i].r <= 0) c++; else break; } return { cur: c, max: m }; })();
 const breakers_J = {
+  universe: "J组合shared-1M(与execution单标的重放视图不同口径，见N4)",
   day_move: +(_je[_je.length - 1].v / _je[_je.length - 2].v - 1).toFixed(4),
   week_move: +(_je[_je.length - 1].v / _je[_je.length - 6].v - 1).toFixed(4),
   losing_streak: _jstreak.cur, max_streak: _jstreak.max,

@@ -1,6 +1,6 @@
 // M1-W5.2-5.4 + W6: 组装真 BUNDLE (bundle_real.js) — 契约兼容 + 诚实空态
 // 真数据源: real.json (行情) + perf.json (真绩效) + execution.json (真执行台) + fills_backfill.jsonl (真台账)
-// mock 降级数据: calib/gain/ablation/scoreboard/masters/chain_sample (水印字段 _mock: true)
+// mock 降级数据: calib/gain/ablation/scoreboard/masters (水印字段 _mock: true；chain_sample 为真值 risk_gates，不在此列）
 // 用法: node research/build_bundle_real.js → bundle_real.js
 const fs = require("fs"), path = require("path");
 if (require.main === module) { // N3仓内替代(2026-09-27): 上游guard跳过日下游不重建(任务切换被拒0x80070005，目标等价)
@@ -62,7 +62,7 @@ const placeholders = {
   calib: { _mock: true, buckets: [], note: "校准面板生产者未实现（非议会问题）" },
   gain: { _mock: true, curve: [], note: "轮数网格生产者未实现（非议会问题）" },
   ablation: { _mock: true, rows: [], note: "消融面板生产者未实现（非议会问题）" },
-  scoreboard: [], masters: [], chain_sample: {},
+  scoreboard: [], masters: [],
 };
 // M2首票精简版：masters只进元数据（id/名/家族/槽位），战绩仍空，等议会 votes
 const mastersReal = (() => {
@@ -136,28 +136,30 @@ if (CV && dvAll) {
 // ---- STEP8d：逐日可诚实派生字段（真实来源，非编造）----
 //   position_w  ← 压舱石影子回放逐日持仓权重（yacangshi_backtest.series，真实策略仓位）
 //   risk_halt   ← exec_policy kill_switch（跌停口径单日>21R 或连续 20 日>12R）
-//   N15注记（2026-09-24，实测）：阈值按组合级跌停口径标定；此处喂的是压舱石单标的序列
-//   （3074天gapR峰值7.61R、零超12R天）→ risk_halt恒false，结构性哑火，UI恒显示"通过"。
-//   同阈值在J组合序列上8天真实触发（峰值20.66R、119天超12R）→ 阈值有效，不调。
-//   结论：此灯仅组合级有意义；要让它在单标的侧点亮，需另喂组合序列（未做，不属本注记范围）。
+//   N15注记（2026-09-24，实测）：阈值按组合级跌停口径标定；单标的序列 3074 天 gapR 峰值 7.61R、
+//   零超12R天 → 若喂单标的，risk_halt 恒 false（结构性哑火）。
+//   N15b修正（2026-10-02）：risk_halt 改喂J组合 shared-1M 序列（pf.js eq.gapR，同 R 单位，阈值不动），
+//   灯在组合侧真实可点亮；position_w 仍用压舱石单标的（持仓权重本就是单标的口径）。
 //   decision_id / session_id / rounds / rounds_used / roster / consensus_track / chain
 //   ⚠ chain.phases 一律不给 dur —— 规则投票没有「相位耗时」，不编。
 try {
   const YB = require("./yacangshi_backtest.js");
   const ser = YB.series || [];
   const byDate = new Map(ser.map(s => [s.d, s]));
+  const PJ = require("./pf.js").pf(["510300", "159915", "518880"],
+    { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: COSTS.FEE, slip: COSTS.SLIP, cashRate: 0.01, start: "2014-06-03" });
   const haltByDate = new Map(); const win = [];
-  for (const s of ser) {
-    win.push(s.gapR > 12); if (win.length > 20) win.shift();
-    haltByDate.set(s.d, (s.gapR > 21) || (win.length === 20 && win.every(Boolean)));
+  for (const e of (PJ.eq || [])) {
+    const g = +e.gapR || 0;
+    win.push(g > 12); if (win.length > 20) win.shift();
+    haltByDate.set(e.d, (g > 21) || (win.length === 20 && win.every(Boolean)));
   }
   days.forEach(d => {
     const s = byDate.get(d.date);
-    if (!s) return;
-    d.position_w = s.w;
-    d.risk_halt = haltByDate.get(d.date) === true;
+    if (s) d.position_w = s.w;
+    if (haltByDate.has(d.date)) d.risk_halt = haltByDate.get(d.date) === true;
   });
-} catch (e) { console.log("[build] 压舱石回放不可用 → position_w/risk_halt 保持空态: " + String(e.message).slice(0, 60)); }
+} catch (e) { console.log("[build] 压舱石回放/J组合不可用 → position_w/risk_halt 保持空态: " + String(e.message).slice(0, 60)); }
 
 // ---- STEP8e：chain / ID（仅对有 views 的日 = 近 90 日）----
 if (dv90) {
@@ -409,7 +411,7 @@ const daysFieldCoverage = (() => {
 const meta = {
   window: perf.window, generated_at: new Date().toISOString(),
   protocol_version: "1.1.0-console", data_source: "tx_fqkline_qfq",
-  mock_fields: ["calib", "gain", "ablation", "chain_sample", "state_acceptance"],
+  mock_fields: ["calib", "gain", "ablation", "state_acceptance"],
   days_total: days.length,
   days_fields: daysFieldCoverage,                 // { 字段名: 覆盖天数 }
   paper_day_fields: Object.keys(paper_day).sort(),

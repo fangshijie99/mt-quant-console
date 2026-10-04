@@ -537,10 +537,10 @@
      const root = el("section", { class: "panel crash-alert" });
      const hd = el("div", { class: "p-hd" });
      hd.appendChild(el("h3", {}, "大跌预警"));
-     if (recent.length) hd.appendChild(el("span", { class: "meta" }, recent.length + " 个预警日（近60日）"));
-     root.appendChild(hd);
+      if (recent.length) hd.appendChild(el("span", { class: "meta" }, recent.length + " 个预警日（近60日）"));
+      hd.appendChild(el("span", { class: "meta" }, "历史分布回放 · 非预测"));
+      root.appendChild(hd);
       const bd = el("div", { class: "p-bd crash-bd" });
-      bd.appendChild(el("div", { class: "muted" }, "历史分布回放 · 非预测 · 空仓日仅作市场记录"));
       if (!recent.length) {
        bd.appendChild(el("div", { class: "empty" }, "近60日无大跌预警"));
      } else {

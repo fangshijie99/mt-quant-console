@@ -1166,7 +1166,7 @@
           flatCol = cssColor("var(--flat)");
     const stanceTxt = st => STANCE_CN[st] || st;
 
-    const s1 = section(sec, "多空天平", "每位大师一行、共用一条中轴 · 条向本方延伸(多→右 · 空→左)，长度∝置信度(同一尺度可直接比较) · 颜色=立场 · 名字后小字=历史命中率 · ⚖ 合力行=净共识(净条短于成员条即分歧)");
+    const s1 = section(sec, "多空天平", "每位大师一行、共用一条中轴 · 条向本方延伸(多→右 · 空→左)，长度∝置信度(同一尺度可直接比较) · 颜色=立场 · 名字后小字=历史命中率 · ⚖ 合力行=净共识(净条短于成员条即分歧) · dalio/bogle/steenbarger 全样本恒flat=常驻弃权（规则所致，非缺席）");
     const bar = el("div", { class: "toolbar" });
     bar.appendChild(el("label", {}, "决策日"));
     const sel = el("select", { id: "council-day" });
@@ -2374,6 +2374,8 @@
         claim: "绩效数字 = 实盘业绩", actual: "否，非实盘；当前为真实腾讯K线回测。执行台 ATR / sizing 为真实行情指标 + 引擎回放台账（execution._prov 实测），非 seeded mock" },
       { level: "proxy", field: "costs",
         claim: "税费全计", actual: "佣金万0.5+滑点5bp+现金1%已计；ETF无印花税；个人资本利得税现行无，政策变则重算" },
+      { level: "proxy", field: "costs.impact",
+        claim: "冲击成本已计", actual: "未建模；511010 backfill单笔约4千股≈11%日量，恒5bp滑点低估，实盘若碰只做小" },
       { level: "gap", field: "scoreboard",
         claim: "每位大师有独立 Sharpe", actual: "契约只有 n / 命中率 / 均置信，无单大师 Sharpe（可信度用命中率）" },
       { level: "gap", field: "ledger / meta",

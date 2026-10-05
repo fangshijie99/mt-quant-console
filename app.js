@@ -686,6 +686,42 @@
       body.appendChild(root);
     })();
 
+    // ---- 建议v2 (SIM投研解读器: 信号解读/归因/风险翻译/情景推演; 全取bundle真数, 找不到源就"—";
+    //   禁品种选择与买卖时机指令, 禁"必涨稳赚"类表述) ----
+    (function renderAdvice2() {
+      const pd = B.paper_day || {}, ex = B.execution || {}, pf = B.perf || {};
+      const R12 = (pf.strategies || {}).master_R12 || {}, ATT = R12.attribution || {};
+      const today = dayByDate[todayDate] || {}, pos = ex.positions || [];
+      const root = el("section", { class: "panel advice" });
+      const hd = el("div", { class: "p-hd" });
+      hd.appendChild(el("h3", {}, "操作建议"));
+      hd.appendChild(el("span", { class: "meta" }, "SIM · 投研解读 · 非投资建议"));
+      root.appendChild(hd);
+      const bd = el("div", { class: "p-bd" });
+      bd.appendChild(field("信号解读",
+        (pd.gate ? ("MA200" + (pd.gate.above ? "上" : "下")) : "—") + " · " + (pd.in_pool ? "在池" : "池外") +
+        " · " + (pd.action || "—") + " · 挂单" + ((pd.orders || []).length) + "笔"));
+      bd.appendChild(field("归因",
+        "R12 CAGR" + fmtPct(R12.cagr, 1) + " · beta" + fmtNum(ATT.beta, 2) +
+        " · alpha" + fmtPct(ATT.alpha_cagr, 1) + " · R²" + fmtNum(ATT.r2, 2)));
+      bd.appendChild(field("风险翻译",
+        (R12.mdd == null ? "回撤—" : ("MDD" + fmtPct(R12.mdd, 1) + "→每100万最多亏" + Math.round(-R12.mdd * 100) + "万")) +
+        " · 熔断" + (today.risk_halt ? "HALT" : "通过")));
+      if (pos.length) {
+        const sc = pos.map(p => {
+          const px = +p.current || +p.entry || 0, q = +p.qty || 0;
+          if (!px || !q) return (p.symbol || "—") + " 价格缺失不推演";
+          const y = Math.round(q * px * 0.02);
+          return (p.symbol || "—") + " ±2%→" + (y >= 0 ? "+" : "−") + "¥" + Math.abs(y).toLocaleString();
+        }).join(" / ");
+        bd.appendChild(field("情景推演", sc + "（确定性数学，非预测）"));
+      } else {
+        bd.appendChild(field("情景推演", "空仓无推演标的；下次入池条件：收盘站上MA200且斜率向上"));
+      }
+      root.appendChild(bd);
+      body.appendChild(root);
+    })();
+
     const _ledgerTotal = (B.ledger || []).length;
       const markers = (B.ledger || []).filter(r => r.status === "filled" && dateIdx[r.date] != null)
       .map(r => ({ i: dateIdx[r.date], dir: r.side === "BUY" ? "buy" : "sell", date: r.date,
@@ -2418,7 +2454,7 @@
       { level: "proxy", field: "costs",
         claim: "税费全计", actual: "佣金万0.5+滑点5bp+现金1%已计；ETF无印花税；个人资本利得税现行无，政策变则重算" },
       { level: "proxy", field: "costs.impact",
-        claim: "冲击成本已计", actual: "未建模；511010 backfill单笔约4千股≈11%日量，恒5bp滑点低估，实盘若碰只做小" },
+        claim: "冲击成本已计", actual: "未建模；实测：511010价差中位1.4bp（5bp够用），但单笔4千股≈11%日量平方根冲击约6~7bp、低估1~2bp/笔；权益压力日价差15bp+（vol分位>90%影子切15bp，引擎仍恒5bp）" },
       { level: "gap", field: "scoreboard",
         claim: "每位大师有独立 Sharpe", actual: "契约只有 n / 命中率 / 均置信，无单大师 Sharpe（可信度用命中率）" },
       { level: "gap", field: "ledger / meta",

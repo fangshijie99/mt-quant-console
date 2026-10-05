@@ -180,6 +180,22 @@ async function fetchKline(code, fq, start) {
     console.log("  [paper-Jbase] " + cp4.execSync("node research/paper_track_J.js --cfg research/paper_cfg_Jbase.json", { cwd: ROOT }).toString().trim().split("\n").pop());
     stage("paper", true);
   } catch (e) { console.log("  [paper] skip: " + String(e.message).slice(0, 80)); stage("paper", false, { err: String(e.message).slice(0, 80) }); }
+  // S1-INTENT(2026-10-06): 意图影子只打印不下单 —— 三纸面fills→影子单+对账, 落盘output/intent_shadow_<strat>.jsonl备查;
+  // ARM恒DISARMED(只读IBKR_LIVE_ARMED, 不设; 即便ARM本阶段仍不传--live, 零发送); 对账不等即stage false。
+  try {
+    const cpI = require("child_process");
+    const arm = process.env.IBKR_LIVE_ARMED === "1" ? "ARMED" : "DISARMED";
+    const summ = [];
+    for (const st of ["paper_J", "paper_Jbase", "paper_righttrack"]) {
+      const out = cpI.execSync("node research/broker_adapter.js --strategy " + st + " --out output/intent_shadow_" + st + ".jsonl", { cwd: ROOT }).toString().trim();
+      const m = out.match(/fills=(\d+) orders=(\d+) skipped=(\d+) reconcile=(\d+)\/(\d+)/);
+      console.log("  [intent-" + st + "] " + (m ? m[0] : out.split("\n").pop()));
+      summ.push({ strategy: st, fills: m ? +m[1] : null, orders: m ? +m[2] : null, skipped: m ? +m[3] : null, rec: m ? m[4] + "/" + m[5] : null });
+    }
+    const ok = summ.every(s => s.rec != null && s.rec.split("/")[0] === s.rec.split("/")[1]);
+    stage("intent", ok, { arm, strategies: summ });
+    if (arm !== "DISARMED") console.log("  [intent] WARN: ARM非DISARMED(" + arm + "), 本阶段仍只打印不下单");
+  } catch (e) { console.log("  [intent] skip: " + String(e.message).slice(0, 80)); stage("intent", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp3 = require("child_process");
     console.log("  [council] " + cp3.execSync("node research/council_vote.js && node research/council_score.js", { cwd: ROOT }).toString().trim().split("\n").pop());

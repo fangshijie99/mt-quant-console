@@ -218,7 +218,8 @@ let day_move = 0, week_move = 0;
 // N4 统一口径(2026-09-24): 熔断灯改J组合shared-1M净值单宇宙(旧三灯三宇宙见STRATEGY:308)。
 // J日/周=eq净值环比, J连亏=trades R当前连败(尾部往前数, max另存max_streak仅参照)。旧值保留breakers_legacy并行一期, 键零删除。
 const _j = require("./pf.js").pf(["510300", "159915", "518880"],
-  { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: FEE, slip: SLIP, cashRate: 0.01, start: "2014-06-03", parkBond: { sym: "511010", partRate: 0.05, volWin: 20 } });
+  { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: FEE, slip: SLIP, cashRate: 0.01, start: "2014-06-03", parkBond: { sym: "511010", partRate: 0.05, volWin: 20 },
+    corrGate: { pairs: [["510300", "159915"], ["510300", "510500"], ["159915", "510500"]], wins: [120], tiers: [{ corr: 0.90, mult: 0.5 }, { corr: 0.95, mult: 0.25 }], recoverDays: 20, hysteresis: 0.05 } }); // P-4生产启用(2026-10-06, 用户选A): 相关极端时缩新开仓; 纸面盘默认保持null(ledger ID含qty, 见P1-2冻结)
 const _je = _j.eq;
 const _jstreak = (() => { let r = 0, m = 0; for (const t of _j.trades) { if (t.r <= 0) { r++; m = Math.max(m, r); } else r = 0; } let c = 0; for (let i = _j.trades.length - 1; i >= 0; i--) { if (_j.trades[i].r <= 0) c++; else break; } return { cur: c, max: m }; })();
 const breakers_J = {
@@ -235,13 +236,16 @@ const breakers = breakers_J; // N4切换: breakers键改J源, 旧值见breakers_
 // max_streak保留仅作历史参照, 不参与任何判定。口径=J组合shared-1M trades R连败。
 // 消费者: build_bundle 压 paperOrders + app 熔断区状态位。
 const paper_mode = { active: breakers_J.losing_streak >= 5, streak: breakers_J.losing_streak, threshold: 5, max_streak: breakers_J.max_streak, universe: "J组合shared-1M(2026-09-24起, 原pooled回填166笔)" };
+// P-4观测位(2026-10-06): J末日corrMax120+tier, 随bundle进屏备查(动作已在引擎内)。
+const _jlast = _je[_je.length - 1];
+const corr_state = { max120: _jlast.corrMax == null ? null : +_jlast.corrMax.toFixed(4), tier: _jlast.corrTier || 0, tiers: "0.90x0.5/0.95x0.25", note: "P-4生产启用2026-10-06" };
 
 const execution = {
   _prov: { atr: "real:wilder20:" + "tx_fqkline", sizing: "engine:yacangshi-backfill", note: "执行台字段来自 12.3 年回测事件流重放 + 真实行情指标, 非实盘回传" },
   nav: NAV, r_unit: R_UNIT, r_cap: R_CAP, atr_etf: +wAtr.toFixed(4),
   atr_idx: +(wilderATR(real.sh000300_raw || real.sh510300_raw, 22).slice(-1)[0] || 0).toFixed(4),
   positions, portfolio: { open_R_total, gapR_total, stopR_total, at_risk_pct: +(open_R_total / R_CAP).toFixed(3), exposure_pct },
-  breakers, breakers_J, breakers_legacy, paper_mode, r_ledger, worst_exec, ticket,
+  breakers, breakers_J, breakers_legacy, paper_mode, corr: corr_state, r_ledger, worst_exec, ticket,
   t1_violations: t1v, // M4: T+1当日卖出拦截数(期望0; >0说明引擎产出T+1非法序列)
   ticket_prov: { "3": "engine-construct（引擎只产右仓+价格止损 → 结构恒真，非独立闸门）", "5": "policy-default（议会未上线、无实测乘数；可诚实判定者仅 取值∈{0.5,1.0}）" },
   buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,

@@ -49,6 +49,12 @@
     "max_streak": 7,
     "universe": "J组合shared-1M(2026-09-24起, 原pooled回填166笔)"
   },
+  "corr": {
+    "max120": 0.9191,
+    "tier": 1,
+    "tiers": "0.90x0.5/0.95x0.25",
+    "note": "P-4生产启用2026-10-06"
+  },
   "r_ledger": {
     "trades": 166,
     "r_series": [
@@ -795,6 +801,6 @@
   "account_model": "isolated_1M_per_symbol",
   "park": {
     "date": "2026-09-30",
-    "notional": 1831863
+    "notional": 1620315
   }
 }

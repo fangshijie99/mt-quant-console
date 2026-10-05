@@ -140,6 +140,7 @@ if (CV && dvAll) {
 //   零超12R天 → 若喂单标的，risk_halt 恒 false（结构性哑火）。
 //   N15b修正（2026-10-02）：risk_halt 改喂J组合 shared-1M 序列（pf.js eq.gapR，同 R 单位，阈值不动），
 //   灯在组合侧真实可点亮；position_w 仍用压舱石单标的（持仓权重本就是单标的口径）。
+//   P-4备注（2026-10-06）：此处pf调用保持corrGate缺省（实际历史口径）；熔断/纸面看的才是corrGate生产口径，两灯各看各的账，不混读。
 //   decision_id / session_id / rounds / rounds_used / roster / consensus_track / chain
 //   ⚠ chain.phases 一律不给 dur —— 规则投票没有「相位耗时」，不编。
 try {

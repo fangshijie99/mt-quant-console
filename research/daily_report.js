@@ -40,6 +40,8 @@ const _tails = {}; for (const kk in real) { const a = real[kk]; if (a && a.lengt
 const _stageBad = (stagesInfo && stagesInfo.stages ? stagesInfo.stages : []).filter(s => !s.ok).map(s => s.stage);
 const _prevDone = !!(stagesInfo && stagesInfo.chain_done);
 const pipe = { pipeline_missing: !_prevDone, data_stale_days: _staleDays, stage_failed: _stageBad, lag: { date: last.d, stale_days: _staleDays, tails: _tails } };
+// P-4观测位(2026-10-06): J末日corr读execution.corr(生产闸同源), 只打印不判定。
+const corrObs = (exe.corr && exe.corr.max120 != null) ? { max120: exe.corr.max120, tier: exe.corr.tier || 0 } : { max120: null, tier: null };
 const report = {
   date: last.d, policy: policy.mode || "unknown",
   gate, in_pool: inPool,
@@ -47,7 +49,7 @@ const report = {
   ticket_go: ticket.go, ticket: ticket.ticket.map(t => ({ k: t.k, pass: t.pass })),
   const_true: [1, 2, 3, 5], // A4(2026-09-27): 六问中四问恒真(noNaked/unitOk/sideLocked/mult字面量)，界面按app.js:1990同类口径显示，不删问
   action: inPool && ticket.go ? "WATCH_NEXT_OPEN" : "HOLD_CASH",
-  breach, pipe,
+  breach, pipe, corr: corrObs,
   note: "前者监控态：只打印不拦截，超12R连续20日或单日超21R才复核。研究用，非投资建议。",
   generated_at: new Date().toISOString(),
 };
@@ -76,5 +78,5 @@ try {
   console.log("[daily] alerts: " + (fired.length ? fired.map(f => f.kind).join(",") + "（已落 output/alerts.jsonl）" : "无触发"));
 } catch (e) { console.log("[daily] alerts skip: " + String(e.message).slice(0, 60)); }
 
-console.log("[daily] " + report.date + " gate_above=" + gate.above + " pool=" + inPool + " pos=" + positions.length + " exp=" + (dual.expPct * 100).toFixed(1) + "% gapR=" + dual.gapR + " stopR=" + dual.stopR + " GO=" + ticket.go + " action=" + report.action);
+console.log("[daily] " + report.date + " gate_above=" + gate.above + " pool=" + inPool + " pos=" + positions.length + " exp=" + (dual.expPct * 100).toFixed(1) + "% gapR=" + dual.gapR + " stopR=" + dual.stopR + " GO=" + ticket.go + " action=" + report.action + " corrMax=" + corrObs.max120 + " tier=" + corrObs.tier);
 module.exports = { report };

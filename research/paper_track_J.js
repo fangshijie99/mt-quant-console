@@ -21,6 +21,8 @@ const cfg = { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40,
   zisuan: false, fee: COSTS.FEE, slip: COSTS.SLIP, cashRate: 0.01, start: FROM,
   degrade: { tiers: [{ dd: -0.06, mult: 0.5 }, { dd: -0.08, mult: 0.25 }], recoverDays: 20 },
   parkBond: null };
+// P1-2冻结(2026-10-06): 默认保持null —— ledger ID含qty, 翻转会导致190重影追加; 纸面盘按现金口径封存,
+// 停车语义只活在引擎(pf)/显示(R12SER/perf combo), 新盘用新IDP(见多纸面--cfg)。
 let STRAT = "paper_J", IDP = "PAPER-J";
 // 多纸面: --cfg JSON 可覆盖 {keys, degrade|null, strategy, idprefix} (默认零行为变更, 实证默认跑与账本逐笔一致)。
 // 教义: 新盘全量重放播种(与J激活时一致); 30天只做工程验收(流程/偏离/熔断), 禁用30天E选主盘(期望判断须≥6个月前瞻, 见门评估守卫)。

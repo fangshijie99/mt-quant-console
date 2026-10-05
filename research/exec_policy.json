@@ -1,14 +1,14 @@
 {
-  "_note": "研究用执行政策，非投资建议。前者=保5.04%基线（停车转正2026-10-06），接受 breach，监控不断。",
+  "_note": "研究用执行政策，非投资建议。前者=保4.00%基线（停车+相关闸联合生产口径2026-10-06，替代5.04%停车单口径），接受 breach，监控不断。",
   "mode": "baseline-accept-breach",
   "base": "Don55+MA斜率+2ATR+3ATR，单40%，共享100万，折算关",
   "accepted": {
-    "cagr": 0.0504,
-    "mdd": -0.082,
-    "expMax": 0.99,
-    "gapMaxR": 20.7,
-    "gap6_days": 0.143,
-    "stopMaxR": 7.7
+    "cagr": 0.04,
+    "mdd": -0.052,
+    "expMax": 0.61,
+    "gapMaxR": 10.4,
+    "gap6_days": 0.043,
+    "stopMaxR": 4.8
   },
   "rules": {
     "active_set": "现役阈值声明(N4 2026-09-27, 不一致即复核): 止损硬顶8R(ticket6第6问 dual.stopR<=8 && expPct<=0.80, daily_report.js:23)；跌停kill 21R单日/12R连续20日(daily_report.js:32 breach)；名义80%(ticket6同问)；exec R_CAP=8仅作at_risk除数；exec_filter默认rCap:6/nomCap:0.60为备用档(未启用)；enforceCaps零生产调用(仅自测)。改阈值先改本声明。",

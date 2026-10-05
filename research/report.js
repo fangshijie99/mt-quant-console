@@ -1,5 +1,6 @@
 /* 第五轮：给 STRATEGY.md 供数——只打印要写进正文的实测值，避免引用记忆 */
 const { bt, summarize, base, row, f, PREP, LIMIT } = require("./bt.js");
+const fs = require("fs"), path = require("path"); // F2归因节读盘用(仅读output/attribution_J.json, 缺失则诚实跳过)
 const CFG = Object.assign({}, base, { cashRate: 0.010, start: "2014-06-03" });
 /* 股息/票息：全qfq已含分红，不另加（T2b；raw时代的单计已作废） */
 const DIV = { "510300": 0.0, "159915": 0.0, "510500": 0.0, "518880": 0.0, "511010": 0.0 };
@@ -73,6 +74,14 @@ for (const [k, nm] of [["510300", "宽基B&H 510300"], ["159915", "创业板B&H 
   const s2 = stat(r.map(x => 0.60 * x + 0.40 * (0.010 / 244)));
   console.log(`  60%宽基+40%现金1%   CAGR${(s2.cagr * 100).toFixed(2).padStart(6)}% DD${(s2.dd * 100).toFixed(1).padStart(6)}% vol${(s2.vol * 100).toFixed(1).padStart(5)}% Sharpe${f(s2.sharpe, 2).padStart(6)}（同波动档对照：策略 vol 见 C 表）`);
 }
+
+console.log("\n=== F2. 收益归因（J组合，滚动OLS 244窗/步长20，读output/attribution_J.json）===");
+try {
+  const _att = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "output", "attribution_J.json"), "utf8"));
+  const _s = _att.summary || {};
+  console.log(`  beta${f(_s.beta, 3)} alpha年化${(_s.alpha_cagr * 100).toFixed(2)}% R²${f(_s.r2, 3)} TE${(_s.te * 100).toFixed(2)}% IR${f(_s.ir, 2)} 窗${_s.n_windows}（${_s.years}年）`);
+  console.log(`  UI句: ${_s.ui_sentence || "—"}`);
+} catch (e) { console.log("  归因文件缺失（先跑 node research/attribution_J.js），本节跳过"); }
 
 console.log("\n=== G. 危机窗口（510300 单标的，全样本跑完截窗）===");
 {

@@ -18,6 +18,53 @@ function pf(keys, cfg) {
   // dg=null时数学恒等(零diff)。单标的宇宙见bt.js。
   const dg = cfg.degrade || null;
   let dgPeak = -1e18, dgTier = 0, dgClean = 0, dgPrevV = null;
+  // P-4 相关性约束闸(默认关): cfg.corrGate={pairs,wins,tiers,recoverDays,hysteresis}
+  // 口径=滚动Pearson(日收益r=c[i]/c[i-1]-1, 复权close, 与build_perf同口径), corrMax=max各对。
+  // latch取最深; 连续recoverDays天回落到 topCorr-hysteresis 下才清零(防flap, topCorr=当前tier阈值)。
+  // 新开仓资金乘数=tierMult(degrade)×corrMult连乘, dist/R不动。cg=null时数学恒等(零diff)。
+  // 另算60日corrMax仅存eq打印, 不进闸。信号时点j=d-1收盘已知, 无前视(与G(X,j)同拍)。
+  const cg = cfg.corrGate || null;
+  let cgTier = 0, cgClean = 0;
+  const cgPairs = cg ? (cg.pairs || []) : [];
+  const cgWinG = cg ? ((cg.wins && cg.wins[0]) || 120) : 120;
+  const cgHyst = cg ? (cg.hysteresis != null ? cg.hysteresis : 0.05) : 0.05;
+  const cgRec = cg ? (cg.recoverDays || 20) : 20;
+  const cgIdx = {};
+  if (cg) { for (const s of new Set(cgPairs.flat())) { if (!PREP[s]) throw new Error("[pf] corrGate sym缺失: " + s); cgIdx[s] = new Map(PREP[s].d.map((dd, ii) => [dd, ii])); } }
+  function pearson(a, b) {
+    const n = a.length; let ma = 0, mb = 0;
+    for (let k = 0; k < n; k++) { ma += a[k]; mb += b[k]; }
+    ma /= n; mb /= n;
+    let sab = 0, saa = 0, sbb = 0;
+    for (let k = 0; k < n; k++) { const da = a[k] - ma, db = b[k] - mb; sab += da * db; saa += da * da; sbb += db * db; }
+    if (!(saa > 0) || !(sbb > 0)) return 0;
+    return sab / Math.sqrt(saa * sbb);
+  }
+  function corrMaxWin(win, pi) {
+    const j = pi - 1;
+    if (j < 0 || j - win + 1 < 0) return null;
+    let mx = null;
+    for (const pr of cgPairs) {
+      const a = pr[0], b = pr[1], Xa = PREP[a], Xb = PREP[b];
+      if (!Xa || !Xb) continue;
+      const aa = [], bb = []; let ok = true;
+      for (let k = j - win + 1; k <= j; k++) {
+        const dd = idx[k];
+        const ia = cgIdx[a].get(dd), ib = cgIdx[b].get(dd);
+        if (ia == null || ib == null || ia < 1 || ib < 1) { ok = false; break; }
+        const ca0 = Xa.c[ia - 1], ca1 = Xa.c[ia], cb0 = Xb.c[ib - 1], cb1 = Xb.c[ib];
+        if (!ca0 || !ca1 || !cb0 || !cb1) { ok = false; break; }
+        const ra = ca1 / ca0 - 1, rb = cb1 / cb0 - 1;
+        if (!isFinite(ra) || !isFinite(rb)) { ok = false; break; }
+        aa.push(ra); bb.push(rb);
+      }
+      if (!ok) continue;
+      const c = pearson(aa, bb);
+      if (!isFinite(c)) continue;
+      if (mx == null || c > mx) mx = c;
+    }
+    return mx;
+  }
   // 熊市停车场(默认关): cfg.parkBond={sym:"511010",partRate:0.05,volWin:20}
   // 语义=闲置现金中 min(闲置额, 近volWin日均量×partRate×现价[cPrev防未来]) 按债券日收益计息, 剩余按原cashRate;
   // dist/R/仓位逻辑不动。pb=null时走原cashRate行(数学恒等, 零diff)。511010系T+0(见costs.js T0)故按日收益idealized, 往返费忽略。
@@ -48,7 +95,7 @@ function pf(keys, cfg) {
         if (X.atr22[jc] != null) p.stop = Math.max(p.stop, p.hi - cfg.K * X.atr22[jc]);
       }
     }
-    let tierMult = 1;
+    let tierMult = 1, corrMult = 1, cgCorr = null, cgCorr60 = null;
     if (dg && dgPrevV != null) {
       if (dgPrevV > dgPeak) dgPeak = dgPrevV;
       const hit = dg.tiers.filter(t => dgPrevV / dgPeak - 1 <= t.dd).length;
@@ -57,6 +104,18 @@ function pf(keys, cfg) {
       else if (dgTier > 0 && ++dgClean >= (dg.recoverDays || 20)) { dgTier = 0; dgPeak = dgPrevV; dgClean = 0; }
       tierMult = dgTier === 0 ? 1 : dg.tiers[dgTier - 1].mult;
     }
+    if (cg) {
+      cgCorr = corrMaxWin(cgWinG, i);
+      cgCorr60 = corrMaxWin(60, i);
+      const hit = (cgCorr != null) ? cg.tiers.filter(t => cgCorr >= t.corr).length : 0;
+      if (hit > 0) { cgTier = Math.max(cgTier, hit); cgClean = 0; }
+      else if (cgTier > 0) {
+        const topCorr = cg.tiers[cgTier - 1].corr, rel = topCorr - cgHyst;
+        if (cgCorr != null && cgCorr < rel) { if (++cgClean >= cgRec) { cgTier = 0; cgClean = 0; } }
+        else cgClean = 0;
+      }
+      corrMult = cgTier === 0 ? 1 : cg.tiers[cgTier - 1].mult;
+    }
     for (let m = 0; m < keys.length; m++) {
       const k = keys[m], X = PREP[k], b = bars[m]; if (!b || pos[k]) continue;
       const j = dpos[m].get(d) - 1; if (j < 260) continue;
@@ -64,7 +123,7 @@ function pf(keys, cfg) {
       const hh = cfg.don === 55 ? X.hh55 : X.hh20;
       if (hh[j] == null || X.atr20[j] == null || X.c[j] < hh[j] || !G(X, j) || lkE.up) continue;
       const eqv = cash + Object.keys(pos).reduce((a, kk) => { const bb = maps[keys.indexOf(kk)].get(d); return a + pos[kk].qty * (bb ? bb.c : pos[kk].entry); }, 0);
-      const teqv = eqv * tierMult;                           // P-3: 降档只缩新开仓资金, dist/R口径不动
+      const teqv = eqv * tierMult * corrMult;             // P-3+P-4: 降档与相关闸连乘只缩新开仓资金, dist/R口径不动
       const dist = cfg.m * X.atr20[j];
       const z = cfg.zisuan === true ? "always" : cfg.zisuan;
       let sd = dist;
@@ -112,6 +171,7 @@ function pf(keys, cfg) {
     }
     eq.push({ d, v: _nav, exp: mv / _nav, gapR, stopR, gapR_nav: +gapR_nav.toFixed(3), stopR_nav: +stopR_nav.toFixed(3) });
     if (dg) eq[eq.length - 1].tier = dgTier;
+    if (cg) { eq[eq.length - 1].corrMax = cgCorr == null ? null : +cgCorr.toFixed(4); eq[eq.length - 1].corrTier = cgTier; eq[eq.length - 1].corr60 = cgCorr60 == null ? null : +cgCorr60.toFixed(4); }
     if (pb) eq[eq.length - 1].park_notional = +parkNotional.toFixed(2);
     dgPrevV = cash + mv;
   }

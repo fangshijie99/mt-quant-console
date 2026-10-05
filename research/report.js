@@ -136,6 +136,41 @@ if (process.env.MTQ_DEGRADE_K === "1") {
   console.log("  字面档-10/-15/-20: tier天数=" + dgL.eq.filter(e => e.tier >= 1).length + "（预期0，死条款实证）");
 }
 
+console.log("\n=== K3. 相关性约束闸对照（P-4，J组合，同CFG，120日max口径）===");
+{
+  const { pf: pfK3, stats: statsK3 } = require("./pf.js");
+  const K3KEYS = ["510300", "159915", "518880"];
+  const dgCfg = { tiers: [{ dd: -0.06, mult: 0.5 }, { dd: -0.08, mult: 0.25 }], recoverDays: 20 };
+  const cgCfg = { pairs: [["510300", "159915"], ["510300", "510500"], ["159915", "510500"]], wins: [120], tiers: [{ corr: 0.85, mult: 0.5 }, { corr: 0.90, mult: 0.25 }], recoverDays: 20, hysteresis: 0.05 };
+  const vars = [["base双闸关", {}], ["corr-only", { corrGate: cgCfg }], ["degrade-only", { degrade: dgCfg }], ["双开", { degrade: dgCfg, corrGate: cgCfg }]];
+  const rows = [];
+  for (const [tag, ex] of vars) {
+    const r = pfK3(K3KEYS, Object.assign({}, CFG, ex)), s = statsK3(r.eq);
+    const R = r.trades.map(t => t.r);
+    const mean = R.length ? R.reduce((a, b) => a + b, 0) / R.length : 0;
+    const win = R.length ? R.filter(x => x > 0).length / R.length : 0;
+    let ml = 0, cur = 0; for (const t of r.trades) { if (t.r <= 0) { cur++; if (cur > ml) ml = cur; } else cur = 0; }
+    rows.push({ tag, s, n: R.length, mean, win, ml, eq: r.eq, trades: r.trades });
+    console.log(`  ${tag.padEnd(12)} CAGR${(s.cagr * 100).toFixed(2)}% DD${(s.dd * 100).toFixed(1)}% vol${(s.vol * 100).toFixed(1)}% Sh${f(s.sharpe, 2)} 敞口${(s.expMax * 100).toFixed(0)}% 跌停${f(s.gapMax, 1)}R(>6R占${(s.gap6 * 100).toFixed(2)}%天) 笔${R.length} E${f(mean, 3)}R 胜率${(win * 100).toFixed(0)}% 连亏${ml}`);
+  }
+  const ceq = rows[1].eq;
+  const c120 = ceq.map(e => e.corrMax).filter(v => v != null), c60 = ceq.map(e => e.corr60).filter(v => v != null);
+  const pct = (arr, th) => arr.length ? arr.filter(v => v >= th).length / arr.length * 100 : 0;
+  console.log(`  信号(持有${K3KEYS.join("/")} vs 信号对510300/159915/510500) 120日max≥0.80 ${pct(c120, 0.80).toFixed(1)}% ≥0.85 ${pct(c120, 0.85).toFixed(1)}% ≥0.90 ${pct(c120, 0.90).toFixed(1)}% 尾${c120.length ? c120[c120.length - 1].toFixed(2) : "-"} tier1天${ceq.filter(e => e.corrTier >= 1).length} tier2天${ceq.filter(e => e.corrTier >= 2).length}/${ceq.length}`);
+  console.log(`  60日仅打印(不进闸): ≥0.80 ${pct(c60, 0.80).toFixed(1)}% ≥0.85 ${pct(c60, 0.85).toFixed(1)}% ≥0.90 ${pct(c60, 0.90).toFixed(1)}% 尾${c60.length ? c60[c60.length - 1].toFixed(2) : "-"}`);
+  const b0 = rows[0];
+  for (const r of rows.slice(1)) {
+    const mddNar = b0.s.dd !== 0 ? (r.s.dd - b0.s.dd) / Math.abs(b0.s.dd) : 0;
+    const gapDrop = b0.s.gap6 - r.s.gap6, cagrLoss = b0.s.cagr - r.s.cagr;
+    const c1 = (mddNar >= 0.15 || gapDrop >= 0.03), c2 = (cagrLoss <= 0.01 && r.mean > 0);
+    console.log(`  通过线[${r.tag} vs base]: MDD相对收窄${(mddNar * 100).toFixed(1)}%${mddNar >= 0.15 ? "✓" : "✗"}/gap6降${(gapDrop * 100).toFixed(2)}pp${gapDrop >= 0.03 ? "✓" : "✗"}，CAGR损${(cagrLoss * 100).toFixed(2)}pp${cagrLoss <= 0.01 ? "✓" : "✗"} E${f(r.mean, 3)}${r.mean > 0 ? "✓" : "✗"} → ${c1 && c2 ? "通过" : "不通过"}${c1 && c2 ? "" : "(" + (!c1 ? "风险未达标" : "CAGR/E未达标") + ")"}`);
+  }
+  const ra = pfK3(K3KEYS, CFG), rb = pfK3(K3KEYS, Object.assign({}, CFG, { corrGate: null }));
+  let eqSame = ra.eq.length === rb.eq.length; for (let i = 0; i < ra.eq.length && eqSame; i++) if (ra.eq[i].v !== rb.eq[i].v || ra.eq[i].d !== rb.eq[i].d) eqSame = false;
+  let trSame = ra.trades.length === rb.trades.length; for (let i = 0; i < ra.trades.length && trSame; i++) { const x = ra.trades[i], y = rb.trades[i]; if (x.k !== y.k || x.d !== y.d || x.r !== y.r || x.pnl !== y.pnl || x.why !== y.why) trSame = false; }
+  console.log(`  零diff(corrGate=null vs 缺省): eq逐点===${eqSame}(${ra.eq.length}点) trades逐笔一致${trSame}(${ra.trades.length}笔) corr字段缺省${!( 'corrMax' in ra.eq[ra.eq.length - 1]) ? "无" : "有"}✓`);
+}
+
 console.log("\n=== L. 闸门对照（510300，Don55，折算关，同 start）===");
 for (const g of ["none", "ma200", "ma200+slope", "ma200+mom20", "ma200+slope+mom20", "mom20only"]) {
   const s = summarize(bt("510300", Object.assign({}, CFG, { gate: g })));

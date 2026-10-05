@@ -658,6 +658,34 @@
     const crisisPanel = renderCrashAlert(body, dayList, dayByDate, dateIdx, todayDate, setFocus);
     body.appendChild(crisisPanel.root);
 
+    // ---- 操作简报 (SIM, 只读解读：全字段取自bundle真数, 不编数不下单) ----
+    (function renderBrief() {
+      const pd = B.paper_day || {}, ex = B.execution || {};
+      const bk = ex.breakers_J || ex.breakers || {}, pm = ex.paper_mode || {};
+      const today = dayByDate[todayDate] || {}, pos = ex.positions || [];
+      const cons = today.consensus == null ? null : +today.consensus;
+      let adv;
+      if (today.risk_halt) adv = "不动作（熔断日只观察）";
+      else if (pm.active) adv = "不新开（回纸面保护中，连亏" + (pm.streak ?? "—") + "≥5）";
+      else if (pos.length) adv = "持有" + pos.length + "笔，止损位看执行台";
+      else if (pd.in_pool) adv = "出现入池信号（SIM不下单），待开盘价确认";
+      else adv = "观望（" + (STATE_CN[today.state] || today.state || "—") + "，无信号）";
+      const root = el("section", { class: "panel brief" });
+      const hd = el("div", { class: "p-hd" });
+      hd.appendChild(el("h3", {}, "操作简报"));
+      hd.appendChild(el("span", { class: "meta" }, "SIM · 只读解读 · 非投资建议"));
+      root.appendChild(hd);
+      const bd = el("div", { class: "p-bd" });
+      bd.appendChild(field("信号", pd.gate ? ("MA200" + (pd.gate.above ? "上" : "下") + " · " + (pd.action || "—")) : "—"));
+      bd.appendChild(field("仓位", pos.length ? pos.map(p => (p.symbol || "—") + " " + (+p.qty || 0).toLocaleString()).join(" / ") : "空仓"));
+      bd.appendChild(field("共识", cons == null ? "—（弃权）" : cons.toFixed(3) + (today.consensus_shadow ? " · 影子" : "")));
+      bd.appendChild(field("熔断", (today.risk_halt ? "HALT" : "通过") + " · 日" + fmtPct(bk.day_move, 2) + " 周" + fmtPct(bk.week_move, 2)));
+      bd.appendChild(field("相关/停车", "corr tier" + (ex.corr?.tier ?? "—") + " · 停车" + (ex.park?.notional != null ? "¥" + money(ex.park.notional) : "—")));
+      bd.appendChild(field("建议", adv));
+      root.appendChild(bd);
+      body.appendChild(root);
+    })();
+
     const _ledgerTotal = (B.ledger || []).length;
       const markers = (B.ledger || []).filter(r => r.status === "filled" && dateIdx[r.date] != null)
       .map(r => ({ i: dateIdx[r.date], dir: r.side === "BUY" ? "buy" : "sell", date: r.date,
@@ -1695,6 +1723,20 @@
     const count = el("div", { class: "count" }, "");
     bar.appendChild(q); bar.appendChild(filters); bar.appendChild(exportBtn); bar.appendChild(count);
     s1.appendChild(bar);
+
+    // ---- 纸面自动状态 (只读: 每日链自动记账, 本屏不下单; 数据源bundle.paper_ledger三纸面, 非回测ledger) ----
+    // 注: 纸面fill日期在ts里(无date字段), 取ts前10位; 回测ledger另有date, 两账勿混。
+    {
+      const PL = B.paper_ledger || [];
+      const pdate = r => (r.ts || "").slice(0, 10);
+      const by = {};
+      for (const r of PL) { const k = r.strategy || "?"; if (!by[k] || pdate(r) > pdate(by[k])) by[k] = r; }
+      const lastD = (B.days && B.days.length && B.days[B.days.length - 1].date) || null;
+      const newN = lastD ? PL.filter(r => pdate(r) === lastD).length : 0;
+      const parts = Object.keys(by).sort().map(k => k + " 最后" + pdate(by[k]) + " " + by[k].side + " " + (by[k].symbol || ""));
+      s1.appendChild(el("div", { class: "muted" },
+        "纸面自动：开（每日链自动记账，本屏不下单）｜" + (parts.join("；") || "暂无记录") + "｜" + (lastD || "—") + "新增" + newN + "笔"));
+    }
 
     const wrap = el("div", { class: "table-wrap" });
     s1.appendChild(wrap);

@@ -658,9 +658,10 @@
     const crisisPanel = renderCrashAlert(body, dayList, dayByDate, dateIdx, todayDate, setFocus);
     body.appendChild(crisisPanel.root);
 
-    // ---- 操作简报 (SIM, 只读解读：全字段取自bundle真数, 不编数不下单) ----
-    (function renderBrief() {
-      const pd = B.paper_day || {}, ex = B.execution || {};
+    // ---- 操作简报 (合并版, 唯一简报面板; SIM只读, 全取bundle真数) ----
+    (function renderAdvice2() {
+      const pd = B.paper_day || {}, ex = B.execution || {}, pf = B.perf || {};
+      const R12 = (pf.strategies || {}).master_R12 || {}, ATT = R12.attribution || {};
       const bk = ex.breakers_J || ex.breakers || {}, pm = ex.paper_mode || {};
       const today = dayByDate[todayDate] || {}, pos = ex.positions || [];
       const cons = today.consensus == null ? null : +today.consensus;
@@ -670,43 +671,24 @@
       else if (pos.length) adv = "持有" + pos.length + "笔，止损位看执行台";
       else if (pd.in_pool) adv = "出现入池信号（SIM不下单），待开盘价确认";
       else adv = "观望（" + (STATE_CN[today.state] || today.state || "—") + "，无信号）";
-      const root = el("section", { class: "panel brief" });
+      const root = el("section", { class: "panel advice" });
       const hd = el("div", { class: "p-hd" });
       hd.appendChild(el("h3", {}, "操作简报"));
       hd.appendChild(el("span", { class: "meta" }, "SIM · 只读解读 · 非投资建议"));
       root.appendChild(hd);
       const bd = el("div", { class: "p-bd" });
-      bd.appendChild(field("信号", pd.gate ? ("MA200" + (pd.gate.above ? "上" : "下") + " · " + (pd.action || "—")) : "—"));
-      bd.appendChild(field("仓位", pos.length ? pos.map(p => (p.symbol || "—") + " " + (+p.qty || 0).toLocaleString()).join(" / ") : "空仓"));
-      bd.appendChild(field("共识", cons == null ? "—（弃权）" : cons.toFixed(3) + (today.consensus_shadow ? " · 影子" : "")));
-      bd.appendChild(field("熔断", (today.risk_halt ? "HALT" : "通过") + " · 日" + fmtPct(bk.day_move, 2) + " 周" + fmtPct(bk.week_move, 2)));
-      bd.appendChild(field("相关/停车", "corr tier" + (ex.corr?.tier ?? "—") + " · 停车" + (ex.park?.notional != null ? "¥" + money(ex.park.notional) : "—")));
-      bd.appendChild(field("建议", adv));
-      root.appendChild(bd);
-      body.appendChild(root);
-    })();
-
-    // ---- 建议v2 (SIM投研解读器: 信号解读/归因/风险翻译/情景推演; 全取bundle真数, 找不到源就"—";
-    //   禁品种选择与买卖时机指令, 禁"必涨稳赚"类表述) ----
-    (function renderAdvice2() {
-      const pd = B.paper_day || {}, ex = B.execution || {}, pf = B.perf || {};
-      const R12 = (pf.strategies || {}).master_R12 || {}, ATT = R12.attribution || {};
-      const today = dayByDate[todayDate] || {}, pos = ex.positions || [];
-      const root = el("section", { class: "panel advice" });
-      const hd = el("div", { class: "p-hd" });
-      hd.appendChild(el("h3", {}, "操作建议"));
-      hd.appendChild(el("span", { class: "meta" }, "SIM · 投研解读 · 非投资建议"));
-      root.appendChild(hd);
-      const bd = el("div", { class: "p-bd" });
       bd.appendChild(field("信号解读",
         (pd.gate ? ("MA200" + (pd.gate.above ? "上" : "下")) : "—") + " · " + (pd.in_pool ? "在池" : "池外") +
         " · " + (pd.action || "—") + " · 挂单" + ((pd.orders || []).length) + "笔"));
+      bd.appendChild(field("仓位", pos.length ? pos.map(p => (p.symbol || "—") + " " + (+p.qty || 0).toLocaleString()).join(" / ") : "空仓"));
+      bd.appendChild(field("共识", cons == null ? "—（弃权）" : cons.toFixed(3) + (today.consensus_shadow ? " · 影子" : "")));
+      bd.appendChild(field("熔断", (today.risk_halt ? "HALT" : "通过") + " · 日" + fmtPct(bk.day_move, 2) + " 周" + fmtPct(bk.week_move, 2)));
       bd.appendChild(field("归因",
         "R12 CAGR" + fmtPct(R12.cagr, 1) + " · beta" + fmtNum(ATT.beta, 2) +
         " · alpha" + fmtPct(ATT.alpha_cagr, 1) + " · R²" + fmtNum(ATT.r2, 2)));
       bd.appendChild(field("风险翻译",
-        (R12.mdd == null ? "回撤—" : ("MDD" + fmtPct(R12.mdd, 1) + "→每100万最多亏" + Math.round(-R12.mdd * 100) + "万")) +
-        " · 熔断" + (today.risk_halt ? "HALT" : "通过")));
+        R12.mdd == null ? "回撤—" : ("MDD" + fmtPct(R12.mdd, 1) + "→每100万最多亏" + Math.round(-R12.mdd * 100) + "万")));
+      bd.appendChild(field("相关/停车", "corr tier" + (ex.corr?.tier ?? "—") + " · 停车" + (ex.park?.notional != null ? "¥" + money(ex.park.notional) : "—")));
       if (pos.length) {
         const sc = pos.map(p => {
           const px = +p.current || +p.entry || 0, q = +p.qty || 0;
@@ -718,6 +700,7 @@
       } else {
         bd.appendChild(field("情景推演", "空仓无推演标的；下次入池条件：收盘站上MA200且斜率向上"));
       }
+      bd.appendChild(field("建议", adv));
       root.appendChild(bd);
       body.appendChild(root);
     })();

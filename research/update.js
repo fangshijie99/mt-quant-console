@@ -196,6 +196,14 @@ async function fetchKline(code, fq, start) {
     stage("intent", ok, { arm, strategies: summ });
     if (arm !== "DISARMED") console.log("  [intent] WARN: ARM非DISARMED(" + arm + "), 本阶段仍只打印不下单");
   } catch (e) { console.log("  [intent] skip: " + String(e.message).slice(0, 80)); stage("intent", false, { err: String(e.message).slice(0, 80) }); }
+  // S1.5-PRETRADE(2026-10-06): 预检网关影子版 —— 逐单verdict(整手/T+1/涨跌停/停牌/笼子/滑点影子档), 只打印不拦截。
+  try {
+    const cpP = require("child_process");
+    const pl = cpP.execSync("node research/pretrade_gate.js", { cwd: ROOT }).toString().trim().split("\n");
+    console.log("  [pretrade] " + pl.filter(l => l.indexOf("[pretrade]") === 0).join(" | "));
+    const m = (pl.join("\n").match(/intents=(\d+) PASS=(\d+) BLOCK=(\d+).*slip15=(\d+)/) || []);
+    stage("pretrade", m.length > 0, { intents: +(m[1] || 0), pass: +(m[2] || 0), blocked: +(m[3] || 0), slip15: +(m[4] || 0) });
+  } catch (e) { console.log("  [pretrade] skip: " + String(e.message).slice(0, 80)); stage("pretrade", false, { err: String(e.message).slice(0, 80) }); }
   try {
     const cp3 = require("child_process");
     console.log("  [council] " + cp3.execSync("node research/council_vote.js && node research/council_score.js", { cwd: ROOT }).toString().trim().split("\n").pop());

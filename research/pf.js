@@ -18,10 +18,35 @@ function pf(keys, cfg) {
   // dg=null时数学恒等(零diff)。单标的宇宙见bt.js。
   const dg = cfg.degrade || null;
   let dgPeak = -1e18, dgTier = 0, dgClean = 0, dgPrevV = null;
+  // 熊市停车场(默认关): cfg.parkBond={sym:"511010",partRate:0.05,volWin:20}
+  // 语义=闲置现金中 min(闲置额, 近volWin日均量×partRate×现价[cPrev防未来]) 按债券日收益计息, 剩余按原cashRate;
+  // dist/R/仓位逻辑不动。pb=null时走原cashRate行(数学恒等, 零diff)。511010系T+0(见costs.js T0)故按日收益idealized, 往返费忽略。
+  const pb = cfg.parkBond || null;
+  let pbPrep = null, pbDpos = null;
+  if (pb) { pbPrep = PREP[pb.sym]; if (!pbPrep) throw new Error("[pf] parkBond sym缺失: " + pb.sym); pbDpos = new Map(pbPrep.d.map((d, i) => [d, i])); }
   for (let i = 0; i < idx.length; i++) {
     const d = idx[i];
     if (d < (cfg.start || "2014-06-03")) continue;
-    if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
+    let parkNotional = 0;
+    if (!pb) {
+      if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
+    } else {
+      let bRet = 0, cap = 0;
+      const bi = pbDpos.get(d);
+      if (bi != null && bi >= 1) {
+        const cPrev = pbPrep.c[bi - 1], cNow = pbPrep.c[bi];
+        if (cPrev && cNow) bRet = cNow / cPrev - 1;
+        const w = pb.volWin || 20, pr = pb.partRate != null ? pb.partRate : 0.05;
+        let vsum = 0, vcnt = 0;
+        for (let kk = bi - w; kk < bi; kk++) if (kk >= 0) { const rr = pbPrep.rows[kk]; if (rr && rr.v != null) { vsum += rr.v; vcnt++; } }
+        const adv = vcnt ? vsum / vcnt : 0;
+        cap = adv * pr * cPrev;
+        if (!(cap >= 0)) cap = 0;
+      }
+      parkNotional = Math.min(cash, cap);
+      const cr = cfg.cashRate ? cfg.cashRate / 244 : 0;
+      cash = parkNotional * (1 + bRet) + (cash - parkNotional) * (1 + cr);
+    }
     const bars = keys.map((k, m) => maps[m].get(d));
     for (let m = 0; m < keys.length; m++) {
       const k = keys[m], X = PREP[k], b = bars[m]; if (!b) continue;
@@ -85,6 +110,7 @@ function pf(keys, cfg) {
     }
     eq.push({ d, v: _nav, exp: mv / _nav, gapR, stopR, gapR_nav: +gapR_nav.toFixed(3), stopR_nav: +stopR_nav.toFixed(3) });
     if (dg) eq[eq.length - 1].tier = dgTier;
+    if (pb) eq[eq.length - 1].park_notional = +parkNotional.toFixed(2);
     dgPrevV = cash + mv;
   }
   return { trades, eq };

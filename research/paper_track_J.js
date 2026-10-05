@@ -19,11 +19,12 @@ const KEYS0 = ["510300", "159915", "518880"];
 let KEYS = KEYS0.slice();
 const cfg = { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40,
   zisuan: false, fee: COSTS.FEE, slip: COSTS.SLIP, cashRate: 0.01, start: FROM,
-  degrade: { tiers: [{ dd: -0.06, mult: 0.5 }, { dd: -0.08, mult: 0.25 }], recoverDays: 20 } };
+  degrade: { tiers: [{ dd: -0.06, mult: 0.5 }, { dd: -0.08, mult: 0.25 }], recoverDays: 20 },
+  parkBond: null };
 let STRAT = "paper_J", IDP = "PAPER-J";
 // 多纸面: --cfg JSON 可覆盖 {keys, degrade|null, strategy, idprefix} (默认零行为变更, 实证默认跑与账本逐笔一致)。
 // 教义: 新盘全量重放播种(与J激活时一致); 30天只做工程验收(流程/偏离/熔断), 禁用30天E选主盘(期望判断须≥6个月前瞻, 见门评估守卫)。
-if (args.cfg) { const o = JSON.parse(fs.readFileSync(args.cfg, "utf8")); if (o.keys) KEYS = o.keys; if (o.degrade !== undefined) cfg.degrade = o.degrade; if (o.strategy) STRAT = o.strategy; if (o.idprefix) IDP = o.idprefix; }
+if (args.cfg) { const o = JSON.parse(fs.readFileSync(args.cfg, "utf8")); if (o.keys) KEYS = o.keys; if (o.degrade !== undefined) cfg.degrade = o.degrade; if (o.parkBond !== undefined) cfg.parkBond = o.parkBond; if (o.strategy) STRAT = o.strategy; if (o.idprefix) IDP = o.idprefix; }
 function gateFn(X, i) {
   return X.ma200[i] != null && X.slope200[i] != null && X.c[i] > X.ma200[i] && X.slope200[i] > 0;
 }
@@ -36,11 +37,34 @@ const pos = {}, trades = [], eq = [], fills = [];
 // P-3 tier: 与pf.js同逻辑(组合净值回撤, latch取最深, 20日恢复+rebase, 仅latch后rebase)
 const dg = cfg.degrade || null;
 let dgPeak = -1e18, dgTier = 0, dgClean = 0, dgPrevV = null;
+// 熊市停车场镜像(默认关, 与pf.js同语义): parkBond={sym:"511010",partRate:0.05,volWin:20}; null时走原cashRate行(零diff)
+const pb = cfg.parkBond || null;
+let pbPrep = null, pbDpos = null;
+if (pb) { pbPrep = PREP[pb.sym]; if (!pbPrep) throw new Error("[paper-J] parkBond sym缺失: " + pb.sym); pbDpos = new Map(pbPrep.d.map((d, i) => [d, i])); }
 const t0 = k => COSTS.T0.indexOf(k) >= 0;
 for (let i = 0; i < idx.length; i++) {
   const d = idx[i];
   if (d < cfg.start) continue;
-  if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
+  let parkNotional = 0;
+  if (!pb) {
+    if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
+  } else {
+    let bRet = 0, cap = 0;
+    const bi = pbDpos.get(d);
+    if (bi != null && bi >= 1) {
+      const cPrev = pbPrep.c[bi - 1], cNow = pbPrep.c[bi];
+      if (cPrev && cNow) bRet = cNow / cPrev - 1;
+      const w = pb.volWin || 20, pr = pb.partRate != null ? pb.partRate : 0.05;
+      let vsum = 0, vcnt = 0;
+      for (let kk = bi - w; kk < bi; kk++) if (kk >= 0) { const rr = pbPrep.rows[kk]; if (rr && rr.v != null) { vsum += rr.v; vcnt++; } }
+      const adv = vcnt ? vsum / vcnt : 0;
+      cap = adv * pr * cPrev;
+      if (!(cap >= 0)) cap = 0;
+    }
+    parkNotional = Math.min(cash, cap);
+    const cr = cfg.cashRate ? cfg.cashRate / 244 : 0;
+    cash = parkNotional * (1 + bRet) + (cash - parkNotional) * (1 + cr);
+  }
   const bars = KEYS.map((k, m) => maps[m].get(d));
   for (let m = 0; m < KEYS.length; m++) {
     const k = KEYS[m], X = PREP[k], b = bars[m]; if (!b) continue;
@@ -102,6 +126,7 @@ for (let i = 0; i < idx.length; i++) {
     mv += p.qty * px; gapR += p.qty * px * COSTS.limitFor(kk, d) / 1e6 * 100; stopR += Math.max(0, p.qty * (px - p.stop)) / 1e6 * 100;
   }
   eq.push({ d, v: cash + mv, exp: mv / (cash + mv), gapR, stopR });
+  if (pb) eq[eq.length - 1].park_notional = +parkNotional.toFixed(2);
   dgPrevV = cash + mv;
 }
 const s = stats(eq);

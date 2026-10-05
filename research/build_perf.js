@@ -199,6 +199,14 @@ const perf = {
 };
 console.log("  [turnover] 年数 s300=" + S300_YEARS.toFixed(2) + " r12=" + R12_YEARS.toFixed(2) +
   " | ma_cross 往返=" + ROUND_TRIP.mac + " momentum20 往返=" + ROUND_TRIP.mom + " vol_target Σ|Δw|=" + TURN.vt.toFixed(2));
+// R13-S4归因指针(只加键,不动其他键): 读output/attribution_J.json summary->master_R12.attribution
+try {
+  const _aj = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "output", "attribution_J.json"), "utf8"));
+  const _s = _aj.summary || {};
+  perf.strategies.master_R12.attribution = { ref: "attribution_J.json", beta: _s.beta, alpha_cagr: _s.alpha_cagr, r2: _s.r2, window: 244 };
+} catch (e) {
+  perf.strategies.master_R12.attribution = { ref: "attribution_J.json", status: "pending" };
+}
 fs.writeFileSync(path.join(__dirname, "perf.json"), JSON.stringify(perf, null, 2));
 for (const [k, v] of Object.entries(perf.strategies))
   console.log(`  ${k.padEnd(12)} ret=${(v.ret*100).toFixed(1)}% cagr=${(v.cagr*100).toFixed(1)}% sharpe=${v.sharpe} mdd=${(v.mdd*100).toFixed(1)}%`);

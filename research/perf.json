@@ -79,7 +79,14 @@
         "end": "2023-07-18"
       },
       "turnover": 2.27,
-      "_map": "右轨三标的等权(压舱石卫星替身)"
+      "_map": "右轨三标的等权(压舱石卫星替身)",
+      "attribution": {
+        "ref": "attribution_J.json",
+        "beta": 0.0923,
+        "alpha_cagr": 0.0314,
+        "r2": 0.1205,
+        "window": 244
+      }
     },
     "master_R1": {
       "ret": 2.3605,

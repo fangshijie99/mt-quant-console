@@ -42,6 +42,8 @@ const days = states.map(s => {
 // ---- ledger: fills 回填的真实台账（事件数跟随回填，展示格式） ----
 const fills = fs.readFileSync(path.join(DIR, "fills_backfill.jsonl"), "utf8")
   .split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
+// PAPER-LEDGER进包 (2026-10-06, 纸面自动状态条数据源): output/paper_ledger.jsonl 三纸面fills, 只读展示, 缺文件则空数组诚实降级。
+const paperLedger = (() => { try { return fs.readFileSync(path.join(ROOT, "output", "paper_ledger.jsonl"), "utf8").split("\n").filter(l => l.trim()).map(l => JSON.parse(l)); } catch (e) { console.log("[build] paper_ledger缺失 → 纸面自动状态条空态"); return []; } })();
 const ledger = fills.map(e => ({
   order_id: e.signal_id + "-" + (e.side === "buy" ? "B" : "S"),
   decision_id: "D-" + e.ts.slice(0, 10).replace(/-/g, "") + "-" + e.strategy,
@@ -472,7 +474,7 @@ const bundle = {
   meta, execution, alerts,
   curves, chain_sample: chain_sample_real,
   s1: (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "output", "s1.json"), "utf8")); } catch (e) { return { _note: "s1.json缺失（链未跑s1步）" }; } })(), // S1入表(2026-09-27): 试验数与DSR进屏幕包，不动report.js §8源
-  days, ledger, scoreboard: (() => { try { const o = JSON.parse(fs.readFileSync(path.join(DIR, "scoreboard.json"), "utf8")); return o && Object.keys(o).length ? o : placeholders.scoreboard; } catch (e) { return placeholders.scoreboard; } })(),
+  days, ledger, paper_ledger: paperLedger, scoreboard: (() => { try { const o = JSON.parse(fs.readFileSync(path.join(DIR, "scoreboard.json"), "utf8")); return o && Object.keys(o).length ? o : placeholders.scoreboard; } catch (e) { return placeholders.scoreboard; } })(),
   states: { dates: stateDates, states: stateVals },
   masters: mastersReal.length ? mastersReal : placeholders.masters,
   live_run, paper_day,

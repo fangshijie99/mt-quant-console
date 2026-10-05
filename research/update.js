@@ -100,6 +100,20 @@ async function fetchKline(code, fq, start) {
   }
   } // end else: BUILD_ONLY跳过整段抓取(含预检)
   if (!BUILD_ONLY) stage("fetch", report.stale.length === 0, { updated: report.updated.length, stale: report.stale.length });
+  // BK-VAL(2026-10-04): 备源(新浪)新鲜度自动校验 —— 备源尾 vs 主源尾(510300_qfq)，容差2个交易日；
+  // 只读校验不自动抓取（备源800根上限/默认单标的，手动跑 node research/backup_fetch.js [symbol] 刷新）。
+  try {
+    const _bk = JSON.parse(fs.readFileSync(path.join(DIR, "backup_kline.json"), "utf8"));
+    const _brows = _bk.rows || [];
+    const _btail = _brows.length ? _brows[_brows.length - 1].day : null;
+    const _mcal = (store.sh510300_qfq || []).map(r => r.d);
+    const _mtail = _mcal.length ? _mcal[_mcal.length - 1] : null;
+    const _gap = (_btail && _mtail) ? _mcal.filter(d => d > _btail && d <= _mtail).length : -1;
+    const _ok = _gap >= 0 && _gap <= 2;
+    if (_ok) console.log("  [backup] ok: 备源尾" + _btail + " vs 主源尾" + _mtail);
+    else console.log("  [backup] STALE: 备源尾" + _btail + " vs 主源尾" + _mtail + " 差" + _gap + "个交易日 → 跑 node research/backup_fetch.js 刷新");
+    stage("backup", _ok, { backup_tail: _btail, main_tail: _mtail, gap_trading_days: _gap });
+  } catch (e) { console.log("  [backup] skip: " + String(e.message).slice(0, 80)); stage("backup", false, { err: String(e.message).slice(0, 80) }); }
   // G1 (2026-09-28): qfq/raw尾日对账(r13准则链上化; qfq滞后raw常见于节后因子重算)
   report.caliber_gap = [];
   for (const b of ["sh510300", "sh510500"]) {

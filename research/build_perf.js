@@ -132,6 +132,41 @@ const ROUND_TRIP = { mac: 0, mom: 0 };
   const common = allDates.filter(d => eqBySym["510300"][d] != null && eqBySym["159915"][d] != null && eqBySym["510500"][d] != null && d >= "2014-06-03");
   const combo = common.map(d => (eqBySym["510300"][d] + eqBySym["159915"][d] + eqBySym["510500"][d]) / 3);
   P.combo = { eq: combo, d: common, stats: stats(combo, common) };
+  // PARK-PARITY overlay (2026-10-06, P1-1): combo显示口径与引擎parkBond同语义 —— 三户闲置之和单次合帽,
+  // bonus累加进combo; 原combo构造不动, 基准腿不动。params与生产一致(sym511010/partRate0.05/volWin20)。
+  {
+    const c2 = { "510300": 1e6, "159915": 1e6, "510500": 1e6 };
+    const bK = P.bond.k, bPos = new Map(bK.map((r, i) => [r.d, i]));
+    const cset = new Set(common), cumArr = [];
+    const CASH_D = COSTS.CASH / COSTS.YEAR;
+    let cum = 0;
+    for (const d of allDates) {
+      for (const e of (fillByDate[d] || [])) {
+        const s = e.symbol.replace(".SH", "").replace(".SZ", "");
+        if (s !== "510300" && s !== "159915" && s !== "510500") continue;
+        if (e.side === "buy") c2[s] -= e.qty * e.price + (e.fee || 0);
+        else c2[s] += e.qty * e.price - (e.fee || 0);
+      }
+      if (!cset.has(d)) continue;
+      const idle = c2["510300"] + c2["159915"] + c2["510500"];
+      let bRet = 0, cap = 0;
+      const bi = bPos.get(d);
+      if (bi != null && bi >= 1) {
+        const cPrev = bK[bi - 1].c, cNow = bK[bi].c;
+        if (cPrev && cNow) bRet = cNow / cPrev - 1;
+        let vsum = 0, vcnt = 0;
+        for (let kk = bi - 20; kk < bi; kk++) if (kk >= 0 && bK[kk].v != null) { vsum += bK[kk].v; vcnt++; }
+        const adv = vcnt ? vsum / vcnt : 0;
+        cap = adv * 0.05 * cPrev;
+        if (!(cap >= 0)) cap = 0;
+      }
+      cum += Math.min(idle, cap) * (bRet - CASH_D);
+      cumArr.push(cum);
+    }
+    const parked = combo.map((v, i) => v + cumArr[i] / 3);
+    P.combo = { eq: parked, d: common, stats: stats(parked, common) };
+    console.log("  [park] combo parked: base末" + combo[combo.length - 1].toFixed(0) + "→停车末" + parked[parked.length - 1].toFixed(0) + " bonus累计" + Math.round(cum));
+  }
   // 国债/黄金 B&H 对照
   const gEq = P.gold.c.slice(260).map(v => v/P.gold.c[260]);
   P.gold.bh = { eq: gEq, d: P.gold.dates.slice(260), stats: stats(gEq, P.gold.dates.slice(260)) };

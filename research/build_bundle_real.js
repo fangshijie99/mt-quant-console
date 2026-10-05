@@ -185,7 +185,46 @@ const R12SER = (() => {
   const common = allDates.filter(d => eqBySym["510300"][d] != null && eqBySym["159915"][d] != null && eqBySym["510500"][d] != null && d >= "2014-06-03");
   const nav = common.map(d => +((eqBySym["510300"][d]+eqBySym["159915"][d]+eqBySym["510500"][d])/3/1e6).toFixed(6));
   const worst = []; { let pk = -Infinity, w = null; for (const v of nav) { if (v > pk) pk = v; const dd = v / pk - 1; w = w == null ? dd : Math.min(w, dd); worst.push(w); } }
-  return { dates: common, nav, worst };
+  // PARK-PARITY overlay (2026-10-05, 转正包: 显示曲线与引擎停车parity) —— overlay法, 原replay/common/nav/worst四行一字未动。
+  // 语义对齐 pf.js parkBond(sym511010, partRate0.05, volWin20): 闲置=三隔离户现金之和(510300+159915+510500);
+  // 全市场单帽 cap=近20日债均量×0.05×昨收(三户合帽一次, 不各算各的, 否则3倍超载); 债收益 cNow/cPrev 均为当日收盘已知(无前视);
+  // bonus=park×(bRet−CASH/244)累加/3e6进parkedNav; worst latch重算在新nav上(R12SER.worst即停车后, 逐日闸与chain_sample/B6自动变准)。
+  const parkedNav = (() => {
+    const bRows = real["sh511010_qfq"] || [];
+    const bC = bRows.map(r => r.c), bV = bRows.map(r => r.v);
+    const bPos = new Map(bRows.map((r, i) => [r.d, i]));
+    const c2 = { "510300": 1e6, "159915": 1e6, "510500": 1e6 };
+    const commonSet = new Set(common);
+    const navByDate = new Map(common.map((d, i) => [d, nav[i]]));
+    const out = []; let cum = 0;
+    for (const d of allDates) {
+      for (const e of (fillByDate[d] || [])) {
+        const s = e.symbol.replace(".SH","").replace(".SZ","");
+        if (s !== "510300" && s !== "159915" && s !== "510500") continue;
+        if (e.side === "buy") c2[s] -= e.qty * e.price + (e.fee || 0);
+        else c2[s] += e.qty * e.price - (e.fee || 0);
+      }
+      if (!commonSet.has(d)) continue;
+      const idle = c2["510300"] + c2["159915"] + c2["510500"];
+      let bRet = 0, cap = 0;
+      const bi = bPos.get(d);
+      if (bi != null && bi >= 1) {
+        const cPrev = bC[bi - 1], cNow = bC[bi];
+        if (cPrev && cNow) bRet = cNow / cPrev - 1;
+        let vsum = 0, vcnt = 0;
+        for (let kk2 = bi - 20; kk2 < bi; kk2++) if (kk2 >= 0 && bV[kk2] != null) { vsum += bV[kk2]; vcnt++; }
+        const adv = vcnt ? vsum / vcnt : 0;
+        cap = adv * 0.05 * cPrev;
+        if (!(cap >= 0)) cap = 0;
+      }
+      const park = Math.min(idle, cap);
+      cum += park * (bRet - COSTS.CASH / COSTS.YEAR);
+      out.push(+((navByDate.get(d)) + cum / 3e6).toFixed(6));
+    }
+    return out;
+  })();
+  const parkedWorst = []; { let pk2 = -Infinity, w2 = null; for (const v of parkedNav) { if (v > pk2) pk2 = v; const dd = v / pk2 - 1; w2 = w2 == null ? dd : Math.min(w2, dd); parkedWorst.push(w2); } }
+  return { dates: common, nav: parkedNav, worst: parkedWorst };
 })();
 const r12idx = new Map(R12SER.dates.map((dd2, ii) => [dd2, ii]));
 // ---- STEP8e：chain / ID（仅对有 views 的日 = 近 90 日）----
@@ -355,7 +394,7 @@ curves.master_R12 = { dates: R12SER.dates, nav: R12SER.nav };
   for (const key of Object.keys(curves)) curves[key] = toAxis(curves[key].dates, curves[key].nav);
 }
 
-// B6双真闸：回撤（R12净值现算）＋波动（vol20_ann年内分位），各带_prov；流动性闸缺实盘参与率，保持缺省
+// B6双真闸：回撤（R12净值现算，停车parity已做：parkedNav与引擎parkBond同口径）＋波动（vol20_ann年内分位），各带_prov；流动性闸缺实盘参与率，保持缺省
 const B6 = (() => {
   const nav = (curves.master_R12 && curves.master_R12.nav ? curves.master_R12.nav.filter(v => v != null && !isNaN(v)) : []);
   // B6历史最大回撤(非当前回撤): running min只朝深处走, 恢复不清零 —— 闸语义为latch, 命名已正, 勿读成"今日回撤"

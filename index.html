@@ -92,12 +92,12 @@
   </div>
 </div>
 
-<script src="bundle_real.js?v=2026-10-04"></script>
+<script src="bundle_real.js?v=2026-10-06"></script>
   <script>
     // D1: days 懒加载（core 同步先画，days 异步到后补游标；缺包由 app.js 契约门拒渲染）
     if (window.BUNDLE) {
       var ds = document.createElement("script");
-      ds.src = "bundle_days.js?v=2026-10-04";
+      ds.src = "bundle_days.js?v=2026-10-06";
       ds.onload = function () {
         if (window.BUNDLE_DAYS && window.BUNDLE) window.BUNDLE.days = window.BUNDLE_DAYS;
         if (typeof window.__onDaysLoaded === "function") window.__onDaysLoaded();
@@ -107,7 +107,7 @@
     if (!window.BUNDLE) { document.documentElement.setAttribute("data-bundle", "missing"); /* D2: 禁回落 data.js 假数，缺包由 app.js 契约门红条拒渲染，诊断见 #datasrc */ }
   </script>
 <!-- 发版守则：每次改 app.js/CSS 必须 bump 下行版本号，否则用户浏览器缓存旧屏，白修。bundle 两行由链上 V-STAMP 自动日切。 -->
-<script src="app.js?v=2026-10-04r2"></script>
+<script src="app.js?v=2026-10-06"></script>
 </body>
 </html>
 

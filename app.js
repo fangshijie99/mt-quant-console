@@ -1885,6 +1885,7 @@
     kg.appendChild(kpi("跌停口径在险", (pf.gapR_total ?? "—") + " R", { foot: "可成交价视角，对照止损口径看" }));
     kg.appendChild(kpi("止损口径在险", (pf.stopR_total ?? "—") + " R", { foot: "名义止损视角" }));
     kg.appendChild(kpi("连亏计数", (bk.losing_streak ?? "—") + " 笔", { foot: "阈值 ≥5 回纸面" }));
+    kg.appendChild(kpi("停车金额（债）", (B.execution?.park?.notional == null ? "—" : "¥" + money(B.execution.park.notional)), { foot: "511010·T+0·5%量帽" }));
     aCard.b.appendChild(kg);
     const riskMeter = el("div", { class: "meter", style: "margin-top:14px" });
     const usage = Math.min(100, Math.round((pf.at_risk_pct || 0) * 100));

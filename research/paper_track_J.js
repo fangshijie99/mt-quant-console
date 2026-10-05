@@ -48,22 +48,6 @@ for (let i = 0; i < idx.length; i++) {
   let parkNotional = 0;
   if (!pb) {
     if (cfg.cashRate) cash *= (1 + cfg.cashRate / 244);
-  } else {
-    let bRet = 0, cap = 0;
-    const bi = pbDpos.get(d);
-    if (bi != null && bi >= 1) {
-      const cPrev = pbPrep.c[bi - 1], cNow = pbPrep.c[bi];
-      if (cPrev && cNow) bRet = cNow / cPrev - 1;
-      const w = pb.volWin || 20, pr = pb.partRate != null ? pb.partRate : 0.05;
-      let vsum = 0, vcnt = 0;
-      for (let kk = bi - w; kk < bi; kk++) if (kk >= 0) { const rr = pbPrep.rows[kk]; if (rr && rr.v != null) { vsum += rr.v; vcnt++; } }
-      const adv = vcnt ? vsum / vcnt : 0;
-      cap = adv * pr * cPrev;
-      if (!(cap >= 0)) cap = 0;
-    }
-    parkNotional = Math.min(cash, cap);
-    const cr = cfg.cashRate ? cfg.cashRate / 244 : 0;
-    cash = parkNotional * (1 + bRet) + (cash - parkNotional) * (1 + cr);
   }
   const bars = KEYS.map((k, m) => maps[m].get(d));
   for (let m = 0; m < KEYS.length; m++) {
@@ -119,6 +103,24 @@ for (let i = 0; i < idx.length; i++) {
         if (ex2 != null) { const px2 = ex2 * (1 - cfg.slip), net2 = pos[k].qty * px2 * (1 - cfg.fee); cash += net2; fills.push({ ts: d + "T15:05:00+08:00", type: "fill", strategy: STRAT, symbol: k + (k === "159915" ? ".SZ" : ".SH"), side: "sell", qty: pos[k].qty, price: +px2.toFixed(6), fee: +(pos[k].qty * px2 * cfg.fee).toFixed(2), id: IDP + "-" + d + "-" + k + "-sell-" + pos[k].qty }); trades.push({ k, d, r: (net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee)) / (pos[k].qty * pos[k].dist), pnl: net2 - pos[k].qty * pos[k].entry * (1 + cfg.fee), why: why2 }); delete pos[k]; }
       }
     }
+  }
+  // O1(2026-10-06): park计息挪至循环底(当日bars/trades处理完、eq.push前; cNow/cPrev收盘已知, 无前视)
+  if (pb) {
+    let bRet = 0, cap = 0;
+    const bi = pbDpos.get(d);
+    if (bi != null && bi >= 1) {
+      const cPrev = pbPrep.c[bi - 1], cNow = pbPrep.c[bi];
+      if (cPrev && cNow) bRet = cNow / cPrev - 1;
+      const w = pb.volWin || 20, pr = pb.partRate != null ? pb.partRate : 0.05;
+      let vsum = 0, vcnt = 0;
+      for (let kk = bi - w; kk < bi; kk++) if (kk >= 0) { const rr = pbPrep.rows[kk]; if (rr && rr.v != null) { vsum += rr.v; vcnt++; } }
+      const adv = vcnt ? vsum / vcnt : 0;
+      cap = adv * pr * cPrev;
+      if (!(cap >= 0)) cap = 0;
+    }
+    parkNotional = Math.min(cash, cap);
+    const cr = cfg.cashRate ? cfg.cashRate / 244 : 0;
+    cash = parkNotional * (1 + bRet) + (cash - parkNotional) * (1 + cr);
   }
   let mv = 0, gapR = 0, stopR = 0;
   for (const kk in pos) {

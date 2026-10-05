@@ -218,7 +218,7 @@ let day_move = 0, week_move = 0;
 // N4 统一口径(2026-09-24): 熔断灯改J组合shared-1M净值单宇宙(旧三灯三宇宙见STRATEGY:308)。
 // J日/周=eq净值环比, J连亏=trades R当前连败(尾部往前数, max另存max_streak仅参照)。旧值保留breakers_legacy并行一期, 键零删除。
 const _j = require("./pf.js").pf(["510300", "159915", "518880"],
-  { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: FEE, slip: SLIP, cashRate: 0.01, start: "2014-06-03" });
+  { don: 55, gate: "ma200+slope", m: 2, K: 3, risk: 0.01, cap: 0.40, zisuan: false, fee: FEE, slip: SLIP, cashRate: 0.01, start: "2014-06-03", parkBond: { sym: "511010", partRate: 0.05, volWin: 20 } });
 const _je = _j.eq;
 const _jstreak = (() => { let r = 0, m = 0; for (const t of _j.trades) { if (t.r <= 0) { r++; m = Math.max(m, r); } else r = 0; } let c = 0; for (let i = _j.trades.length - 1; i >= 0; i--) { if (_j.trades[i].r <= 0) c++; else break; } return { cur: c, max: m }; })();
 const breakers_J = {
@@ -247,6 +247,7 @@ const execution = {
   buckets: { right: positions.filter(x => x.bucket === "right").length, left: 0,
              right_R: open_R_total, left_R: 0 },
   account_model: "isolated_1M_per_symbol",
+  park: { date: _je[_je.length - 1].d, notional: Math.round(_je[_je.length - 1].park_notional) },
 };
 
 fs.writeFileSync(path.join(DIR, "execution.json"), JSON.stringify(execution, null, 2));

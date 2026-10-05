@@ -1,6 +1,7 @@
 name: MTQ-Daily-Chain
 # 每日链云端版：北京17:15定时 + 可手动触发。零密钥（公开行情源 + GITHUB_TOKEN 回写）。
 # 本地调度在 Actions 变绿3天后停用（见末尾说明），过渡期双跑以 Actions 为准、冲突即红。
+# 交接完成（2026-10-06）：本机 MTQ-Daily-Update 已禁用、MTQ-Watchdog-18 已删除，云端为唯一调度方。
 on:
   schedule:
     - cron: "15 9 * * *" # 09:15 UTC = 17:15 Beijing

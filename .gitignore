@@ -32,3 +32,13 @@ research/votes.jsonl
 # 证据价值高但体积大，有意不纳入版本管理（2026-09-24 决定）。
 .workbuddy-audit/
 research/snapshots/
+
+# 野探针设防(2026-10-06): 外来只读探针止于此, 防云端git add -A误收上远端。
+# 只拦根目录散落探针; research/内同名源码不受影响(带路径前缀限定)。
+/check_*.py
+/verify_*.py
+/financial_audit*.py
+/eval_options.py
+/eval_output.txt
+/tradability_output*.txt
+/auto_trader.js

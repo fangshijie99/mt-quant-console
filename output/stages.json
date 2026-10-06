@@ -1,54 +1,100 @@
 {
-  "date": "2026-10-04",
-  "run_at": "2026-10-04T14:49:43.363Z",
+  "date": "2026-10-06",
+  "run_at": "2026-10-06T16:00:09.565Z",
   "build_only": false,
   "stages": [
     {
       "stage": "fetch",
       "ok": true,
-      "at": "2026-10-04T14:49:43.356Z",
+      "at": "2026-10-06T16:00:09.558Z",
       "updated": 8,
       "stale": 0
     },
     {
+      "stage": "backup",
+      "ok": true,
+      "at": "2026-10-06T16:00:09.560Z",
+      "backup_tail": "2026-09-30",
+      "main_tail": "2026-09-30",
+      "gap_trading_days": 0
+    },
+    {
       "stage": "daily",
       "ok": true,
-      "at": "2026-10-04T14:49:43.435Z"
+      "at": "2026-10-06T16:00:09.621Z"
     },
     {
       "stage": "fills",
       "ok": true,
-      "at": "2026-10-04T14:49:43.637Z"
+      "at": "2026-10-06T16:00:09.785Z"
     },
     {
       "stage": "pools",
       "ok": true,
-      "at": "2026-10-04T14:49:43.749Z"
+      "at": "2026-10-06T16:00:09.877Z"
     },
     {
       "stage": "paper",
       "ok": true,
-      "at": "2026-10-04T14:49:44.172Z"
+      "at": "2026-10-06T16:00:10.219Z"
+    },
+    {
+      "stage": "intent",
+      "ok": true,
+      "at": "2026-10-06T16:00:10.301Z",
+      "arm": "DISARMED",
+      "strategies": [
+        {
+          "strategy": "paper_J",
+          "fills": 190,
+          "orders": 138,
+          "skipped": 52,
+          "rec": "138/138"
+        },
+        {
+          "strategy": "paper_Jbase",
+          "fills": 190,
+          "orders": 138,
+          "skipped": 52,
+          "rec": "138/138"
+        },
+        {
+          "strategy": "paper_righttrack",
+          "fills": 60,
+          "orders": 60,
+          "skipped": 0,
+          "rec": "60/60"
+        }
+      ]
+    },
+    {
+      "stage": "pretrade",
+      "ok": true,
+      "at": "2026-10-06T16:00:10.516Z",
+      "intents": 336,
+      "pass": 336,
+      "blocked": 0,
+      "slip15": 73
     },
     {
       "stage": "council",
       "ok": true,
-      "at": "2026-10-04T14:49:44.460Z"
+      "at": "2026-10-06T16:00:10.748Z"
     },
     {
       "stage": "s1",
       "ok": true,
-      "at": "2026-10-04T14:49:44.839Z"
+      "at": "2026-10-06T16:00:11.047Z"
     },
     {
       "stage": "builds",
       "ok": true,
-      "at": "2026-10-04T14:49:45.713Z"
+      "at": "2026-10-06T16:00:11.957Z"
     },
     {
       "stage": "yacangshi",
       "ok": true,
-      "at": "2026-10-04T14:49:45.791Z"
+      "at": "2026-10-06T16:00:12.021Z"
     }
   ],
   "chain_done": true

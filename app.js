@@ -654,10 +654,6 @@
     cbd.appendChild(posWrap);
     body.appendChild(chartPanel.root);
 
-    // ---- 大跌日UI预警 (R9-A12) ----
-    const crisisPanel = renderCrashAlert(body, dayList, dayByDate, dateIdx, todayDate, setFocus);
-    body.appendChild(crisisPanel.root);
-
     // ---- 操作简报 (合并版, 唯一简报面板; SIM只读, 全取bundle真数) ----
     (function renderAdvice2() {
       const pd = B.paper_day || {}, ex = B.execution || {}, pf = B.perf || {};

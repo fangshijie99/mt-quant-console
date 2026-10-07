@@ -209,6 +209,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: var(--fw-semi); color: var(--txt-hi); l
 .ws .area-chart { grid-area: chart; }
 .ws .area-blotter { grid-area: blotter; }
 .ws .area-decision { grid-area: decision; }
+/* 足部区(结论+历史): 无area的自建面板一律进此道, 不许裸奔implicit格; order定上下: 结论advice在上, 历史crash在下 */
+.ws .area-foot { grid-column: 1 / -1; }
+.ws .advice { order: 4; }
+.ws .crash-alert { order: 5; }
 
 /* Draggable gutters (JS positions them along the current boundaries) */
 .gut { position: absolute; z-index: 6; }

@@ -534,7 +534,7 @@
      alertDates.forEach(d => { if (!seen.has(d.date)) { seen.add(d.date); unique.push(d); } });
      // 取最近 30 个
      const recent = unique.slice(-30);
-     const root = el("section", { class: "panel crash-alert" });
+     const root = el("section", { class: "panel crash-alert area-foot" });
      const hd = el("div", { class: "p-hd" });
      hd.appendChild(el("h3", {}, "大跌预警"));
       if (recent.length) hd.appendChild(el("span", { class: "meta" }, recent.length + " 个预警日（近60日）"));
@@ -671,7 +671,7 @@
       else if (pos.length) adv = "持有" + pos.length + "笔，止损位看执行台";
       else if (pd.in_pool) adv = "出现入池信号（SIM不下单），待开盘价确认";
       else adv = "观望（" + (STATE_CN[today.state] || today.state || "—") + "，无信号）";
-      const root = el("section", { class: "panel advice" });
+      const root = el("section", { class: "panel advice area-foot" });
       const hd = el("div", { class: "p-hd" });
       hd.appendChild(el("h3", {}, "操作简报"));
       hd.appendChild(el("span", { class: "meta" }, "SIM · 只读解读 · 非投资建议"));

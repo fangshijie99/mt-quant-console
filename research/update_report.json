@@ -1,10 +1,2379 @@
 {
-  "run_at": "2026-10-09T16:16:58.576Z",
-  "date": "2026-10-10",
-  "skipped": true,
-  "reason": "intraday-guard",
-  "updated": [],
+  "run_at": "2026-10-10T15:24:57.355Z",
+  "updated": [
+    {
+      "key": "sh510300_qfq",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sz159915_qfq",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sh510500_qfq",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sh518880_qfq",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sh511010_qfq",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sh510300_raw",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sh000300_raw",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    },
+    {
+      "key": "sh510500_raw",
+      "added": 7,
+      "true_new": 2,
+      "last": "2026-10-09"
+    }
+  ],
   "stale": [],
-  "drift": [],
-  "calendar_days": 0
+  "stale_detail": {},
+  "drift": [
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-01-19",
+      "chg": -12.78,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-07-08",
+      "chg": -12.48,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-07-09",
+      "chg": 12.82,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-07-10",
+      "chg": 12.48,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-07-27",
+      "chg": -12.02,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-08-24",
+      "chg": -12.65,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq",
+      "date": "2015-08-25",
+      "chg": -11.2,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-06-26",
+      "chg": -10.48,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-07-08",
+      "chg": -10.69,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-07-09",
+      "chg": 10.79,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-07-10",
+      "chg": 10.7,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-07-13",
+      "chg": 10.63,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-08-24",
+      "chg": -10.61,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_qfq",
+      "date": "2015-08-25",
+      "chg": -10.69,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_raw",
+      "date": "2015-04-15",
+      "chg": 248.55,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510500_raw",
+      "date": "2022-08-29",
+      "chg": -12.74,
+      "kind": "over-band"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-01-11",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-01-14",
+      "chg": 1.82,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-01-18",
+      "chg": 0.74,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-01-28",
+      "chg": 1.33,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-02-01",
+      "chg": 0.89,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-02-18",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-02-19",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-02-21",
+      "chg": 1.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-02-26",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-02-28",
+      "chg": 1.64,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-04",
+      "chg": 2.2,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-05",
+      "chg": 1.44,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-06",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-07",
+      "chg": 0.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-12",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-13",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-18",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-20",
+      "chg": 1.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-26",
+      "chg": 0.79,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-03-28",
+      "chg": 1.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-04-15",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-04-19",
+      "chg": 1.48,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-04-23",
+      "chg": 1.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-04-24",
+      "chg": 0.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-04-25",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-03",
+      "chg": 0.95,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-06",
+      "chg": 0.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-14",
+      "chg": 0.74,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-16",
+      "chg": 1.04,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-17",
+      "chg": 0.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-23",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-28",
+      "chg": 1.01,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-05-31",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-06-04",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-06-07",
+      "chg": 0.91,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-06-13",
+      "chg": 1.59,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-06-20",
+      "chg": 1.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-06-24",
+      "chg": 3.49,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-06-28",
+      "chg": 1.15,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-08",
+      "chg": 1.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-10",
+      "chg": 1.74,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-11",
+      "chg": 3,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-12",
+      "chg": 1.38,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-15",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-17",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-18",
+      "chg": 0.89,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-19",
+      "chg": 1.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-23",
+      "chg": 1.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-26",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-07-29",
+      "chg": 1.16,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-08-01",
+      "chg": 1.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-08-05",
+      "chg": 0.84,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-08-12",
+      "chg": 1.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-08-15",
+      "chg": 0.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-08-26",
+      "chg": 1.26,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-09-03",
+      "chg": 0.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-09-09",
+      "chg": 2.01,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-09-10",
+      "chg": 0.68,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-09-17",
+      "chg": 0.99,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-09-23",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-09-26",
+      "chg": 0.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-08",
+      "chg": 0.74,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-11",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-16",
+      "chg": 0.88,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-21",
+      "chg": 1.11,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-22",
+      "chg": 0.56,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-23",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-25",
+      "chg": 0.84,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-30",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-10-31",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-06",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-08",
+      "chg": 0.82,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-12",
+      "chg": 0.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-13",
+      "chg": 1.04,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-15",
+      "chg": 1.18,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-18",
+      "chg": 1.8,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-27",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-11-28",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-04",
+      "chg": 0.66,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-11",
+      "chg": 0.8,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-16",
+      "chg": 0.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-19",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-20",
+      "chg": 1.18,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-26",
+      "chg": 0.77,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-27",
+      "chg": 0.77,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2013-12-31",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-01-03",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-01-06",
+      "chg": 1.35,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-01-17",
+      "chg": 0.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-01-22",
+      "chg": 1.59,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-01-27",
+      "chg": 0.72,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-01-30",
+      "chg": 0.78,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-10",
+      "chg": 1.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-18",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-19",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-21",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-24",
+      "chg": 1.24,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-25",
+      "chg": 1.46,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-02-28",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-03-05",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-03-10",
+      "chg": 1.82,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-03-13",
+      "chg": 0.96,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-03-14",
+      "chg": 0.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-03-20",
+      "chg": 1.06,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-03-21",
+      "chg": 2.3,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-04",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-08",
+      "chg": 1.38,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-10",
+      "chg": 0.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-15",
+      "chg": 0.96,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-21",
+      "chg": 1.02,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-25",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-28",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-04-29",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-05-12",
+      "chg": 1.21,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-05-15",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-05-19",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-05-21",
+      "chg": 0.58,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-05-23",
+      "chg": 0.68,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-05-28",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-06-04",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-06-05",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-06-10",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-06-13",
+      "chg": 0.66,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-06-19",
+      "chg": 0.84,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-06-24",
+      "chg": 0.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-09",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-14",
+      "chg": 0.8,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-22",
+      "chg": 0.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-24",
+      "chg": 1.2,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-25",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-28",
+      "chg": 1.43,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-07-31",
+      "chg": 0.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-08-01",
+      "chg": 0.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-08-04",
+      "chg": 1.1,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-08-07",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-08-11",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-08-14",
+      "chg": 0.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-08-15",
+      "chg": 0.64,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-09-02",
+      "chg": 0.75,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-09-16",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-09-22",
+      "chg": 1,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-09-23",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-09-24",
+      "chg": 0.93,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-10-08",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-10-23",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-10-28",
+      "chg": 0.99,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-10-29",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-10-31",
+      "chg": 0.94,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-11-10",
+      "chg": 1.28,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-11-12",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-11-21",
+      "chg": 0.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-11-24",
+      "chg": 1.25,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-11-28",
+      "chg": 0.95,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-02",
+      "chg": 1.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-04",
+      "chg": 2.21,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-08",
+      "chg": 1.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-09",
+      "chg": 1.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-10",
+      "chg": 1.24,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-16",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-17",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-23",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-24",
+      "chg": 0.87,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-25",
+      "chg": 1.19,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-26",
+      "chg": 1.21,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2014-12-31",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-01-05",
+      "chg": 0.92,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-01-08",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-01-15",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-01-19",
+      "chg": 2.79,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-01-20",
+      "chg": 2.24,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-01-21",
+      "chg": 1.34,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-02-02",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-02-03",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-02-10",
+      "chg": 0.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-02-26",
+      "chg": 0.84,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-03-03",
+      "chg": 0.74,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-03-09",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-03-12",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-03-16",
+      "chg": 0.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-03-18",
+      "chg": 0.68,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-03-30",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-04-10",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-04-16",
+      "chg": 0.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-04-22",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-05-05",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-05-11",
+      "chg": 0.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-05-19",
+      "chg": 0.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-05-25",
+      "chg": 0.58,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-05-28",
+      "chg": 1.18,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-01",
+      "chg": 0.99,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-18",
+      "chg": 0.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-19",
+      "chg": 1.15,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-23",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-25",
+      "chg": 0.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-26",
+      "chg": 1.45,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-29",
+      "chg": 0.8,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-06-30",
+      "chg": 1.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-01",
+      "chg": 1.31,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-03",
+      "chg": 1.05,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-06",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-07",
+      "chg": 1.03,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-08",
+      "chg": 12.48,
+      "kind": "adj-collide"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-09",
+      "chg": 2.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-10",
+      "chg": 2.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-15",
+      "chg": 1.13,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-16",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-17",
+      "chg": 0.95,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-23",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-27",
+      "chg": 2.18,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-29",
+      "chg": 0.91,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-07-30",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-04",
+      "chg": 0.98,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-05",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-07",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-10",
+      "chg": 1.18,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-18",
+      "chg": 1.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-19",
+      "chg": 0.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-20",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-21",
+      "chg": 1.25,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-24",
+      "chg": 2.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-25",
+      "chg": 2.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-26",
+      "chg": 0.97,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-27",
+      "chg": 2.06,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-08-28",
+      "chg": 1.36,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-07",
+      "chg": 0.72,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-08",
+      "chg": 0.82,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-09",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-10",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-14",
+      "chg": 1.02,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-15",
+      "chg": 0.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-16",
+      "chg": 1.72,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-17",
+      "chg": 0.58,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-21",
+      "chg": 0.56,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-23",
+      "chg": 0.68,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-25",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-09-29",
+      "chg": 0.59,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-10-08",
+      "chg": 1.12,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-10-12",
+      "chg": 1.22,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-10-15",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-10-21",
+      "chg": 0.8,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-11-04",
+      "chg": 1.68,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-11-06",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-11-27",
+      "chg": 1.35,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-12-02",
+      "chg": 1.14,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-12-14",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-12-21",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2015-12-28",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-04",
+      "chg": 1.66,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-07",
+      "chg": 0.74,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-08",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-11",
+      "chg": 1.48,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-14",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-15",
+      "chg": 0.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-19",
+      "chg": 0.91,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-20",
+      "chg": -1.17,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-21",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-26",
+      "chg": 1.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-28",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-01-29",
+      "chg": 0.95,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-02-02",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-02-16",
+      "chg": 0.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-02-22",
+      "chg": 0.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-02-25",
+      "chg": 1.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-02-29",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-03-01",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-03-02",
+      "chg": 1.45,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-03-14",
+      "chg": 0.68,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-03-21",
+      "chg": 0.64,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-03-30",
+      "chg": 0.81,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-05-03",
+      "chg": 0.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-05-06",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-05-09",
+      "chg": 0.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-05-31",
+      "chg": 1.06,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-06-13",
+      "chg": 0.95,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-07-12",
+      "chg": 0.72,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-07-27",
+      "chg": 0.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-08-15",
+      "chg": 0.8,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-09-12",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2016-12-12",
+      "chg": 0.66,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2017-01-23",
+      "chg": -1.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2017-05-25",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2017-11-23",
+      "chg": 0.58,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-01-23",
+      "chg": 1.13,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-02-09",
+      "chg": 0.83,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-03-23",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-06-19",
+      "chg": 0.66,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-06-29",
+      "chg": 0.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-07-02",
+      "chg": 0.56,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-07-09",
+      "chg": 0.64,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-07-12",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-08-07",
+      "chg": 0.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-08-09",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-08-15",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-08-27",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-09-21",
+      "chg": 0.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-08",
+      "chg": 1.01,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-11",
+      "chg": 1.15,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-18",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-19",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-22",
+      "chg": 1.25,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-23",
+      "chg": 0.75,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-10-29",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-11-02",
+      "chg": 0.98,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-11-23",
+      "chg": 0.6,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2018-12-03",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-01-04",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-01-16",
+      "chg": -1.85,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-02-18",
+      "chg": 0.58,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-02-22",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-02-25",
+      "chg": 1.31,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-03-08",
+      "chg": 0.59,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-03-18",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-03-29",
+      "chg": 0.71,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-05-06",
+      "chg": 0.95,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-05-10",
+      "chg": 0.57,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-06-11",
+      "chg": 0.56,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-06-20",
+      "chg": 0.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2019-12-11",
+      "chg": -1.24,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-02-03",
+      "chg": 1.18,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-03-02",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-03-16",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-03-23",
+      "chg": 0.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-07-06",
+      "chg": 0.91,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-07-16",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2020-07-24",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2021-01-18",
+      "chg": 0.94,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2022-01-19",
+      "chg": -1.49,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2023-01-16",
+      "chg": 1.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2024-01-18",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2024-09-30",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2025-06-18",
+      "chg": -2.05,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510300_qfq|pair",
+      "date": "2026-01-19",
+      "chg": -2.45,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2013-06-24",
+      "chg": 0.9,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2013-07-08",
+      "chg": 0.56,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2013-12-02",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|raw",
+      "date": "2015-04-15",
+      "chg": 248.55,
+      "kind": "raw-dirty"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-06-26",
+      "chg": 10.48,
+      "kind": "adj-collide"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-07-07",
+      "chg": 0.5,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-07-08",
+      "chg": 0.69,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-07-09",
+      "chg": 10.79,
+      "kind": "adj-collide"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-07-10",
+      "chg": 0.7,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-07-13",
+      "chg": 10.63,
+      "kind": "adj-collide"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-07-15",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-08-24",
+      "chg": 10.61,
+      "kind": "adj-collide"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-08-25",
+      "chg": 10.69,
+      "kind": "adj-collide"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-09-01",
+      "chg": 0.51,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-09-14",
+      "chg": 0.61,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2015-09-16",
+      "chg": 0.73,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2016-01-07",
+      "chg": 0.59,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2016-02-25",
+      "chg": 0.62,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2016-02-29",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2018-06-19",
+      "chg": 0.52,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2018-10-11",
+      "chg": 0.76,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2018-10-22",
+      "chg": 0.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2019-02-25",
+      "chg": 0.65,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2019-05-06",
+      "chg": 0.63,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2020-02-03",
+      "chg": 0.67,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|raw",
+      "date": "2022-08-29",
+      "chg": 12.74,
+      "kind": "raw-dirty"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2024-02-06",
+      "chg": 0.78,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2024-02-07",
+      "chg": 0.55,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2024-05-17",
+      "chg": 1.36,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2024-09-27",
+      "chg": 0.54,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2024-09-30",
+      "chg": 0.53,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2025-01-16",
+      "chg": -0.96,
+      "kind": "adj-normal"
+    },
+    {
+      "key": "sh510500_qfq|pair",
+      "date": "2026-07-15",
+      "chg": -1.75,
+      "kind": "adj-normal"
+    }
+  ],
+  "calendar_days": 3340,
+  "rewrite": {
+    "sh510300_qfq": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sz159915_qfq": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sh510500_qfq": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sh518880_qfq": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sh511010_qfq": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sh510300_raw": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sh000300_raw": {
+      "changed": 0,
+      "maxPct": 0
+    },
+    "sh510500_raw": {
+      "changed": 0,
+      "maxPct": 0
+    }
+  },
+  "caliber_gap": []
 }

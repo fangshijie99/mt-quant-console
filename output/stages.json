@@ -1,47 +1,47 @@
 {
-  "date": "2026-10-11",
-  "run_at": "2026-10-11T15:46:39.889Z",
+  "date": "2026-10-14",
+  "run_at": "2026-10-14T14:33:02.683Z",
   "build_only": false,
   "stages": [
     {
       "stage": "fetch",
       "ok": true,
-      "at": "2026-10-11T15:46:39.879Z",
+      "at": "2026-10-14T14:33:02.675Z",
       "updated": 8,
       "stale": 0
     },
     {
       "stage": "backup",
-      "ok": true,
-      "at": "2026-10-11T15:46:39.881Z",
+      "ok": false,
+      "at": "2026-10-14T14:33:02.676Z",
       "backup_tail": "2026-09-30",
-      "main_tail": "2026-10-09",
-      "gap_trading_days": 2
+      "main_tail": "2026-10-14",
+      "gap_trading_days": 5
     },
     {
       "stage": "daily",
       "ok": true,
-      "at": "2026-10-11T15:46:39.946Z"
+      "at": "2026-10-14T14:33:02.755Z"
     },
     {
       "stage": "fills",
       "ok": true,
-      "at": "2026-10-11T15:46:40.099Z"
+      "at": "2026-10-14T14:33:02.972Z"
     },
     {
       "stage": "pools",
       "ok": true,
-      "at": "2026-10-11T15:46:40.188Z"
+      "at": "2026-10-14T14:33:03.084Z"
     },
     {
       "stage": "paper",
       "ok": true,
-      "at": "2026-10-11T15:46:40.506Z"
+      "at": "2026-10-14T14:33:03.506Z"
     },
     {
       "stage": "intent",
       "ok": true,
-      "at": "2026-10-11T15:46:40.590Z",
+      "at": "2026-10-14T14:33:03.611Z",
       "arm": "DISARMED",
       "strategies": [
         {
@@ -70,7 +70,7 @@
     {
       "stage": "pretrade",
       "ok": true,
-      "at": "2026-10-11T15:46:40.736Z",
+      "at": "2026-10-14T14:33:03.803Z",
       "intents": 336,
       "pass": 336,
       "blocked": 0,
@@ -79,23 +79,23 @@
     {
       "stage": "council",
       "ok": true,
-      "at": "2026-10-11T15:46:40.953Z"
+      "at": "2026-10-14T14:33:04.087Z"
     },
     {
       "stage": "s1",
       "ok": true,
-      "at": "2026-10-11T15:46:41.225Z"
+      "at": "2026-10-14T14:33:04.484Z"
     },
     {
       "stage": "builds",
       "ok": true,
-      "at": "2026-10-11T15:46:42.069Z"
+      "at": "2026-10-14T14:33:05.644Z"
     },
     {
       "stage": "yacangshi",
       "ok": true,
-      "at": "2026-10-11T15:46:42.132Z"
+      "at": "2026-10-14T14:33:05.723Z"
     }
   ],
-  "chain_done": true
+  "chain_done": false
 }

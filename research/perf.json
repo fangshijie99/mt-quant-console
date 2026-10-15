@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-10-14",
-    "trading_days": 3083,
+    "end": "2026-10-15",
+    "trading_days": 3084,
     "window_note": "12.7yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,11 +16,11 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 1.9211,
-      "cagr": 0.0883,
-      "sharpe": 0.455,
+      "ret": 1.8857,
+      "cagr": 0.0872,
+      "sharpe": 0.451,
       "mdd": -0.5297,
-      "calmar": 0.17,
+      "calmar": 0.16,
       "rolling_3y_worst": {
         "ret": -0.4183,
         "start": "2021-01-25",
@@ -52,12 +52,12 @@
         "start": "2021-01-25",
         "end": "2024-01-30"
       },
-      "turnover": 12.79
+      "turnover": 12.78
     },
     "vol_target": {
-      "ret": 1.6053,
-      "cagr": 0.0785,
-      "sharpe": 0.524,
+      "ret": 1.5737,
+      "cagr": 0.0774,
+      "sharpe": 0.518,
       "mdd": -0.4423,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -68,7 +68,7 @@
       "turnover": 3.12
     },
     "master_R12": {
-      "ret": 0.2082,
+      "ret": 0.2083,
       "cagr": 0.0154,
       "sharpe": 0.371,
       "mdd": -0.0871,
@@ -89,9 +89,9 @@
       }
     },
     "master_R1": {
-      "ret": 2.3091,
-      "cagr": 0.1035,
-      "sharpe": 0.73,
+      "ret": 2.2978,
+      "cagr": 0.1032,
+      "sharpe": 0.728,
       "mdd": -0.3052,
       "calmar": 0.34,
       "rolling_3y_worst": {
@@ -103,7 +103,7 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.511,
+      "ret": 0.5113,
       "cagr": 0.0336,
       "sharpe": 1.393,
       "mdd": -0.0509,

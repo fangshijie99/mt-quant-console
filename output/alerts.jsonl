@@ -7,3 +7,4 @@
 {"date":"2026-10-15","kind":"stage_failed","detail":"阶段失败:backup"}
 {"date":"2026-10-16","kind":"pipeline_missing","detail":"上一链未完整(chain_done缺失)"}
 {"date":"2026-10-16","kind":"stage_failed","detail":"阶段失败:backup"}
+{"date":"2026-10-16","kind":"data_stale","detail":"尾日落后2天"}

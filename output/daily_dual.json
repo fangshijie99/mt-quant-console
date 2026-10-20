@@ -1,12 +1,12 @@
 {
-  "date": "2026-10-16",
+  "date": "2026-10-20",
   "policy": "baseline-accept-breach",
   "gate": {
-    "close": 4.236,
-    "ma200": 4.709,
+    "close": 4.22,
+    "ma200": 4.706,
     "above": false,
     "slope_up": false,
-    "mom20": -0.0825
+    "mom20": -0.0729
   },
   "in_pool": false,
   "positions_n": 0,
@@ -54,27 +54,27 @@
     "gap_gt21": false,
     "stop_gt8": false,
     "trail20_gap12": 0,
-    "trail20_n": 10,
+    "trail20_n": 11,
     "warming": true
   },
   "pipe": {
     "pipeline_missing": true,
-    "data_stale_days": 2,
+    "data_stale_days": 0,
     "stage_failed": [
       "backup"
     ],
     "lag": {
-      "date": "2026-10-16",
-      "stale_days": 2,
+      "date": "2026-10-20",
+      "stale_days": 0,
       "tails": {
-        "sh510300_qfq": "2026-10-16",
-        "sh510300_raw": "2026-10-16",
-        "sh000300_raw": "2026-10-16",
-        "sz159915_qfq": "2026-10-16",
-        "sh511010_qfq": "2026-10-16",
-        "sh518880_qfq": "2026-10-16",
-        "sh510500_qfq": "2026-10-16",
-        "sh510500_raw": "2026-10-16"
+        "sh510300_qfq": "2026-10-20",
+        "sh510300_raw": "2026-10-20",
+        "sh000300_raw": "2026-10-20",
+        "sz159915_qfq": "2026-10-20",
+        "sh511010_qfq": "2026-10-20",
+        "sh518880_qfq": "2026-10-20",
+        "sh510500_qfq": "2026-10-20",
+        "sh510500_raw": "2026-10-20"
       }
     }
   },
@@ -83,5 +83,5 @@
     "tier": 1
   },
   "note": "前者监控态：只打印不拦截，超12R连续20日或单日超21R才复核。研究用，非投资建议。",
-  "generated_at": "2026-10-18T13:21:50.882Z"
+  "generated_at": "2026-10-20T14:21:08.042Z"
 }

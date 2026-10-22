@@ -1,53 +1,53 @@
 {
-  "run_at": "2026-10-21T14:31:18.994Z",
+  "run_at": "2026-10-22T14:32:47.014Z",
   "updated": [
     {
       "key": "sh510300_qfq",
       "added": 7,
       "true_new": 1,
-      "last": "2026-10-21"
+      "last": "2026-10-22"
     },
     {
       "key": "sz159915_qfq",
       "added": 7,
       "true_new": 1,
-      "last": "2026-10-21"
+      "last": "2026-10-22"
     },
     {
       "key": "sh510500_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-10-21"
     },
     {
       "key": "sh518880_qfq",
       "added": 7,
       "true_new": 1,
-      "last": "2026-10-21"
+      "last": "2026-10-22"
     },
     {
       "key": "sh511010_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-10-21"
     },
     {
       "key": "sh510300_raw",
       "added": 7,
       "true_new": 1,
-      "last": "2026-10-21"
+      "last": "2026-10-22"
     },
     {
       "key": "sh000300_raw",
       "added": 7,
       "true_new": 1,
-      "last": "2026-10-21"
+      "last": "2026-10-22"
     },
     {
       "key": "sh510500_raw",
       "added": 7,
       "true_new": 1,
-      "last": "2026-10-21"
+      "last": "2026-10-22"
     }
   ],
   "stale": [],
@@ -2340,7 +2340,7 @@
       "kind": "adj-normal"
     }
   ],
-  "calendar_days": 3348,
+  "calendar_days": 3349,
   "rewrite": {
     "sh510300_qfq": {
       "changed": 0,
@@ -2375,5 +2375,11 @@
       "maxPct": 0
     }
   },
-  "caliber_gap": []
+  "caliber_gap": [
+    {
+      "base": "sh510500",
+      "qfq_tail": "2026-10-21",
+      "raw_tail": "2026-10-22"
+    }
+  ]
 }

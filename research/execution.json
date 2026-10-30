@@ -7,8 +7,8 @@
   "nav": 1000000,
   "r_unit": 10000,
   "r_cap": 8,
-  "atr_etf": 0.0726,
-  "atr_idx": 70.3287,
+  "atr_etf": 0.0705,
+  "atr_idx": 68.6343,
   "positions": [],
   "portfolio": {
     "open_R_total": 0,
@@ -19,8 +19,8 @@
   },
   "breakers": {
     "universe": "J组合shared-1M(与execution单标的重放视图不同口径，见N4)",
-    "day_move": 0.0002,
-    "week_move": 0.0002,
+    "day_move": -0.0011,
+    "week_move": -0.0002,
     "losing_streak": 3,
     "max_streak": 7,
     "day_limit": -0.02,
@@ -28,16 +28,16 @@
   },
   "breakers_J": {
     "universe": "J组合shared-1M(与execution单标的重放视图不同口径，见N4)",
-    "day_move": 0.0002,
-    "week_move": 0.0002,
+    "day_move": -0.0011,
+    "week_move": -0.0002,
     "losing_streak": 3,
     "max_streak": 7,
     "day_limit": -0.02,
     "week_limit": -0.06
   },
   "breakers_legacy": {
-    "day_move": -0.0134,
-    "week_move": -0.023,
+    "day_move": -0.0112,
+    "week_move": -0.027,
     "losing_streak": 12,
     "day_limit": -0.02,
     "week_limit": -0.06
@@ -50,7 +50,7 @@
     "universe": "J组合shared-1M(2026-09-24起, 原pooled回填166笔)"
   },
   "corr": {
-    "max120": 0.914,
+    "max120": 0.9109,
     "tier": 1,
     "tiers": "0.90x0.5/0.95x0.25",
     "note": "P-4生产启用2026-10-06"
@@ -736,16 +736,16 @@
   },
   "worst_exec": {
     "symbol": "510300.SH",
-    "current": 4.123,
-    "atr": 0.0726,
+    "current": 4.065,
+    "atr": 0.0705,
     "limit_pct": 0.1,
-    "worst_price": 3.711,
-    "qty_atr": 68800,
-    "qty_limit": 24200,
-    "qty_reco": 24200,
+    "worst_price": 3.659,
+    "qty_atr": 70900,
+    "qty_limit": 24600,
+    "qty_reco": 24600,
     "binding": "limit",
-    "loss_at_worst_atr": 28346,
-    "loss_at_worst_reco": 9970
+    "loss_at_worst_atr": 28785,
+    "loss_at_worst_reco": 9988
   },
   "ticket": [
     {
@@ -757,7 +757,7 @@
     {
       "k": "2",
       "q": "单笔风险算成 Unit 了吗？",
-      "v": "Unit 68,800 份 ≈ 1R（1% 净值）",
+      "v": "Unit 70,900 份 ≈ 1R（1% 净值）",
       "pass": true
     },
     {
@@ -770,7 +770,7 @@
     {
       "k": "4",
       "q": "机械触发命中了吗（突破 20 日高）？",
-      "v": "现价 4.123 · 20日高 4.613",
+      "v": "现价 4.065 · 20日高 4.432",
       "pass": false
     },
     {
@@ -783,7 +783,7 @@
     {
       "k": "6",
       "q": "A股最坏可成交价折算后仓位合规吗？",
-      "v": "跌停 10% 下 1R 限 24,200 份, ATR 手数 68,800 → 取小 24,200",
+      "v": "跌停 10% 下 1R 限 24,600 份, ATR 手数 70,900 → 取小 24,600",
       "pass": true
     }
   ],
@@ -800,7 +800,7 @@
   },
   "account_model": "isolated_1M_per_symbol",
   "park": {
-    "date": "2026-10-27",
-    "notional": 1625197
+    "date": "2026-10-30",
+    "notional": 1626509
   }
 }

@@ -1,6 +1,6 @@
 {
   "_note": "策略池 manifest — 切换只依据结构条件, 禁止按行情切换 (DALBAR 机械化为设计红线)",
-  "generated_at": "2026-10-30T15:58:34.311Z",
+  "generated_at": "2026-10-31T15:22:27.882Z",
   "strategies": [
     {
       "id": "yacangshi_v1",

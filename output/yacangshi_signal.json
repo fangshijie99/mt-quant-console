@@ -1,15 +1,15 @@
 {
-  "signal_date": "2026-10-30",
+  "signal_date": "2026-11-06",
   "strategy": "yacangshi_v1",
   "frequency": "daily-status/weekly-exec",
   "gate": {
-    "close": 4.065,
-    "ma200": 4.687,
+    "close": 4.124,
+    "ma200": 4.672,
     "above": false,
     "slope_up": false,
-    "mom20": -0.0997,
-    "vol20_ann": 0.1601,
-    "atr14": 0.0707
+    "mom20": -0.0595,
+    "vol20_ann": 0.1664,
+    "atr14": 0.0752
   },
   "in_pool": false,
   "shadow_position": null,

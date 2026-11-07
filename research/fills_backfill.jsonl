@@ -328,5 +328,7 @@
 {"ts":"2026-07-01T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"511010.SH","side":"sell","qty":3200,"price":140.02337878355908,"fee":22.4,"signal_id":"SIG-BF-511010-0166","part_pct":0.0006}
 {"ts":"2026-07-02T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"159915.SZ","side":"sell","qty":55900,"price":3.999999,"fee":11.18,"signal_id":"SIG-BF-159915-0056","part_pct":0}
 {"ts":"2026-07-08T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"510500.SH","side":"sell","qty":33500,"price":8.408793500000002,"fee":14.08,"signal_id":"SIG-BF-510500-0084","part_pct":0.0001}
+{"ts":"2026-07-23T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"511010.SH","side":"buy","qty":3200,"price":140.35013999999998,"fee":22.46,"signal_id":"SIG-BF-511010-0167","part_pct":0.0002}
 {"ts":"2026-08-25T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"518880.SH","side":"buy","qty":48400,"price":9.611803499999999,"fee":23.26,"signal_id":"SIG-BF-518880-0126","part_pct":0.0001}
 {"ts":"2026-08-31T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"518880.SH","side":"sell","qty":48400,"price":9.155420000000001,"fee":22.16,"signal_id":"SIG-BF-518880-0126","part_pct":0.0001}
+{"ts":"2026-11-02T15:05:00+08:00","type":"fill","strategy":"righttrack_bt","symbol":"511010.SH","side":"sell","qty":3200,"price":141.00556946397336,"fee":22.56,"signal_id":"SIG-BF-511010-0167","part_pct":0.0008}

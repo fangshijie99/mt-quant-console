@@ -1,12 +1,12 @@
 {
   "marks": {
-    "n": 717,
-    "hit_rate": 0.541,
+    "n": 718,
+    "hit_rate": 0.542,
     "avg_conf": 0.55
   },
   "keynes": {
-    "n": 764,
-    "hit_rate": 0.487,
+    "n": 778,
+    "hit_rate": 0.492,
     "avg_conf": 0.6
   },
   "taleb": {
@@ -15,8 +15,8 @@
     "avg_conf": 0.6
   },
   "natenberg": {
-    "n": 368,
-    "hit_rate": 0.446,
+    "n": 370,
+    "hit_rate": 0.443,
     "avg_conf": 0.55
   },
   "danbin": {

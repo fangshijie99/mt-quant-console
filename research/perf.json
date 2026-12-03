@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-11-13",
-    "trading_days": 3105,
+    "end": "2026-12-03",
+    "trading_days": 3119,
     "window_note": "12.8yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,9 +16,9 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 1.7776,
-      "cagr": 0.0834,
-      "sharpe": 0.438,
+      "ret": 1.8088,
+      "cagr": 0.084,
+      "sharpe": 0.44,
       "mdd": -0.5297,
       "calmar": 0.16,
       "rolling_3y_worst": {
@@ -30,8 +30,8 @@
     },
     "ma_cross": {
       "ret": 1.4546,
-      "cagr": 0.073,
-      "sharpe": 0.475,
+      "cagr": 0.0726,
+      "sharpe": 0.474,
       "mdd": -0.3998,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -39,12 +39,12 @@
         "start": "2015-11-25",
         "end": "2018-11-23"
       },
-      "turnover": 4.47
+      "turnover": 4.45
     },
     "momentum20": {
-      "ret": 1.6262,
-      "cagr": 0.0786,
-      "sharpe": 0.521,
+      "ret": 1.6178,
+      "cagr": 0.078,
+      "sharpe": 0.518,
       "mdd": -0.3397,
       "calmar": 0.23,
       "rolling_3y_worst": {
@@ -52,12 +52,12 @@
         "start": "2021-01-25",
         "end": "2024-01-30"
       },
-      "turnover": 12.7
+      "turnover": 12.73
     },
     "vol_target": {
-      "ret": 1.4773,
-      "cagr": 0.0737,
-      "sharpe": 0.498,
+      "ret": 1.508,
+      "cagr": 0.0744,
+      "sharpe": 0.501,
       "mdd": -0.4423,
       "calmar": 0.17,
       "rolling_3y_worst": {
@@ -65,10 +65,10 @@
         "start": "2021-01-12",
         "end": "2024-01-17"
       },
-      "turnover": 3.1
+      "turnover": 3.11
     },
     "master_R12": {
-      "ret": 0.2102,
+      "ret": 0.2109,
       "cagr": 0.0154,
       "sharpe": 0.373,
       "mdd": -0.0871,
@@ -78,7 +78,7 @@
         "start": "2020-07-13",
         "end": "2023-07-18"
       },
-      "turnover": 2.25,
+      "turnover": 2.24,
       "_map": "右轨三标的等权(压舱石卫星替身)",
       "attribution": {
         "ref": "attribution_J.json",
@@ -89,11 +89,11 @@
       }
     },
     "master_R1": {
-      "ret": 2.0961,
-      "cagr": 0.0968,
-      "sharpe": 0.687,
-      "mdd": -0.3329,
-      "calmar": 0.29,
+      "ret": 1.919,
+      "cagr": 0.0911,
+      "sharpe": 0.649,
+      "mdd": -0.3978,
+      "calmar": 0.23,
       "rolling_3y_worst": {
         "ret": 0.0098,
         "start": "2020-08-07",
@@ -103,9 +103,9 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.5159,
+      "ret": 0.5189,
       "cagr": 0.0337,
-      "sharpe": 1.398,
+      "sharpe": 1.401,
       "mdd": -0.0509,
       "calmar": 0.66,
       "rolling_3y_worst": {

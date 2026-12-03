@@ -1,35 +1,35 @@
 {
-  "generated_at": "2026-11-14T15:51:23.022Z",
+  "generated_at": "2026-12-03T11:41:32.418Z",
   "anchors": {
     "output/paper_ledger.jsonl": {
       "md5": "07bbec0dadf6",
       "lines": 440,
-      "mtime": "2026-11-14T15:50:57.382Z",
+      "mtime": "2026-12-03T11:41:10.105Z",
       "bytes": 85584
     },
     "output/daily_history.jsonl": {
-      "md5": "4545b5795b23",
-      "lines": 18,
-      "mtime": "2026-11-14T15:51:19.670Z",
-      "bytes": 2466
+      "md5": "ec0c77783b0f",
+      "lines": 19,
+      "mtime": "2026-12-03T11:41:29.939Z",
+      "bytes": 2603
     },
     "output/alerts.jsonl": {
-      "md5": "31db616d737e",
-      "lines": 27,
-      "mtime": "2026-11-14T15:51:19.670Z",
-      "bytes": 2230
+      "md5": "c4c35b9def01",
+      "lines": 29,
+      "mtime": "2026-12-03T11:41:29.939Z",
+      "bytes": 2401
     },
     "research/execution.json": {
-      "md5": "d72a549213de",
-      "lines": 810,
-      "mtime": "2026-11-14T15:51:22.245Z",
-      "bytes": 14607
+      "md5": "9f07e4fc2d75",
+      "lines": 814,
+      "mtime": "2026-12-03T11:41:31.800Z",
+      "bytes": 14668
     },
     "research/fills_backfill.jsonl": {
-      "md5": "f335a8890b09",
-      "lines": 334,
-      "mtime": "2026-11-14T15:51:19.836Z",
-      "bytes": 69163
+      "md5": "a1ad666f6392",
+      "lines": 336,
+      "mtime": "2026-12-03T11:41:30.067Z",
+      "bytes": 69579
     }
   }
 }

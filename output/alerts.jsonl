@@ -27,3 +27,5 @@
 {"date":"2026-11-13","kind":"stage_failed","detail":"阶段失败:backup"}
 {"date":"2026-12-03","kind":"pipeline_missing","detail":"上一链未完整(chain_done缺失)"}
 {"date":"2026-12-03","kind":"stage_failed","detail":"阶段失败:backup"}
+{"date":"2026-12-17","kind":"pipeline_missing","detail":"上一链未完整(chain_done缺失)"}
+{"date":"2026-12-17","kind":"stage_failed","detail":"阶段失败:backup"}

@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-12-03",
-    "trading_days": 3119,
+    "end": "2026-12-17",
+    "trading_days": 3129,
     "window_note": "12.8yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,9 +16,9 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 1.8088,
-      "cagr": 0.084,
-      "sharpe": 0.44,
+      "ret": 1.768,
+      "cagr": 0.0825,
+      "sharpe": 0.435,
       "mdd": -0.5297,
       "calmar": 0.16,
       "rolling_3y_worst": {
@@ -29,9 +29,9 @@
       "turnover": 0
     },
     "ma_cross": {
-      "ret": 1.4546,
-      "cagr": 0.0726,
-      "sharpe": 0.474,
+      "ret": 1.4509,
+      "cagr": 0.0723,
+      "sharpe": 0.473,
       "mdd": -0.3998,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -39,12 +39,12 @@
         "start": "2015-11-25",
         "end": "2018-11-23"
       },
-      "turnover": 4.45
+      "turnover": 4.52
     },
     "momentum20": {
-      "ret": 1.6178,
-      "cagr": 0.078,
-      "sharpe": 0.518,
+      "ret": 1.617,
+      "cagr": 0.0778,
+      "sharpe": 0.517,
       "mdd": -0.3397,
       "calmar": 0.23,
       "rolling_3y_worst": {
@@ -52,12 +52,12 @@
         "start": "2021-01-25",
         "end": "2024-01-30"
       },
-      "turnover": 12.73
+      "turnover": 12.69
     },
     "vol_target": {
-      "ret": 1.508,
-      "cagr": 0.0744,
-      "sharpe": 0.501,
+      "ret": 1.4765,
+      "cagr": 0.0731,
+      "sharpe": 0.495,
       "mdd": -0.4423,
       "calmar": 0.17,
       "rolling_3y_worst": {
@@ -65,12 +65,12 @@
         "start": "2021-01-12",
         "end": "2024-01-17"
       },
-      "turnover": 3.11
+      "turnover": 3.1
     },
     "master_R12": {
-      "ret": 0.2109,
-      "cagr": 0.0154,
-      "sharpe": 0.373,
+      "ret": 0.2127,
+      "cagr": 0.0155,
+      "sharpe": 0.375,
       "mdd": -0.0871,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -78,7 +78,7 @@
         "start": "2020-07-13",
         "end": "2023-07-18"
       },
-      "turnover": 2.24,
+      "turnover": 2.23,
       "_map": "右轨三标的等权(压舱石卫星替身)",
       "attribution": {
         "ref": "attribution_J.json",
@@ -89,9 +89,9 @@
       }
     },
     "master_R1": {
-      "ret": 1.919,
-      "cagr": 0.0911,
-      "sharpe": 0.649,
+      "ret": 1.9416,
+      "cagr": 0.0915,
+      "sharpe": 0.65,
       "mdd": -0.3978,
       "calmar": 0.23,
       "rolling_3y_worst": {
@@ -103,11 +103,11 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.5189,
-      "cagr": 0.0337,
-      "sharpe": 1.401,
+      "ret": 0.5245,
+      "cagr": 0.0339,
+      "sharpe": 1.411,
       "mdd": -0.0509,
-      "calmar": 0.66,
+      "calmar": 0.67,
       "rolling_3y_worst": {
         "ret": 0.0332,
         "start": "2020-04-29",

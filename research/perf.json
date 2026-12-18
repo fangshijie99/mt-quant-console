@@ -1,8 +1,8 @@
 {
   "window": {
     "start": "2014-02-10",
-    "end": "2026-12-17",
-    "trading_days": 3129,
+    "end": "2026-12-18",
+    "trading_days": 3130,
     "window_note": "12.8yr real tencent klines; div-add-proxy disclosed (G-1)"
   },
   "turnover_def": {
@@ -16,9 +16,9 @@
   },
   "strategies": {
     "buy_hold": {
-      "ret": 1.768,
-      "cagr": 0.0825,
-      "sharpe": 0.435,
+      "ret": 1.7741,
+      "cagr": 0.0826,
+      "sharpe": 0.436,
       "mdd": -0.5297,
       "calmar": 0.16,
       "rolling_3y_worst": {
@@ -39,12 +39,12 @@
         "start": "2015-11-25",
         "end": "2018-11-23"
       },
-      "turnover": 4.52
+      "turnover": 4.51
     },
     "momentum20": {
-      "ret": 1.617,
-      "cagr": 0.0778,
-      "sharpe": 0.517,
+      "ret": 1.6228,
+      "cagr": 0.0779,
+      "sharpe": 0.518,
       "mdd": -0.3397,
       "calmar": 0.23,
       "rolling_3y_worst": {
@@ -55,9 +55,9 @@
       "turnover": 12.69
     },
     "vol_target": {
-      "ret": 1.4765,
-      "cagr": 0.0731,
-      "sharpe": 0.495,
+      "ret": 1.4814,
+      "cagr": 0.0733,
+      "sharpe": 0.496,
       "mdd": -0.4423,
       "calmar": 0.17,
       "rolling_3y_worst": {
@@ -68,9 +68,9 @@
       "turnover": 3.1
     },
     "master_R12": {
-      "ret": 0.2127,
+      "ret": 0.2122,
       "cagr": 0.0155,
-      "sharpe": 0.375,
+      "sharpe": 0.374,
       "mdd": -0.0871,
       "calmar": 0.18,
       "rolling_3y_worst": {
@@ -89,9 +89,9 @@
       }
     },
     "master_R1": {
-      "ret": 1.9416,
-      "cagr": 0.0915,
-      "sharpe": 0.65,
+      "ret": 1.9284,
+      "cagr": 0.0911,
+      "sharpe": 0.648,
       "mdd": -0.3978,
       "calmar": 0.23,
       "rolling_3y_worst": {
@@ -103,11 +103,11 @@
       "_map": "黄金B&H(对照)"
     },
     "master_R72": {
-      "ret": 0.5245,
-      "cagr": 0.0339,
-      "sharpe": 1.411,
+      "ret": 0.5232,
+      "cagr": 0.0338,
+      "sharpe": 1.408,
       "mdd": -0.0509,
-      "calmar": 0.67,
+      "calmar": 0.66,
       "rolling_3y_worst": {
         "ret": 0.0332,
         "start": "2020-04-29",

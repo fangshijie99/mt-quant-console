@@ -1,52 +1,52 @@
 {
-  "run_at": "2026-12-18T15:48:30.805Z",
+  "run_at": "2026-12-19T15:01:20.515Z",
   "updated": [
     {
       "key": "sh510300_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sz159915_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sh510500_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sh518880_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sh511010_qfq",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sh510300_raw",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sh000300_raw",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     },
     {
       "key": "sh510500_raw",
-      "added": 7,
-      "true_new": 1,
+      "added": 6,
+      "true_new": 0,
       "last": "2026-12-18"
     }
   ],

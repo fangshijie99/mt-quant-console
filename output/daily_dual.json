@@ -59,13 +59,13 @@
   },
   "pipe": {
     "pipeline_missing": true,
-    "data_stale_days": 0,
+    "data_stale_days": 1,
     "stage_failed": [
       "backup"
     ],
     "lag": {
       "date": "2026-12-18",
-      "stale_days": 0,
+      "stale_days": 1,
       "tails": {
         "sh510300_qfq": "2026-12-18",
         "sh510300_raw": "2026-12-18",
@@ -79,9 +79,9 @@
     }
   },
   "corr": {
-    "max120": 0.9282,
+    "max120": 0.9283,
     "tier": 1
   },
   "note": "前者监控态：只打印不拦截，超12R连续20日或单日超21R才复核。研究用，非投资建议。",
-  "generated_at": "2026-12-18T15:48:30.856Z"
+  "generated_at": "2026-12-19T15:01:20.559Z"
 }

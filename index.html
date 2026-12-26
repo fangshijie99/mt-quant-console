@@ -92,12 +92,12 @@
   </div>
 </div>
 
-<script src="bundle_real.js?v=2026-12-20"></script>
+<script src="bundle_real.js?v=2026-12-26"></script>
   <script>
     // D1: days 懒加载（core 同步先画，days 异步到后补游标；缺包由 app.js 契约门拒渲染）
     if (window.BUNDLE) {
       var ds = document.createElement("script");
-      ds.src = "bundle_days.js?v=2026-12-20";
+      ds.src = "bundle_days.js?v=2026-12-26";
       ds.onload = function () {
         if (window.BUNDLE_DAYS && window.BUNDLE) window.BUNDLE.days = window.BUNDLE_DAYS;
         if (typeof window.__onDaysLoaded === "function") window.__onDaysLoaded();
